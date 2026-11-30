@@ -138,5 +138,13 @@
 </div>
 
 <script type="text/javascript">
-    AIZ.extra.plusMinus();
+    if (typeof AIZ !== 'undefined' && AIZ.extra && typeof AIZ.extra.plusMinus === 'function') {
+        AIZ.extra.plusMinus();
+    } else {
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof AIZ !== 'undefined' && AIZ.extra && typeof AIZ.extra.plusMinus === 'function') {
+                AIZ.extra.plusMinus();
+            }
+        });
+    }
 </script>

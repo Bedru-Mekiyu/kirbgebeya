@@ -62,7 +62,7 @@
                                     <!-- Image -->
                                     <div class="d-block mw-100 img-fit overflow-hidden h-180px h-md-320px h-lg-460px h-xl-553px h-xxl-800px overflow-hidden">
                                         <img class="img-fit h-100 m-auto has-transition ls-is-cached lazyloaded"
-                                        src="{{ $slider ? my_asset($slider->file_name) : static_asset('assets/img/placeholder.jpg') }}"
+                                        src="{{ $slider ? ($slider->external_link ?: my_asset($slider->file_name)) : static_asset('assets/img/placeholder.jpg') }}"
                                         alt="{{ env('APP_NAME') }} promo"
                                         onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder-rect.jpg') }}';">
                                     </div>
@@ -148,7 +148,7 @@
                                 <div class="h-200px h-sm-250px h-md-340px">
                                     <div class="h-100 w-100 w-xl-auto position-relative hov-scale-img overflow-hidden">
                                         <div class="position-absolute h-100 w-100 overflow-hidden">
-                                            <img src="{{ isset($category->coverImage->file_name) ? my_asset($category->coverImage->file_name) : static_asset('assets/img/placeholder.jpg') }}"
+                                            <img src="{{ isset($category->coverImage) ? ($category->coverImage->external_link ?: my_asset($category->coverImage->file_name)) : static_asset('assets/img/placeholder.jpg') }}"
                                                 alt="{{ $category_name }}"
                                                 class="img-fit h-100 has-transition"
                                                 onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder.jpg') }}';">
@@ -354,7 +354,7 @@
                                                     class="d-block overflow-hidden h-auto h-md-150px text-center">
                                                     <img class="img-fluid lazyload mx-auto has-transition"
                                                         src="{{ static_asset('assets/img/placeholder.jpg') }}"
-                                                        data-src="{{ isset($classified_product->thumbnail->file_name) ? my_asset($classified_product->thumbnail->file_name) : static_asset('assets/img/placeholder.jpg') }}"
+                                                        data-src="{{ isset($classified_product->thumbnail) ? ($classified_product->thumbnail->external_link ?: my_asset($classified_product->thumbnail->file_name)) : static_asset('assets/img/placeholder.jpg') }}"
                                                         alt="{{ $classified_product->getTranslation('name') }}"
                                                         onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder.jpg') }}';">
                                                 </a>
@@ -538,7 +538,7 @@
                                 @foreach ($brands as $brand)
                                     <div class="carousel-box position-relative text-center hov-scale-img has-transition hov-shadow-out z-1">
                                         <a href="{{ route('products.brand', $brand->slug) }}" class="d-block p-sm-2">
-                                            <img src="{{ isset($brand->brandLogo->file_name) ? my_asset($brand->brandLogo->file_name) : static_asset('assets/img/placeholder.jpg') }}"
+                                            <img src="{{ isset($brand->brandLogo) ? ($brand->brandLogo->external_link ?: my_asset($brand->brandLogo->file_name)) : static_asset('assets/img/placeholder.jpg') }}"
                                                 class="lazyload h-md-110px mx-auto has-transition p-2 p-sm-4"
                                                 alt="{{ $brand->getTranslation('name') }}"
                                                 onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder.jpg') }}';">

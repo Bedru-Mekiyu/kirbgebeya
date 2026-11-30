@@ -16,6 +16,13 @@ use Auth;
 class RefundRequestController extends Controller
 {
     public function __construct() {
+        $this->middleware(function ($request, $next) {
+            if (!addon_is_activated('refund_request') || !\Illuminate\Support\Facades\Schema::hasTable('refund_requests')) {
+                abort(404);
+            }
+            return $next($request);
+        });
+
         // Staff Permission Check
         $this->middleware(['permission:view_refund_requests'])->only('admin_index');
         $this->middleware(['permission:view_approved_refund_requests'])->only('paid_index');

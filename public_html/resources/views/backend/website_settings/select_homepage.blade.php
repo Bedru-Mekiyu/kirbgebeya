@@ -124,7 +124,7 @@
 			<button type="button" class="btn text-white d-flex align-items-center justify-content-center"><i class="las la-2x la-times"></i></button>
 		</div>
 		<div class="overlay-img">
-			<img src="{{ static_asset('assets/img/pages/home-metro.png') }}" class="w-100" alt="img-show">
+			<img src="{{ static_asset('assets/img/pages/home-metro.webp') }}" class="w-100" alt="img-show">
 		</div>
 	</div>
 @endsection
