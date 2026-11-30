@@ -16,8 +16,6 @@ use App\Models\User;
 use Session;
 use Auth;
 
-session_start();
-
 class SslcommerzController extends Controller
 {
     public function pay(Request $request)
@@ -149,37 +147,98 @@ class SslcommerzController extends Controller
 
     public function success(Request $request)
     {
-        //echo "Transaction is Successful";
-
         $sslc = new SSLCommerz();
-        #Start to received these value from session. which was saved in index function.
-        $tran_id = $request->value_a;
-        #End to received these value from session. which was saved in index function.
-        $payment = json_encode($request->all());
+        $verified = $sslc->verifyCallback($request->all());
+        if ($verified === null) {
+            flash(translate('Payment verification failed'))->error();
+            return redirect()->route('home');
+        }
 
-        if (isset($request->value_c)) {
-            if ($request->value_c == 'cart_payment') {
-                return (new CheckoutController)->checkout_done($request->value_b, $payment);
-            } elseif ($request->value_c == 'wallet_payment') {
-                $data['amount'] = $request->value_b;
+        $valId = (string) ($verified->val_id ?? '');
+        if ($sslc->hasProcessedValId($valId)) {
+            flash(translate('Payment already processed'))->warning();
+            return redirect()->route('home');
+        }
+
+        $paymentType = (string) ($verified->value_c ?? '');
+        $valueB = $verified->value_b ?? null;
+        $valueD = $verified->value_d ?? null;
+        $paidAmount = strtoupper((string) ($verified->currency_type ?? 'BDT')) === 'BDT'
+            ? (float) ($verified->amount ?? 0)
+            : (float) ($verified->currency_amount ?? $verified->amount ?? 0);
+        $payment = json_encode($verified);
+
+        if ($paymentType === 'cart_payment' && $valueB) {
+            $combinedOrder = CombinedOrder::find($valueB);
+            if (!$combinedOrder || $paidAmount + 0.01 < (float) $combinedOrder->grand_total) {
+                flash(translate('Payment verification failed'))->error();
+                return redirect()->route('home');
+            }
+            $sslc->markValIdProcessed($valId);
+            return (new CheckoutController)->checkout_done($combinedOrder->id, $payment);
+        }
+
+        $user = $valueD ? User::find($valueD) : null;
+        if (!$user) {
+            flash(translate('Payment verification failed'))->error();
+            return redirect()->route('home');
+        }
+
+        $wasAuthenticated = Auth::check();
+        if ($wasAuthenticated && (int) Auth::id() !== (int) $user->id) {
+            abort(403);
+        }
+
+        if ($paymentType === 'wallet_payment') {
+            if ($paidAmount <= 0) {
+                flash(translate('Payment verification failed'))->error();
+                return redirect()->route('home');
+            }
+            $sslc->markValIdProcessed($valId);
+            wallet_payment_done($user->id, $paidAmount, 'sslcommerz', $payment);
+            Session::forget('payment_data');
+            Session::forget('payment_type');
+            flash(translate('Recharge completed'))->success();
+            return redirect()->route('wallet.index');
+        }
+
+        if (!$wasAuthenticated) {
+            Auth::onceUsingId($user->id);
+        }
+
+        try {
+            if ($paymentType === 'customer_package_payment' && $valueB) {
+                $package = CustomerPackage::find($valueB);
+                if (!$package || $paidAmount + 0.01 < (float) $package->amount) {
+                    flash(translate('Payment verification failed'))->error();
+                    return redirect()->route('home');
+                }
+                $data['customer_package_id'] = $package->id;
                 $data['payment_method'] = 'sslcommerz';
-                Auth::login(User::find($request->value_d));
-
-                return (new WalletController)->wallet_payment_done($data, $payment);
-            } elseif ($request->value_c == 'customer_package_payment') {
-                $data['customer_package_id'] = $request->value_b;
-                $data['payment_method'] = 'sslcommerz';
-                Auth::login(User::find($request->value_d));
-
+                $sslc->markValIdProcessed($valId);
                 return (new CustomerPackageController)->purchase_payment_done($data, $payment);
-            } elseif ($request->value_c == 'seller_package_payment') {
-                $data['seller_package_id'] = $request->value_b;
-                $data['payment_method'] = 'sslcommerz';
-                Auth::login(User::find($request->value_d));
+            }
 
-                return (new SellerPackageController)->purchase_payment_done(json_decode($request->value_b), $payment);
+            if ($paymentType === 'seller_package_payment' && $valueB) {
+                $package = SellerPackage::find($valueB);
+                if (!$package || !$user->shop || $paidAmount + 0.01 < (float) $package->amount) {
+                    flash(translate('Payment verification failed'))->error();
+                    return redirect()->route('home');
+                }
+                $data['seller_package_id'] = $package->id;
+                $data['payment_method'] = 'sslcommerz';
+                Session::put('payment_data', $data);
+                $sslc->markValIdProcessed($valId);
+                return (new SellerPackageController)->purchase_payment_done($data, $payment);
+            }
+        } finally {
+            if (!$wasAuthenticated) {
+                auth()->forgetGuards();
             }
         }
+
+        flash(translate('Payment verification failed'))->error();
+        return redirect()->route('home');
     }
 
     public function fail(Request $request)
@@ -200,36 +259,27 @@ class SslcommerzController extends Controller
 
     public function ipn(Request $request)
     {
-        #Received all the payement information from the gateway
-        if ($request->input('tran_id')) #Check transation id is posted or not.
-        {
-
-            $tran_id = $request->input('tran_id');
-
-            #Check order status in order tabel against the transaction id or order id.
-            $combined_order = CombinedOrder::findOrFail($request->session()->get('combined_order_id'));
-
-            if ($order->payment_status == 'Pending') {
-                $sslc = new SSLCommerz();
-                $validation = $sslc->orderValidate($tran_id, $order->grand_total, 'BDT', $request->all());
-                if ($validation == TRUE) {
-                    /*
-                        That means IPN worked. Here you need to update order status
-                        in order table as Processing or Complete.
-                        Here you can also sent sms or email for successfull transaction to customer
-                        */
-                    echo "Transaction is successfully Complete";
-                } else {
-                    /*
-                        That means IPN worked, but Transation validation failed.
-                        Here you need to update order status as Failed in order table.
-                        */
-
-                    echo "validation Fail";
-                }
-            }
-        } else {
-            echo "Inavalid Data";
+        if (!$request->input('tran_id') || !$request->input('val_id')) {
+            return response('Invalid Data', 400);
         }
+
+        $sslc = new SSLCommerz();
+        $verified = $sslc->verifyCallback($request->all());
+        if ($verified === null) {
+            return response('validation Fail', 400);
+        }
+
+        $combinedOrderId = $verified->value_b ?? $request->session()->get('combined_order_id');
+        $combinedOrder = $combinedOrderId ? CombinedOrder::find($combinedOrderId) : null;
+        if (!$combinedOrder) {
+            return response('Invalid Order', 404);
+        }
+
+        $paidAmount = (float) ($verified->amount ?? 0);
+        if ($paidAmount + 0.01 < (float) $combinedOrder->grand_total) {
+            return response('validation Fail', 400);
+        }
+
+        return response('Transaction is successfully Complete', 200);
     }
 }

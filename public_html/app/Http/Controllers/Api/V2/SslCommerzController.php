@@ -7,13 +7,11 @@ namespace App\Http\Controllers\Api\V2;
 use App\Models\BusinessSetting;
 use App\Http\Controllers\SSLCommerz;
 use App\Models\CombinedOrder;
+use App\Models\CustomerPackage;
+use App\Models\SellerPackage;
 use App\Models\User;
 use App\Models\Wallet;
 use Illuminate\Http\Request;
-# IF BROWSE FROM LOCAL HOST, KEEP true
-if (!defined("SSLCZ_IS_LOCAL_HOST")) {
-    define("SSLCZ_IS_LOCAL_HOST", true);
-}
 
 class SslCommerzController extends Controller
 {
@@ -27,15 +25,15 @@ class SslCommerzController extends Controller
 
     public function __construct()
     {
-        # IF SANDBOX TRUE, THEN IT WILL CONNECT WITH SSLCOMMERZ SANDBOX (TEST) SYSTEM
-        if (BusinessSetting::where('type', 'sslcommerz_sandbox')->first()->value == 1) {
+        $sandboxSetting = BusinessSetting::where('type', 'sslcommerz_sandbox')->first();
+        if ($sandboxSetting && (int) $sandboxSetting->value === 1) {
             $this->setSSLCommerzMode(true);
         } else {
             $this->setSSLCommerzMode(false);
         }
 
-        $this->store_id = env('SSLCZ_STORE_ID');
-        $this->store_pass = env('SSLCZ_STORE_PASSWD');
+        $this->store_id = (string) env('SSLCZ_STORE_ID', '');
+        $this->store_pass = (string) env('SSLCZ_STORE_PASSWD', '');
 
         $this->sslc_submit_url = "https://" . $this->sslc_mode . ".sslcommerz.com/gwprocess/v3/api.php";
         $this->sslc_validation_url = "https://" . $this->sslc_mode . ".sslcommerz.com/validator/api/validationserverAPI.php";
@@ -43,42 +41,43 @@ class SslCommerzController extends Controller
 
     public function begin(Request $request)
     {
-
         $payment_type = $request->payment_type;
         $combined_order_id = $request->combined_order_id;
-        $amount = $request->amount;
+        $amount = (float) $request->amount;
         $user_id = $request->user_id;
 
         $post_data = array();
-        $post_data['total_amount'] = $request->amount; # You cant not pay less than 10
+        $post_data['total_amount'] = $amount;
         $post_data['currency'] = "BDT";
 
-        if ($request->payment_type == "cart_payment") {
-            $post_data['tran_id'] = 'AIZ-' . $request->combined_order_id . '-' . date('Ymd'); // tran_id must be unique
-
-        } else if (
-            $request->payment_type == "wallet_payment" ||
-            $request->payment_type ==  "seller_package_payment" ||
-            $request->payment_type ==  "customer_package_payment"
-
-        ) {
-            $post_data['tran_id'] = 'AIZ-' . $request->user_id . '-' . date('Ymd');
+        if ($payment_type == "cart_payment") {
+            $post_data['tran_id'] = 'AIZ-' . $combined_order_id . '-' . date('Ymd');
+        } else if (in_array($payment_type, ["wallet_payment", "seller_package_payment", "customer_package_payment"], true)) {
+            $post_data['tran_id'] = 'AIZ-' . $user_id . '-' . date('Ymd');
         }
 
-        $post_data['value_a'] = $request->user_id;
-        $post_data['value_b'] = $request->combined_order_id;
-        $post_data['value_c'] = $request->payment_type;
-        $post_data['value_d'] = $request->amount;
+        $post_data['value_a'] = $user_id;
+        $post_data['value_b'] = $combined_order_id;
+        $post_data['value_c'] = $payment_type;
+        $post_data['value_d'] = $amount;
 
-        if ($request->payment_type == "cart_payment") {
-            $combined_order = CombinedOrder::find($combined_order_id);
+        if ($payment_type == "cart_payment") {
+            $combined_order = CombinedOrder::findOrFail($combined_order_id);
+            $post_data['total_amount'] = $combined_order->grand_total;
             $post_data['value_d'] = $combined_order->grand_total;
-        } else if ($request->payment_type == "wallet_payment") {
+        } else if ($payment_type == "wallet_payment") {
             $post_data['value_b'] = 'sslcommerz';
-        } else if ($request->payment_type == "seller_package_payment" || $request->payment_type == "customer_package_payment") {
-            $post_data['value_b'] = $request->package_id;
+        } else if ($payment_type == "seller_package_payment") {
+            $sellerPackage = SellerPackage::findOrFail($request->package_id);
+            $post_data['total_amount'] = $sellerPackage->amount;
+            $post_data['value_b'] = $sellerPackage->id;
+            $post_data['value_d'] = $sellerPackage->amount;
+        } else if ($payment_type == "customer_package_payment") {
+            $customerPackage = CustomerPackage::findOrFail($request->package_id);
+            $post_data['total_amount'] = $customerPackage->amount;
+            $post_data['value_b'] = $customerPackage->id;
+            $post_data['value_d'] = $customerPackage->amount;
         }
-
 
         # CUSTOMER INFORMATION
         $post_data['cus_name'] = "Customer Name";
@@ -88,7 +87,6 @@ class SslCommerzController extends Controller
         $post_data['cus_country'] = "Bangladesh";
         $post_data['cus_phone'] = "123456123";
         $post_data['cus_email'] = "some@mail.com";
-
 
         $post_data['success_url'] = url("api/v2/sslcommerz/success");
         $post_data['fail_url'] = url("api/v2/sslcommerz/fail");
@@ -100,43 +98,82 @@ class SslCommerzController extends Controller
     public function payment_success(Request $request)
     {
         $sslc = new SSLCommerz();
-        #Start to received these value from session. which was saved in index function.
-        $tran_id = $request->value_a;
-        #End to received these value from session. which was saved in index function.
-        $payment = json_encode($request->all());
+        $verified = $sslc->verifyCallback($request->all());
+        if ($verified === null) {
+            return response()->json([
+                'result' => false,
+                'message' => translate('Payment Failed')
+            ], 400);
+        }
 
-        if (isset($request->value_c)) {
+        $valId = (string) ($verified->val_id ?? '');
+        if ($sslc->hasProcessedValId($valId)) {
+            return response()->json([
+                'result' => false,
+                'message' => translate('Payment already processed')
+            ], 409);
+        }
 
-            try {
-                if ($request->value_c == 'cart_payment') {
+        $paymentType = (string) ($verified->value_c ?? '');
+        $userId = $verified->value_a ?? null;
+        $valueB = $verified->value_b ?? null;
+        $paidAmount = strtoupper((string) ($verified->currency_type ?? 'BDT')) === 'BDT'
+            ? (float) ($verified->amount ?? 0)
+            : (float) ($verified->currency_amount ?? $verified->amount ?? 0);
+        $payment = json_encode($verified);
 
-                    checkout_done($request->value_b, $payment);
-                } elseif ($request->value_c == 'wallet_payment') {
-
-                    wallet_payment_done($request->value_a, $request->value_d, 'SslCommerz', $payment);
-                } elseif ($request->value_c == 'seller_package_payment') {
-
-                    seller_purchase_payment_done($request->value_a, $request->value_b, $request->value_d, 'SslCommerz', $payment);
-                } else if ($request->value_c == 'customer_package_payment') {
-                    customer_purchase_payment_done($request->value_a, $request->value_b);
+        try {
+            if ($paymentType === 'cart_payment' && $valueB) {
+                $combinedOrder = CombinedOrder::find($valueB);
+                if (!$combinedOrder || $paidAmount + 0.01 < (float) $combinedOrder->grand_total) {
+                    return response()->json(['result' => false, 'message' => translate('Payment Failed')], 400);
                 }
-
+                $sslc->markValIdProcessed($valId);
+                checkout_done($combinedOrder->id, $payment);
                 return response()->json(['result' => true, 'message' => translate("Payment is successful")]);
-            } catch (\Exception $e) {
-                return response()->json(['result' => false, 'message' => $e->getMessage()]);
             }
+
+            $user = $userId ? User::find($userId) : null;
+            if (!$user) {
+                return response()->json(['result' => false, 'message' => translate('Payment Failed')], 400);
+            }
+
+            if ($paymentType === 'wallet_payment') {
+                if ($paidAmount <= 0) {
+                    return response()->json(['result' => false, 'message' => translate('Payment Failed')], 400);
+                }
+                $sslc->markValIdProcessed($valId);
+                wallet_payment_done($user->id, $paidAmount, 'SslCommerz', $payment);
+                return response()->json(['result' => true, 'message' => translate("Payment is successful")]);
+            }
+
+            if ($paymentType === 'seller_package_payment' && $valueB) {
+                $package = SellerPackage::find($valueB);
+                if (!$package || !$user->shop || $paidAmount + 0.01 < (float) $package->amount) {
+                    return response()->json(['result' => false, 'message' => translate('Payment Failed')], 400);
+                }
+                $sslc->markValIdProcessed($valId);
+                seller_purchase_payment_done($user->id, $package->id, $paidAmount, 'SslCommerz', $payment);
+                return response()->json(['result' => true, 'message' => translate("Payment is successful")]);
+            }
+
+            if ($paymentType === 'customer_package_payment' && $valueB) {
+                $package = CustomerPackage::find($valueB);
+                if (!$package || $paidAmount + 0.01 < (float) $package->amount) {
+                    return response()->json(['result' => false, 'message' => translate('Payment Failed')], 400);
+                }
+                $sslc->markValIdProcessed($valId);
+                customer_purchase_payment_done($user->id, $package->id);
+                return response()->json(['result' => true, 'message' => translate("Payment is successful")]);
+            }
+        } catch (\Exception $e) {
+            return response()->json(['result' => false, 'message' => translate('Payment Failed')], 500);
         }
 
         return response()->json([
             'result' => false,
             'message' => translate('Payment Failed')
-        ]);
-
-        /*return response()->json([
-            'result' => false,
-            'payment_type'=> $payment_type,
-            'message' => 'Payment Successful'
-        ]);*/
+        ], 400);
     }
 
     public function payment_process(Request $request)
@@ -230,13 +267,8 @@ class SslCommerzController extends Controller
         curl_setopt($handle, CURLOPT_POSTFIELDS, $data);
         curl_setopt($handle, CURLOPT_RETURNTRANSFER, true);
 
-        if (SSLCZ_IS_LOCAL_HOST) {
-            curl_setopt($handle, CURLOPT_SSL_VERIFYHOST, false);
-            curl_setopt($handle, CURLOPT_SSL_VERIFYPEER, false);
-        } else {
-            curl_setopt($handle, CURLOPT_SSL_VERIFYHOST, 2); // Its default value is now 2
-            curl_setopt($handle, CURLOPT_SSL_VERIFYPEER, true);
-        }
+        curl_setopt($handle, CURLOPT_SSL_VERIFYHOST, 2);
+        curl_setopt($handle, CURLOPT_SSL_VERIFYPEER, true);
 
 
         $content = curl_exec($handle);
@@ -272,152 +304,12 @@ class SslCommerzController extends Controller
     # VALIDATE SSLCOMMERZ TRANSACTION
     public function sslcommerz_validate($merchant_trans_id, $merchant_trans_amount, $merchant_trans_currency, $post_data)
     {
-        # MERCHANT SYSTEM INFO
-        if ($merchant_trans_id != "" && $merchant_trans_amount != 0) {
+        $sslc = new SSLCommerz();
+        $valid = $sslc->orderValidate($merchant_trans_id, $merchant_trans_amount, $merchant_trans_currency, $post_data);
+        $this->sslc_data = $sslc->getResultData();
+        $this->error = $sslc->error;
 
-            # CALL THE FUNCTION TO CHECK THE RESUKT
-            $post_data['store_id'] = $this->store_id;
-            $post_data['store_pass'] = $this->store_pass;
-
-            if ($this->SSLCOMMERZ_hash_varify($this->store_pass, $post_data)) {
-
-                $val_id = urlencode($post_data['val_id']);
-                $store_id = urlencode($this->store_id);
-                $store_passwd = urlencode($this->store_pass);
-                $requested_url = ($this->sslc_validation_url . "?val_id=" . $val_id . "&store_id=" . $store_id . "&store_passwd=" . $store_passwd . "&v=1&format=json");
-
-                $handle = curl_init();
-                curl_setopt($handle, CURLOPT_URL, $requested_url);
-                curl_setopt($handle, CURLOPT_RETURNTRANSFER, true);
-
-                if (SSLCZ_IS_LOCAL_HOST) {
-                    curl_setopt($handle, CURLOPT_SSL_VERIFYHOST, false);
-                    curl_setopt($handle, CURLOPT_SSL_VERIFYPEER, false);
-                } else {
-                    curl_setopt($handle, CURLOPT_SSL_VERIFYHOST, 2); // Its default value is now 2
-                    curl_setopt($handle, CURLOPT_SSL_VERIFYPEER, true);
-                }
-
-
-                $result = curl_exec($handle);
-
-                $code = curl_getinfo($handle, CURLINFO_HTTP_CODE);
-
-                if ($code == 200 && !(curl_errno($handle))) {
-
-                    # TO CONVERT AS ARRAY
-                    # $result = json_decode($result, true);
-                    # $status = $result['status'];
-
-                    # TO CONVERT AS OBJECT
-                    $result = json_decode($result);
-                    $this->sslc_data = $result;
-
-                    # TRANSACTION INFO
-                    $status = $result->status;
-                    $tran_date = $result->tran_date;
-                    $tran_id = $result->tran_id;
-                    $val_id = $result->val_id;
-                    $amount = $result->amount;
-                    $store_amount = $result->store_amount;
-                    $bank_tran_id = $result->bank_tran_id;
-                    $card_type = $result->card_type;
-                    $currency_type = $result->currency_type;
-                    $currency_amount = $result->currency_amount;
-
-                    # ISSUER INFO
-                    $card_no = $result->card_no;
-                    $card_issuer = $result->card_issuer;
-                    $card_brand = $result->card_brand;
-                    $card_issuer_country = $result->card_issuer_country;
-                    $card_issuer_country_code = $result->card_issuer_country_code;
-
-                    # API AUTHENTICATION
-                    $APIConnect = $result->APIConnect;
-                    $validated_on = $result->validated_on;
-                    $gw_version = $result->gw_version;
-
-                    # GIVE SERVICE
-                    if ($status == "VALID" || $status == "VALIDATED") {
-                        if ($merchant_trans_currency == "BDT") {
-                            if (trim($merchant_trans_id) == trim($tran_id) && (abs($merchant_trans_amount - $amount) < 1) && trim($merchant_trans_currency) == trim('BDT')) {
-                                return true;
-                            } else {
-                                # DATA TEMPERED
-                                $this->error = "Data has been tempered";
-                                return false;
-                            }
-                        } else {
-                            //echo "trim($merchant_trans_id) == trim($tran_id) && ( abs($merchant_trans_amount-$currency_amount) < 1 ) && trim($merchant_trans_currency)==trim($currency_type)";
-                            if (trim($merchant_trans_id) == trim($tran_id) && (abs($merchant_trans_amount - $currency_amount) < 1) && trim($merchant_trans_currency) == trim($currency_type)) {
-                                return true;
-                            } else {
-                                # DATA TEMPERED
-                                $this->error = "Data has been tempered";
-                                return false;
-                            }
-                        }
-                    } else {
-                        # FAILED TRANSACTION
-                        $this->error = "Failed Transaction";
-                        return false;
-                    }
-                } else {
-                    # Failed to connect with SSLCOMMERZ
-                    $this->error = "Faile to connect with SSLCOMMERZ";
-                    return false;
-                }
-            } else {
-                # Hash validation failed
-                $this->error = "Hash validation failed";
-                return false;
-            }
-        } else {
-            # INVALID DATA
-            $this->error = "Invalid data";
-            return false;
-        }
-    }
-
-    # FUNCTION TO CHECK HASH VALUE
-    public function SSLCOMMERZ_hash_varify($store_passwd = "", $post_data)
-    {
-
-        if (isset($post_data) && isset($post_data['verify_sign']) && isset($post_data['verify_key'])) {
-            # NEW ARRAY DECLARED TO TAKE VALUE OF ALL POST
-            $pre_define_key = explode(',', $post_data['verify_key']);
-
-            $new_data = array();
-            if (!empty($pre_define_key)) {
-                foreach ($pre_define_key as $value) {
-                    if (isset($post_data[$value])) {
-                        $new_data[$value] = ($post_data[$value]);
-                    }
-                }
-            }
-            # ADD MD5 OF STORE PASSWORD
-            $new_data['store_passwd'] = md5($store_passwd);
-
-            # SORT THE KEY AS BEFORE
-            ksort($new_data);
-
-            $hash_string = "";
-            foreach ($new_data as $key => $value) {
-                $hash_string .= $key . '=' . ($value) . '&';
-            }
-            $hash_string = rtrim($hash_string, '&');
-
-            if (md5($hash_string) == $post_data['verify_sign']) {
-
-                return true;
-            } else {
-                $this->error = "Verification signature not matched";
-                return false;
-            }
-        } else {
-            $this->error = 'Required data mission. ex: verify_key, verify_sign';
-            return false;
-        }
+        return $valid;
     }
 
     # FUNCTION TO GET IMAGES FROM WEB

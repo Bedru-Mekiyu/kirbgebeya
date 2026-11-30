@@ -3,11 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Models\BusinessSetting;
+use App\Models\CustomerPackagePayment;
+use App\Models\Order;
+use App\Models\SellerPackagePayment;
+use App\Models\Wallet;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Session;
 
 # IF BROWSE FROM LOCAL HOST, KEEP true
 if (!defined("SSLCZ_IS_LOCAL_HOST")) {
-    define("SSLCZ_IS_LOCAL_HOST", true);
+    define("SSLCZ_IS_LOCAL_HOST", false);
 }
 
 
@@ -23,18 +30,16 @@ class SSLCommerz
 
     public function __construct()
     {
-        if (Session::has('payment_type')) {
-            # IF SANDBOX TRUE, THEN IT WILL CONNECT WITH SSLCOMMERZ SANDBOX (TEST) SYSTEM
-            if (BusinessSetting::where('type', 'sslcommerz_sandbox')->first()->value == 1) {
-                define("SSLCZ_IS_SANDBOX", true);
-            } else {
-                define("SSLCZ_IS_SANDBOX", false);
-            }
+        $sandboxSetting = BusinessSetting::where('type', 'sslcommerz_sandbox')->first();
+        $isSandbox = $sandboxSetting && (int) $sandboxSetting->value === 1;
 
-            $this->setSSLCommerzMode((SSLCZ_IS_SANDBOX) ? 1 : 0);
-            $this->store_id = env('SSLCZ_STORE_ID');
-            $this->store_pass = env('SSLCZ_STORE_PASSWD');
+        if (!defined("SSLCZ_IS_SANDBOX")) {
+            define("SSLCZ_IS_SANDBOX", $isSandbox);
         }
+
+        $this->setSSLCommerzMode($isSandbox ? 1 : 0);
+        $this->store_id = (string) env('SSLCZ_STORE_ID', '');
+        $this->store_pass = (string) env('SSLCZ_STORE_PASSWD', '');
         $this->sslc_submit_url = "https://" . $this->sslc_mode . ".sslcommerz.com/gwprocess/v3/api.php";
         $this->sslc_validation_url = "https://" . $this->sslc_mode . ".sslcommerz.com/validator/api/validationserverAPI.php";
     }
@@ -231,7 +236,7 @@ class SSLCommerz
         }
     }
 
-    public function orderValidate($trx_id = '', $amount = 0, $currency = "BDT", $post_data)
+    public function orderValidate($trx_id = '', $amount = 0, $currency = "BDT", $post_data = [])
     {
         if ($post_data == '' && $trx_id == '' && !is_array($post_data)) {
             $this->error = "Please provide valid transaction ID and post request data";
@@ -295,155 +300,172 @@ class SSLCommerz
         }
     }
 
-    # VALIDATE SSLCOMMERZ TRANSACTION
-    protected function validate($merchant_trans_id, $merchant_trans_amount, $merchant_trans_currency, $post_data)
+    /**
+     * Verify SSLCommerz callback HMAC signature and confirm transaction status
+     * directly with the SSLCommerz Validation API.
+     */
+    public function verifyCallback(array $postData): ?object
     {
-        # MERCHANT SYSTEM INFO
-        if ($merchant_trans_id != "" && $merchant_trans_amount != 0) {
+        $valId = trim((string) ($postData['val_id'] ?? ''));
+        if (empty($this->store_id) || empty($this->store_pass) || $valId === '') {
+            $this->error = 'Missing SSLCommerz credentials or val_id';
+            return null;
+        }
 
-            # CALL THE FUNCTION TO CHECK THE RESUKT
-            $post_data['store_id'] = $this->store_id;
-            $post_data['store_pass'] = $this->store_pass;
+        if (!$this->SSLCOMMERZ_hash_varify($this->store_pass, $postData)) {
+            return null;
+        }
 
-            if ($this->SSLCOMMERZ_hash_varify($this->store_pass, $post_data)) {
+        try {
+            $response = Http::timeout(20)
+                ->acceptJson()
+                ->get($this->sslc_validation_url, [
+                    'val_id' => $valId,
+                    'store_id' => $this->store_id,
+                    'store_passwd' => $this->store_pass,
+                    'v' => 1,
+                    'format' => 'json',
+                ]);
+        } catch (\Throwable $e) {
+            $this->error = 'Failed to connect with SSLCOMMERZ';
+            return null;
+        }
 
-                $val_id = urlencode($post_data['val_id']);
-                $store_id = urlencode($this->store_id);
-                $store_passwd = urlencode($this->store_pass);
-                $requested_url = ($this->sslc_validation_url . "?val_id=" . $val_id . "&store_id=" . $store_id . "&store_passwd=" . $store_passwd . "&v=1&format=json");
+        if (!$response->successful()) {
+            $this->error = 'Failed to connect with SSLCOMMERZ';
+            return null;
+        }
 
-                $handle = curl_init();
-                curl_setopt($handle, CURLOPT_URL, $requested_url);
-                curl_setopt($handle, CURLOPT_RETURNTRANSFER, true);
+        $result = json_decode($response->body());
+        if (!is_object($result)) {
+            $this->error = 'Invalid SSLCOMMERZ validation response';
+            return null;
+        }
 
-                if (SSLCZ_IS_LOCAL_HOST) {
-                    curl_setopt($handle, CURLOPT_SSL_VERIFYHOST, false);
-                    curl_setopt($handle, CURLOPT_SSL_VERIFYPEER, false);
-                } else {
-                    curl_setopt($handle, CURLOPT_SSL_VERIFYHOST, 2); // Its default value is now 2
-                    curl_setopt($handle, CURLOPT_SSL_VERIFYPEER, true);
-                }
+        $this->sslc_data = $result;
+        $status = strtoupper((string) ($result->status ?? ''));
+        if (!in_array($status, ['VALID', 'VALIDATED'], true)) {
+            $this->error = 'Failed Transaction';
+            return null;
+        }
 
+        if ((string) ($result->val_id ?? '') !== $valId) {
+            $this->error = 'Validation ID mismatch';
+            return null;
+        }
 
-                $result = curl_exec($handle);
+        if (isset($postData['tran_id']) && trim((string) ($result->tran_id ?? '')) !== trim((string) $postData['tran_id'])) {
+            $this->error = 'Transaction ID mismatch';
+            return null;
+        }
 
-                $code = curl_getinfo($handle, CURLINFO_HTTP_CODE);
+        return $result;
+    }
 
-                if ($code == 200 && !(curl_errno($handle))) {
+    /**
+     * Check whether an SSLCommerz val_id was already recorded to prevent replays.
+     */
+    public function hasProcessedValId(string $valId): bool
+    {
+        if ($valId === '') {
+            return true;
+        }
 
-                    # TO CONVERT AS ARRAY
-                    # $result = json_decode($result, true);
-                    # $status = $result['status'];
+        if (Cache::has('sslcommerz_val_' . hash('sha256', $valId))) {
+            return true;
+        }
 
-                    # TO CONVERT AS OBJECT
-                    $result = json_decode($result);
-                    $this->sslc_data = $result;
+        $needle = '%' . addcslashes(json_encode($valId), '%_\\') . '%';
 
-                    # TRANSACTION INFO
-                    $status = $result->status;
-                    $tran_date = $result->tran_date;
-                    $tran_id = $result->tran_id;
-                    $val_id = $result->val_id;
-                    $amount = $result->amount;
-                    $store_amount = $result->store_amount;
-                    $bank_tran_id = $result->bank_tran_id;
-                    $card_type = $result->card_type;
-                    $currency_type = $result->currency_type;
-                    $currency_amount = $result->currency_amount;
+        if (Wallet::where('payment_method', 'like', '%sslcommerz%')->where('payment_details', 'like', $needle)->exists()) {
+            return true;
+        }
 
-                    # ISSUER INFO
-                    $card_no = $result->card_no;
-                    $card_issuer = $result->card_issuer;
-                    $card_brand = $result->card_brand;
-                    $card_issuer_country = $result->card_issuer_country;
-                    $card_issuer_country_code = $result->card_issuer_country_code;
+        if (Order::where('payment_details', 'like', $needle)->exists()) {
+            return true;
+        }
 
-                    # API AUTHENTICATION
-                    $APIConnect = $result->APIConnect;
-                    $validated_on = $result->validated_on;
-                    $gw_version = $result->gw_version;
+        if (Schema::hasTable('seller_package_payments') && SellerPackagePayment::where('payment_details', 'like', $needle)->exists()) {
+            return true;
+        }
 
-                    # GIVE SERVICE
-                    if ($status == "VALID" || $status == "VALIDATED") {
-                        if ($merchant_trans_currency == "BDT") {
-                            if (trim($merchant_trans_id) == trim($tran_id) && (abs($merchant_trans_amount - $amount) < 1) && trim($merchant_trans_currency) == trim('BDT')) {
-                                return true;
-                            } else {
-                                # DATA TEMPERED
-                                $this->error = "Data has been tempered";
-                                return false;
-                            }
-                        } else {
-                            //echo "trim($merchant_trans_id) == trim($tran_id) && ( abs($merchant_trans_amount-$currency_amount) < 1 ) && trim($merchant_trans_currency)==trim($currency_type)";
-                            if (trim($merchant_trans_id) == trim($tran_id) && (abs($merchant_trans_amount - $currency_amount) < 1) && trim($merchant_trans_currency) == trim($currency_type)) {
-                                return true;
-                            } else {
-                                # DATA TEMPERED
-                                $this->error = "Data has been tempered";
-                                return false;
-                            }
-                        }
-                    } else {
-                        # FAILED TRANSACTION
-                        $this->error = "Failed Transaction";
-                        return false;
-                    }
-                } else {
-                    # Failed to connect with SSLCOMMERZ
-                    $this->error = "Faile to connect with SSLCOMMERZ";
-                    return false;
-                }
-            } else {
-                # Hash validation failed
-                $this->error = "Hash validation failed";
-                return false;
-            }
-        } else {
-            # INVALID DATA
-            $this->error = "Invalid data";
-            return false;
+        if (Schema::hasTable('customer_package_payments') && CustomerPackagePayment::where('payment_details', 'like', $needle)->exists()) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public function markValIdProcessed(string $valId): void
+    {
+        if ($valId !== '') {
+            Cache::put('sslcommerz_val_' . hash('sha256', $valId), true, now()->addDays(7));
         }
     }
 
-    # FUNCTION TO CHECK HASH VALUE
-    protected function SSLCOMMERZ_hash_varify($store_passwd = "", $post_data)
+    # VALIDATE SSLCOMMERZ TRANSACTION
+    protected function validate($merchant_trans_id, $merchant_trans_amount, $merchant_trans_currency, $post_data)
     {
-
-        if (isset($post_data) && isset($post_data['verify_sign']) && isset($post_data['verify_key'])) {
-            # NEW ARRAY DECLARED TO TAKE VALUE OF ALL POST
-            $pre_define_key = explode(',', $post_data['verify_key']);
-
-            $new_data = array();
-            if (!empty($pre_define_key)) {
-                foreach ($pre_define_key as $value) {
-                    if (isset($post_data[$value])) {
-                        $new_data[$value] = ($post_data[$value]);
-                    }
-                }
-            }
-            # ADD MD5 OF STORE PASSWORD
-            $new_data['store_passwd'] = md5($store_passwd);
-
-            # SORT THE KEY AS BEFORE
-            ksort($new_data);
-
-            $hash_string = "";
-            foreach ($new_data as $key => $value) {
-                $hash_string .= $key . '=' . ($value) . '&';
-            }
-            $hash_string = rtrim($hash_string, '&');
-
-            if (md5($hash_string) == $post_data['verify_sign']) {
-
-                return true;
-            } else {
-                $this->error = "Verification signature not matched";
-                return false;
-            }
-        } else {
-            $this->error = 'Required data mission. ex: verify_key, verify_sign';
+        if ($merchant_trans_id == "" || $merchant_trans_amount == 0 || !is_array($post_data)) {
+            $this->error = "Invalid data";
             return false;
         }
+
+        $result = $this->verifyCallback($post_data);
+        if (!$result) {
+            return false;
+        }
+
+        $tran_id = $result->tran_id ?? '';
+        $amount = (float) ($result->amount ?? 0);
+        $currency_type = $result->currency_type ?? '';
+        $currency_amount = (float) ($result->currency_amount ?? 0);
+
+        if (strtoupper(trim((string) $merchant_trans_currency)) === "BDT") {
+            if (trim((string) $merchant_trans_id) === trim((string) $tran_id) && abs((float) $merchant_trans_amount - $amount) < 1) {
+                return true;
+            }
+        } else {
+            if (trim((string) $merchant_trans_id) === trim((string) $tran_id) && abs((float) $merchant_trans_amount - $currency_amount) < 1 && trim((string) $merchant_trans_currency) === trim((string) $currency_type)) {
+                return true;
+            }
+        }
+
+        $this->error = "Data has been tampered";
+        return false;
+    }
+
+    # FUNCTION TO CHECK HASH VALUE
+    protected function SSLCOMMERZ_hash_varify($store_passwd = "", $post_data = [])
+    {
+        if (empty($store_passwd) || !is_array($post_data) || empty($post_data['verify_sign']) || empty($post_data['verify_key'])) {
+            $this->error = 'Required data missing. ex: verify_key, verify_sign';
+            return false;
+        }
+
+        $pre_define_key = explode(',', (string) $post_data['verify_key']);
+        $new_data = array();
+        foreach ($pre_define_key as $value) {
+            if ($value !== '' && isset($post_data[$value])) {
+                $new_data[$value] = $post_data[$value];
+            }
+        }
+
+        $new_data['store_passwd'] = md5($store_passwd);
+        ksort($new_data);
+
+        $hash_string = "";
+        foreach ($new_data as $key => $value) {
+            $hash_string .= $key . '=' . $value . '&';
+        }
+        $hash_string = rtrim($hash_string, '&');
+
+        if (hash_equals(strtolower(md5($hash_string)), strtolower((string) $post_data['verify_sign']))) {
+            return true;
+        }
+
+        $this->error = "Verification signature not matched";
+        return false;
     }
 
     # FUNCTION TO GET IMAGES FROM WEB
