@@ -242,8 +242,8 @@
 
     </div>
 
-    <!-- Floating Buttons -->
-    @include('frontend.inc.floating_buttons')
+    {{-- Floating Buttons (All Categories / Flash Sale / Today's Deal) removed --}}
+    {{-- @include('frontend.inc.floating_buttons') --}}
 
     @if (env("DEMO_MODE") == "On")
         <!-- demo nav -->
@@ -422,13 +422,6 @@
                 _token: '{{ csrf_token() }}'
             }, function(data) {
                 $('#section_featured').html(data);
-                AIZ.plugins.slickCarousel();
-            });
-
-            $.post('{{ route('home.section.todays_deal') }}', {
-                _token: '{{ csrf_token() }}'
-            }, function(data) {
-                $('#todays_deal').html(data);
                 AIZ.plugins.slickCarousel();
             });
 

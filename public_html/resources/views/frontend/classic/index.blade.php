@@ -9,14 +9,38 @@
         }
     </style>
     @php $lang = get_system_language()->code;  @endphp
+    <style>
+        /* Hero banner: full image visible (no cropping), rounded card look */
+        .kg-hero { padding-top: 16px; }
+        .kg-hero .home-slider { width: 100%; }
+        .kg-hero .kg-hero-frame {
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+            background: #0b5d2a;
+        }
+        .kg-hero .kg-hero-img {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 1235 / 445;
+            object-fit: cover;
+            transition: transform .4s ease;
+        }
+        .kg-hero a:hover .kg-hero-img { transform: scale(1.01); }
+        @media (max-width: 767px) {
+            .kg-hero { padding-top: 8px; }
+            .kg-hero .kg-hero-frame { border-radius: 10px; }
+        }
+    </style>
     <!-- Sliders -->
-    <div class="home-banner-area mb-3" style="">
+    <div class="home-banner-area kg-hero mb-3" style="">
         <div class="container">
             <div class="d-flex flex-wrap position-relative">
                 <!-- Sliders (category list moved to the "All" button in the menu bar) -->
-                <div class="home-slider slider-full">
+                <div class="home-slider slider-full kg-hero-frame">
                     @if (get_setting('home_slider_images', null, $lang) != null)
-                        <div class="aiz-carousel dots-inside-bottom" data-autoplay="true" data-infinite="true" data-autoplay-speed="2000">
+                        <div class="aiz-carousel dots-inside-bottom" data-autoplay="true" data-infinite="true" data-autoplay-speed="5000">
                             @php
                                 $decoded_slider_images = json_decode(get_setting('home_slider_images', null, $lang), true);
                                 $sliders = get_slider_images($decoded_slider_images);
@@ -26,7 +50,7 @@
                                 <div class="carousel-box">
                                     <a href="{{ isset(json_decode($home_slider_links, true)[$key]) ? json_decode($home_slider_links, true)[$key] : '' }}">
                                         <!-- Image -->
-                                        <img class="d-block mw-100 img-fit overflow-hidden h-180px h-md-320px h-lg-460px overflow-hidden"
+                                        <img class="kg-hero-img"
                                             src="{{ $slider ? ($slider->external_link ?: my_asset($slider->file_name)) : static_asset('assets/img/placeholder.jpg') }}"
                                             alt="{{ env('APP_NAME') }} promo"
                                             onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder-rect.jpg') }}';">
@@ -40,9 +64,9 @@
         </div>
     </div>
 
-    <!-- Flash Deal -->
+    {{-- Flash Deal section removed from the home page (code kept for easy restore) --}}
     @php
-        $flash_deal = get_featured_flash_deal();
+        $flash_deal = null; // was: get_featured_flash_deal();
     @endphp
     @if ($flash_deal != null)
         <section class="mb-2 mb-md-3 mt-2 mt-md-3" id="flash_deal">

@@ -65,6 +65,8 @@ return [
     
     'chapa' => [
         'secret' => env('CHAPA_SECRET_KEY'),
+        // "Secret hash" set in Chapa dashboard -> Settings -> Webhooks (used to verify webhook signatures)
+        'webhook_secret' => env('CHAPA_WEBHOOK_SECRET'),
         ],
 
 ];

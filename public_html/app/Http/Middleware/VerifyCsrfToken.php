@@ -37,5 +37,6 @@ class VerifyCsrfToken extends Middleware
         '/rozer*',
         '/phonepe*',
         '/chapa/callback',
+        '/chapa/webhook',
     ];
 }

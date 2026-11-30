@@ -445,6 +445,7 @@ Route::any('/paymob/callback', [PaymobController::class,'callback']);
 // Chapa
 Route::post('/pay-with-chapa', [ChapaController::class, 'pay'])->name('pay.chapa')->middleware(['auth']);
 Route::any('/chapa/callback', [ChapaController::class, 'callback'])->name('chapa.callback');
+Route::post('/chapa/webhook', [ChapaController::class, 'webhook'])->name('chapa.webhook')->middleware('throttle:60,1');
 
 
 //Blog Section
