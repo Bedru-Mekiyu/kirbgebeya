@@ -378,15 +378,12 @@ Route::get('/paystack/new-callback', [PaystackController::class, 'paystackNewCal
 Route::controller(VoguepayController::class)->group(function () {
     Route::get('/vogue-pay', 'showForm');
     Route::get('/vogue-pay/success/{id}', 'paymentSuccess');
-    Route::get('/vogue-pay/callback', 'handleCallback');
     Route::get('/vogue-pay/failure/{id}', 'paymentFailure');
 });
 
 
 //Iyzico
 Route::any('/iyzico/payment/callback/{payment_type}/{amount?}/{payment_method?}/{combined_order_id?}/{customer_package_id?}/{seller_package_id?}', [IyzicoController::class, 'callback'])->name('iyzico.callback');
-
-Route::get('/customer-products/admin', [IyzicoController::class, 'initPayment'])->name('profile.edit');
 
 //payhere below
 Route::controller(PayhereController::class)->group(function () {
@@ -424,8 +421,6 @@ Route::controller(BkashController::class)->group(function () {
     Route::get('/bkash/callback', 'callback')->name('bkash.callback');
     Route::get('/bkash/success', 'success')->name('bkash.success');
 });
-
-Route::get('/checkout-payment-detail', [StripeController::class, 'checkout_payment_detail']);
 
 //Nagad
 Route::get('/nagad/callback', [NagadController::class, 'verify'])->name('nagad.callback');

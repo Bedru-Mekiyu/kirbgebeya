@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V2;
 
+use App\Http\Controllers\Payment\PhonepeController as WebPhonepeController;
 use App\Models\CombinedOrder;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -80,22 +81,23 @@ class PhonepeController extends Controller
 
     public function phonepe_callbackUrl(Request $request)
     {
-        $res = $request->all();
-        $response = $res['response'];
-        $decodded_response = json_decode(base64_decode($response));
+        $decodded_response = WebPhonepeController::verifyAndDecodeCallback($request);
+        if ($decodded_response === null) {
+            return response()->json(['result' => false, 'message' => 'Invalid signature or payload'], 401);
+        }
 
-        $payment_type = explode("-", $decodded_response->data->merchantTransactionId);
-        // auth()->login(User::findOrFail($payment_type[2]));
-        // dd($payment_type[0], $payment_type[1], $request['merchantId'], $request['transactionId'], $request->all());
-        $amount = $decodded_response->data->amount / 100;
-        if ($decodded_response->code  == 'PAYMENT_SUCCESS') {
+        $payment_type = explode("-", (string) $decodded_response->data->merchantTransactionId);
+        if (count($payment_type) < 3) {
+            return response()->json(['result' => false, 'message' => 'Invalid transaction reference'], 400);
+        }
+
+        $amount = ($decodded_response->data->amount ?? 0) / 100;
+        if (($decodded_response->code ?? null) == 'PAYMENT_SUCCESS') {
             if ($payment_type[0] == 'cart_payment') {
-
                 checkout_done($payment_type[1], json_encode($decodded_response->data));
             }
 
             if ($payment_type[0] == 'wallet_payment') {
-
                 wallet_payment_done($payment_type[2], $amount, 'phonepe', json_encode($decodded_response->data));
             }
 
@@ -107,5 +109,7 @@ class PhonepeController extends Controller
                 customer_purchase_payment_done($payment_type[2], $payment_type[1]);
             }
         }
+
+        return response()->json(['result' => true, 'message' => 'Callback processed'], 200);
     }
 }

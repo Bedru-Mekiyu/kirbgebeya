@@ -89,67 +89,103 @@ class PhonepeController extends Controller
 
     public function phonepe_redirecturl(Request $request)
     {
-        $payment_type = explode("-", $request['transactionId']);
-        auth()->login(User::findOrFail($payment_type[2]));
-        // dd($payment_type[0], $payment_type[1], $request['merchantId'], $request['transactionId'], $request->all());
+        $payment_type = explode("-", (string) $request->input('transactionId', ''));
 
-        if ($request['code'] == 'PAYMENT_SUCCESS') {
-
-            if ($payment_type[0] == 'cart_payment') {
-
+        if ($request->input('code') === 'PAYMENT_SUCCESS' && isset($payment_type[0])) {
+            if ($payment_type[0] === 'cart_payment') {
                 return redirect()->route('order_confirmed');
-            } elseif ($payment_type[0] == 'wallet_payment') {
-
+            } elseif ($payment_type[0] === 'wallet_payment') {
                 flash(translate('Recharge completed'))->success();
                 return redirect()->route('wallet.index');
-            } elseif ($payment_type[0] == 'customer_package_payment') {
-
+            } elseif ($payment_type[0] === 'customer_package_payment') {
                 flash(translate('Package purchasing successful'))->success();
                 return redirect()->route('dashboard');
-            } elseif ($payment_type[0] == 'seller_package_payment') {
-
+            } elseif ($payment_type[0] === 'seller_package_payment') {
                 flash(translate('Package purchasing successful'))->success();
                 return redirect()->route('seller.dashboard');
             }
         }
-        flash(translate('Payment failed'))->success();
-        return redirect()->back();
+        flash(translate('Payment failed'))->error();
+        return redirect()->route('home');
+    }
+
+    /**
+     * Verify PhonePe callback X-VERIFY signature and decode payload.
+     */
+    public static function verifyAndDecodeCallback(Request $request): ?object
+    {
+        $response = (string) $request->input('response', '');
+        $xVerify = (string) $request->header('X-VERIFY', '');
+        $saltKey = (string) env('PHONEPE_SALT_KEY', '');
+        $saltIndex = (string) env('PHONEPE_SALT_INDEX', '');
+
+        if ($response === '' || $xVerify === '' || $saltKey === '' || $saltIndex === '') {
+            return null;
+        }
+
+        $expected = hash('sha256', $response . $saltKey) . '###' . $saltIndex;
+        if (!hash_equals($expected, $xVerify)) {
+            return null;
+        }
+
+        $decodedJson = base64_decode($response, true);
+        if ($decodedJson === false) {
+            return null;
+        }
+
+        $decoded = json_decode($decodedJson);
+        if (!is_object($decoded) || !isset($decoded->data->merchantTransactionId)) {
+            return null;
+        }
+
+        $configuredMerchant = (string) env('PHONEPE_MERCHANT_ID', '');
+        if ($configuredMerchant !== '' && isset($decoded->data->merchantId) && (string) $decoded->data->merchantId !== $configuredMerchant) {
+            return null;
+        }
+
+        return $decoded;
     }
 
     public function phonepe_callbackUrl(Request $request)
     {
-        //
-        $res = $request->all();
-        $response = $res['response'];
-        $decodded_response = json_decode(base64_decode($response));
+        $decodded_response = self::verifyAndDecodeCallback($request);
+        if ($decodded_response === null) {
+            return response()->json(['result' => false, 'message' => 'Invalid signature or payload'], 401);
+        }
 
-        $payment_type = explode("-", $decodded_response->data->merchantTransactionId);
-        auth()->login(User::findOrFail($payment_type[2]));
-        // dd($payment_type[0], $payment_type[1], $request['merchantId'], $request['transactionId'], $request->all());
+        $payment_type = explode("-", (string) $decodded_response->data->merchantTransactionId);
+        if (count($payment_type) < 3) {
+            return response()->json(['result' => false, 'message' => 'Invalid transaction reference'], 400);
+        }
 
-        if ($decodded_response->code  == 'PAYMENT_SUCCESS') {
+        if (($decodded_response->code ?? null) === 'PAYMENT_SUCCESS') {
+            $userId = (int) $payment_type[2];
+            if ($userId > 0) {
+                auth()->onceUsingId($userId);
+            }
 
-            if ($payment_type[0] == 'cart_payment') {
-
+            if ($payment_type[0] === 'cart_payment') {
                 return (new CheckoutController)->checkout_done($payment_type[1], json_encode($decodded_response->data));
-            } elseif ($payment_type[0] == 'wallet_payment') {
-
-                $payment_data = array();
-                $payment_data['amount'] = $decodded_response->data->amount / 100;
-                $payment_data['payment_method'] = 'phonepe';
+            } elseif ($payment_type[0] === 'wallet_payment') {
+                $payment_data = [
+                    'amount' => ($decodded_response->data->amount ?? 0) / 100,
+                    'payment_method' => 'phonepe',
+                ];
                 return (new WalletController)->wallet_payment_done($payment_data, json_encode($decodded_response->data));
-            } elseif ($payment_type[0] == 'customer_package_payment') {
-
-                $payment_data = array();
-                $payment_data['customer_package_id'] = $payment_type[1];
+            } elseif ($payment_type[0] === 'customer_package_payment') {
+                $payment_data = [
+                    'customer_package_id' => $payment_type[1],
+                ];
                 return (new CustomerPackageController)->purchase_payment_done($payment_data, json_encode($decodded_response->data));
-            } elseif ($payment_type[0] == 'seller_package_payment') {
-
-                $payment_data = array();
-                $payment_data['seller_package_id'] = $payment_type[1];
-                $payment_data['payment_method'] = 'phonepe';
+            } elseif ($payment_type[0] === 'seller_package_payment') {
+                $payment_data = [
+                    'seller_package_id' => $payment_type[1],
+                    'payment_method' => 'phonepe',
+                ];
                 return (new SellerPackageController)->purchase_payment_done($payment_data, json_encode($decodded_response->data));
             }
         }
+
+        return response()->json(['result' => false, 'message' => 'Payment not successful'], 200);
     }
 }
