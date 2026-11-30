@@ -15,12 +15,9 @@ use App\Http\Controllers\SellerPackageController;
 use App\Models\SellerPackagePayment;
 use Session;
 use Auth;
-use Mail;
 
 class PayfastController extends Controller
 {
-    private $security_key;
-
     public function __construct()
     {
 
@@ -91,40 +88,30 @@ class PayfastController extends Controller
     }
     
     //checkout related functions ------------------------------------<starts>
-    public static function checkout_notify()
+    private static function verifyNotifyRequest(Request $request): ?array
     {
-        // Tell PayFast that this page is reachable by triggering a header 200
-        header('HTTP/1.0 200 OK');
-        flush();
-        $pfData = $_POST;
-        // $checks = PayfastUtility::check($pfData);
+        return PayfastUtility::verifyItn($request->all());
+    }
 
-        try {
-            Mail::raw(json_encode($pfData), function ($message) {
-                $message->to('hridoymahmud71@gmail.com');
-            });
-
-            if (env('DEMO_MODE') != 'On') {
-                $path = base_path('payfast.text');
-                if (file_exists($path)) {
-
-                    file_put_contents($path, json_encode($pfData));
-                }
-
-
-            }
-
-        } catch (\Exception $e) {
-
+    public function checkout_notify(Request $request)
+    {
+        $pfData = self::verifyNotifyRequest($request);
+        if ($pfData === null) {
+            return response('Invalid notification', 400);
         }
 
-        if ($pfData['payment_status'] == "COMPLETE") {
-
-            //custom_1 will have order_id
-            return PayfastController::checkout_success($pfData['custom_str1'], $pfData);
+        $pfPaymentId = (string) $pfData['pf_payment_id'];
+        if (PayfastUtility::hasProcessedPaymentId($pfPaymentId)) {
+            return response('Already processed', 409);
         }
 
-        return PayfastController::checkout_incomplete();
+        $combinedOrder = CombinedOrder::find($pfData['custom_str1'] ?? null);
+        if (!$combinedOrder || !PayfastUtility::pfValidPaymentData($combinedOrder->grand_total, $pfData)) {
+            return response('Payment validation failed', 400);
+        }
+
+        PayfastUtility::markPaymentIdProcessed($pfPaymentId);
+        return self::checkout_success($combinedOrder->id, $pfData);
     }
 
     public static function checkout_return()
@@ -141,7 +128,7 @@ class PayfastController extends Controller
 
     public static function checkout_cancel()
     {
-        return PayfastController::checkout_incomplete();
+        return self::checkout_incomplete();
     }
 
     public static function checkout_success($order_id, $responses)
@@ -155,27 +142,33 @@ class PayfastController extends Controller
     {
         Session::forget('combined_order_id');
         flash(translate("Incomplete"))->error();
-        //flash(translate('Payment failed'))->error();
-        //dd($response_text);
-        return redirect()->route('home')->send();
+        return redirect()->route('home');
     }
     //checkout related functions ------------------------------------<ends>
 
     //wallet related functions ------------------------------------<starts>
-    public static function wallet_notify()
+    public function wallet_notify(Request $request)
     {
-        // Tell PayFast that this page is reachable by triggering a header 200
-        header('HTTP/1.0 200 OK');
-        flush();
-        $pfData = $_POST;
-        // $checks = PayfastUtility::check($pfData);
-
-        if ($pfData['payment_status'] == "COMPLETE") {
-            //custom_1 will have user_id
-            return PayfastController::wallet_success($pfData['custom_str1'], $pfData['amount_gross'], $_POST);
+        $pfData = self::verifyNotifyRequest($request);
+        if ($pfData === null) {
+            return response('Invalid notification', 400);
         }
 
-        return PayfastController::wallet_incomplete();
+        $pfPaymentId = (string) $pfData['pf_payment_id'];
+        if (PayfastUtility::hasProcessedPaymentId($pfPaymentId)) {
+            return response('Already processed', 409);
+        }
+
+        $user = User::find($pfData['custom_str1'] ?? null);
+        $amount = (float) ($pfData['amount_gross'] ?? 0);
+        if (!$user || $amount <= 0) {
+            return response('Payment validation failed', 400);
+        }
+
+        PayfastUtility::markPaymentIdProcessed($pfPaymentId);
+        wallet_payment_done($user->id, $amount, 'payfast', json_encode($pfData));
+
+        return response('OK', 200);
     }
 
     public static function wallet_return()
@@ -189,46 +182,45 @@ class PayfastController extends Controller
 
     public static function wallet_cancel()
     {
-        return PayfastController::wallet_incomplete();
+        return self::wallet_incomplete();
     }
 
     public static function wallet_success($id, $amount, $payment_details)
     {
-        $user = User::find($id);
-        $user->balance = $user->balance + $amount;
-        $user->save();
-
-        $wallet = new Wallet;
-        $wallet->user_id = $user->id;
-        $wallet->amount = $amount;
-        $wallet->payment_method = 'payfast';
-        $wallet->payment_details = json_encode($payment_details);
-        $wallet->save();
+        wallet_payment_done($id, $amount, 'payfast', json_encode($payment_details));
     }
 
     public static function wallet_incomplete()
     {
         Session::forget('payment_data');
         flash(translate('Payment Incomplete'))->error();
-        return redirect()->route('home')->send();
+        return redirect()->route('home');
     }
     //wallet related functions ------------------------------------<ends>
 
     //customer package related functions ------------------------------------<starts>
-    public static function customer_package_notify()
+    public function customer_package_notify(Request $request)
     {
-        // Tell PayFast that this page is reachable by triggering a header 200
-        header('HTTP/1.0 200 OK');
-        flush();
-        $pfData = $_POST;
-        // $checks = PayfastUtility::check($pfData);
-        
-        if ($pfData['payment_status'] == "COMPLETE") {
-            //custom_1 will have user_id custom_2 will have package_id
-            return PayfastController::customer_package_success($_POST['custom_1'], $_POST['custom_2'], $_POST);
+        $pfData = self::verifyNotifyRequest($request);
+        if ($pfData === null) {
+            return response('Invalid notification', 400);
         }
 
-        return PayfastController::customer_package_incomplete();
+        $pfPaymentId = (string) $pfData['pf_payment_id'];
+        if (PayfastUtility::hasProcessedPaymentId($pfPaymentId)) {
+            return response('Already processed', 409);
+        }
+
+        $user = User::find($pfData['custom_str1'] ?? null);
+        $package = CustomerPackage::find($pfData['custom_str2'] ?? null);
+        if (!$user || !$package || !PayfastUtility::pfValidPaymentData($package->amount, $pfData)) {
+            return response('Payment validation failed', 400);
+        }
+
+        PayfastUtility::markPaymentIdProcessed($pfPaymentId);
+        customer_purchase_payment_done($user->id, $package->id);
+
+        return response('OK', 200);
     }
 
     public static function customer_package_return()
@@ -240,66 +232,71 @@ class PayfastController extends Controller
 
     public static function customer_package_cancel()
     {
-        return PayfastController::customer_package_incomplete();
+        return self::customer_package_incomplete();
     }
 
     public static function customer_package_success($id, $customer_package_id, $payment_details)
     {
-        $user = User::findOrFail($id);
-        $user->customer_package_id = $customer_package_id;
-        $customer_package = CustomerPackage::findOrFail($customer_package_id);
-        $user->remaining_uploads += $customer_package->product_upload;
-        $user->save();
+        customer_purchase_payment_done($id, $customer_package_id);
     }
 
     public static function customer_package_incomplete()
     {
         Session::forget('payment_data');
         flash(translate("Payment Incomplete"))->error();
-        return redirect()->route('home')->send();
+        return redirect()->route('home');
     }
     //customer package related functions ------------------------------------<ends>
 
     //Seller package related functions ------------------------------------<starts>
-    public static function seller_package_notify()
+    public function seller_package_notify(Request $request)
     {
-        // Tell PayFast that this page is reachable by triggering a header 200
-        header('HTTP/1.0 200 OK');
-        flush();
-        $pfData = $_POST;
-        // $checks = PayfastUtility::check($pfData);
-        
-        if ($pfData['payment_status'] == "COMPLETE") {
-            //custom_1 will have user_id custom_2 will have package_id
-            return PayfastController::seller_package_success($_POST['custom_1'], $_POST['custom_2'], $_POST);
+        $pfData = self::verifyNotifyRequest($request);
+        if ($pfData === null) {
+            return response('Invalid notification', 400);
         }
 
-        return PayfastController::seller_package_incomplete();
+        $pfPaymentId = (string) $pfData['pf_payment_id'];
+        if (PayfastUtility::hasProcessedPaymentId($pfPaymentId)) {
+            return response('Already processed', 409);
+        }
+
+        $user = User::find($pfData['custom_str1'] ?? null);
+        $package = SellerPackage::find($pfData['custom_str2'] ?? null);
+        if (!$user || !$user->shop || !$package || !PayfastUtility::pfValidPaymentData($package->amount, $pfData)) {
+            return response('Payment validation failed', 400);
+        }
+
+        PayfastUtility::markPaymentIdProcessed($pfPaymentId);
+        seller_purchase_payment_done($user->id, $package->id, (float) $pfData['amount_gross'], 'payfast', json_encode($pfData));
+
+        return response('OK', 200);
     }
 
     public static function seller_package_payment_return()
     {
-        return (new SellerPackageController)->purchase_payment_done(Session::get('payment_data'), '');
-        // Session::forget('payment_data');
-        // flash(translate('Payment process completed'))->success();
-        // return redirect()->route('dashboard');
+        Session::forget('payment_data');
+        Session::forget('payment_type');
+        flash(translate('Payment process completed'))->success();
+        return redirect()->route('seller.dashboard');
     }
 
     public static function seller_package_payment_cancel()
     {
-        return PayfastController::seller_package_incomplete();
+        return self::seller_package_incomplete();
     }
 
     public static function seller_package_success($id, $seller_package_id, $payment_details)
     {
-        return (new SellerPackageController)->purchase_payment_done(Session::get('payment_data'), json_encode($payment_details));
+        $package = SellerPackage::findOrFail($seller_package_id);
+        seller_purchase_payment_done($id, $package->id, $package->amount, 'payfast', json_encode($payment_details));
     }
 
     public static function seller_package_incomplete()
     {
         Session::forget('payment_data');
         flash(translate("Payment Incomplete"))->error();
-        return redirect()->route('home')->send();
+        return redirect()->route('home');
     }
     //seller package related functions ------------------------------------<ends>
 

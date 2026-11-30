@@ -2,6 +2,13 @@
 
 namespace App\Utility;
 
+use App\Models\Order;
+use App\Models\SellerPackagePayment;
+use App\Models\Wallet;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
+
 class PayfastUtility
 {
     public static function is_sandbox()
@@ -21,110 +28,95 @@ class PayfastUtility
         return PayfastUtility::is_sandbox() ? PayfastUtility::action_url('sandbox') : PayfastUtility::action_url('live');
     }
 
-    public static function create_checkout_form($order_id, $amount)
-    {
-        $data = array(
-            // Merchant details
+    private static function buildForm(
+        string $returnRoute,
+        string $cancelRoute,
+        string $notifyRoute,
+        float $amount,
+        string $itemName,
+        string $customStr1 = '',
+        string $customStr2 = '',
+        string $customStr3 = ''
+    ) {
+        $data = [
             'merchant_id' => env('PAYFAST_MERCHANT_ID'),
             'merchant_key' => env('PAYFAST_MERCHANT_KEY'),
-            'return_url' => route('payfast.checkout.return'),
-            'cancel_url' => route('payfast.checkout.cancel'),
-            'notify_url' => route('payfast.checkout.notify'),
-            // Transaction details
-            'amount' => number_format(sprintf('%.2f', $amount), 2, '.', ''),
-            'item_name' => translate("Checkout Payment"),
-            // Custom Parametera
-            'custom_str1' => $order_id,
-            'custom_str2' => "",
-            'custom_str3' => "",
-            'custom_str4' => "",
-            'custom_str5' => "",
-        );
+            'return_url' => route($returnRoute),
+            'cancel_url' => route($cancelRoute),
+            'notify_url' => route($notifyRoute),
+            'amount' => number_format((float) sprintf('%.2f', $amount), 2, '.', ''),
+            'item_name' => $itemName,
+            'custom_str1' => $customStr1,
+            'custom_str2' => $customStr2,
+            'custom_str3' => $customStr3,
+            'custom_str4' => '',
+            'custom_str5' => '',
+        ];
 
-        $signature = PayfastUtility::getSignature($data);
-        $data['signature'] = $signature;
+        $passPhrase = env('PAYFAST_PASSPHRASE') ?: null;
+        $data['signature'] = PayfastUtility::getSignature($data, $passPhrase);
 
         return view('frontend.payfast.form', $data);
     }
 
-    public static function create_wallet_form($user_id, $amount)
+    public static function create_checkout_form($order_id, $amount, $payment_type = '', $call_from = 'web')
     {
-        $data = array(
-            // Merchant details
-            'merchant_id' => env('PAYFAST_MERCHANT_ID'),
-            'merchant_key' => env('PAYFAST_MERCHANT_KEY'),
-            'return_url' => route('payfast.wallet.return'),
-            'cancel_url' => route('payfast.wallet.cancel'),
-            'notify_url' => route('payfast.wallet.notify'),
-            // Transaction details
-            'amount' => number_format(sprintf('%.2f', $amount), 2, '.', ''),
-            'item_name' => translate("Wallet Recharge Payment"),
-            // Custom Parametera
-            'custom_str1' => $user_id,
-            'custom_str2' => "",
-            'custom_str3' => "",
-            'custom_str4' => "",
-            'custom_str5' => "",
+        $isApi = $call_from === 'api';
+        return self::buildForm(
+            $isApi ? 'api.payfast.return' : 'payfast.checkout.return',
+            $isApi ? 'api.payfast.cancel' : 'payfast.checkout.cancel',
+            $isApi ? 'api.payfast.notify' : 'payfast.checkout.notify',
+            (float) $amount,
+            translate("Checkout Payment"),
+            (string) $order_id,
+            '',
+            $isApi ? (string) $payment_type : ''
         );
-
-        $signature = PayfastUtility::getSignature($data);
-        $data['signature'] = $signature;
-
-        return view('frontend.payfast.form', $data);
     }
 
-    public static function create_customer_package_form($user_id, $package_id, $amount)
+    public static function create_wallet_form($user_id, $amount, $payment_type = '', $call_from = 'web')
     {
-        $data = array(
-            // Merchant details
-            'merchant_id' => env('PAYFAST_MERCHANT_ID'),
-            'merchant_key' => env('PAYFAST_MERCHANT_KEY'),
-            'return_url' => route('payfast.customer_package_payment.return'),
-            'cancel_url' => route('payfast.customer_package_payment.cancel'),
-            'notify_url' => route('payfast.customer_package_payment.notify'),
-            // Transaction details
-            'amount' => number_format(sprintf('%.2f', $amount), 2, '.', ''),
-            'item_name' => translate("Customer Package Payment"),
-            // Custom Parametera
-            'custom_str1' => $user_id,
-            'custom_str2' => $package_id,
-            'custom_str3' => "",
-            'custom_str4' => "",
-            'custom_str5' => "",
+        $isApi = $call_from === 'api';
+        return self::buildForm(
+            $isApi ? 'api.payfast.return' : 'payfast.wallet.return',
+            $isApi ? 'api.payfast.cancel' : 'payfast.wallet.cancel',
+            $isApi ? 'api.payfast.notify' : 'payfast.wallet.notify',
+            (float) $amount,
+            translate("Wallet Recharge Payment"),
+            (string) $user_id,
+            '',
+            $isApi ? (string) $payment_type : ''
         );
-
-        $signature = PayfastUtility::getSignature($data);
-        $data['signature'] = $signature;
-
-
-        return view('frontend.payfast.form', $data);
     }
 
-    public static function create_seller_package_form($user_id, $package_id, $amount)
+    public static function create_customer_package_form($user_id, $package_id, $amount, $payment_type = '', $call_from = 'web')
     {
-        $data = array(
-            // Merchant details
-            'merchant_id' => env('PAYFAST_MERCHANT_ID'),
-            'merchant_key' => env('PAYFAST_MERCHANT_KEY'),
-            'return_url' => route('payfast.seller_package_payment.return'),
-            'cancel_url' => route('payfast.seller_package_payment.cancel'),
-            'notify_url' => route('payfast.seller_package_payment.notify'),
-            // Transaction details
-            'amount' => number_format(sprintf('%.2f', $amount), 2, '.', ''),
-            'item_name' => translate("Seller Package Payment"),
-            // Custom Parametera
-            'custom_str1' => $user_id,
-            'custom_str2' => $package_id,
-            'custom_str3' => "",
-            'custom_str4' => "",
-            'custom_str5' => "",
+        $isApi = $call_from === 'api';
+        return self::buildForm(
+            $isApi ? 'api.payfast.return' : 'payfast.customer_package_payment.return',
+            $isApi ? 'api.payfast.cancel' : 'payfast.customer_package_payment.cancel',
+            $isApi ? 'api.payfast.notify' : 'payfast.customer_package_payment.notify',
+            (float) $amount,
+            translate("Customer Package Payment"),
+            (string) $user_id,
+            (string) $package_id,
+            $isApi ? (string) $payment_type : ''
         );
+    }
 
-        $signature = PayfastUtility::getSignature($data);
-        $data['signature'] = $signature;
-
-
-        return view('frontend.payfast.form', $data);
+    public static function create_seller_package_form($user_id, $package_id, $amount, $payment_type = '', $call_from = 'web')
+    {
+        $isApi = $call_from === 'api';
+        return self::buildForm(
+            $isApi ? 'api.payfast.return' : 'payfast.seller_package_payment.return',
+            $isApi ? 'api.payfast.cancel' : 'payfast.seller_package_payment.cancel',
+            $isApi ? 'api.payfast.notify' : 'payfast.seller_package_payment.notify',
+            (float) $amount,
+            translate("Seller Package Payment"),
+            (string) $user_id,
+            (string) $package_id,
+            $isApi ? (string) $payment_type : ''
+        );
     }
 
 
@@ -147,114 +139,161 @@ class PayfastUtility
 
     public static function pfValidSignature($pfData, $pfParamString, $pfPassphrase = null)
     {
-        // Calculate security signature
-        if ($pfPassphrase === null) {
-            $tempParamString = $pfParamString;
-        } else {
-            $tempParamString = $pfParamString . '&passphrase=' . urlencode($pfPassphrase);
+        if (!is_array($pfData) || empty($pfData['signature']) || !is_string($pfData['signature'])) {
+            return false;
         }
 
+        if ($pfPassphrase === null) {
+            $envPassphrase = env('PAYFAST_PASSPHRASE');
+            $pfPassphrase = ($envPassphrase !== null && $envPassphrase !== '') ? (string) $envPassphrase : null;
+        }
+
+        $tempParamString = $pfPassphrase === null
+            ? $pfParamString
+            : $pfParamString . '&passphrase=' . urlencode(trim((string) $pfPassphrase));
+
         $signature = md5($tempParamString);
-        return ($pfData['signature'] === $signature);
+        return hash_equals(strtolower($signature), strtolower($pfData['signature']));
     }
 
     public static function pfValidIP()
     {
-        // Variable initialization
-        $validHosts = array(
+        $validHosts = [
             'www.payfast.co.za',
             'sandbox.payfast.co.za',
             'w1w.payfast.co.za',
             'w2w.payfast.co.za',
-        );
+        ];
 
         $validIps = [];
-
         foreach ($validHosts as $pfHostname) {
             $ips = gethostbynamel($pfHostname);
-
-            if ($ips !== false)
+            if ($ips !== false) {
                 $validIps = array_merge($validIps, $ips);
+            }
         }
 
-        // Remove duplicates
-        $validIps = array_unique($validIps);
-        $referrerIp = gethostbyname(parse_url($_SERVER['HTTP_REFERER'])['host']);
-        if (in_array($referrerIp, $validIps, true)) {
-            return true;
-        }
-        return false;
+        $clientIp = request() ? request()->ip() : ($_SERVER['REMOTE_ADDR'] ?? '');
+        return $clientIp !== '' && in_array($clientIp, array_unique($validIps), true);
     }
 
     public static function pfValidPaymentData($cartTotal, $pfData)
     {
-        return !(abs((float)$cartTotal - (float)$pfData['amount_gross']) > 0.01);
+        if (!isset($pfData['amount_gross']) || !is_numeric($pfData['amount_gross'])) {
+            return false;
+        }
+
+        return abs((float) $cartTotal - (float) $pfData['amount_gross']) <= 0.01;
     }
 
-    function pfValidServerConfirmation($pfParamString, $pfHost = 'sandbox.payfast.co.za', $pfProxy = null)
+    public static function pfValidServerConfirmation($pfParamString, $pfHost = null, $pfProxy = null)
     {
-        // Use cURL (if available)
-        if (in_array('curl', get_loaded_extensions(), true)) {
-            // Variable initialization
-            $pfHost = PayfastUtility::is_sandbox() ? 'sandbox.payfast.co.za' : 'payfast.co.za';
-            $url = 'https://' . $pfHost . '/eng/query/validate';
-
-            // Create default cURL object
-            $ch = curl_init();
-
-            // Set cURL options - Use curl_setopt for greater PHP compatibility
-            // Base settings
-            curl_setopt($ch, CURLOPT_USERAGENT, NULL);  // Set user agent
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);      // Return output as string rather than outputting it
-            curl_setopt($ch, CURLOPT_HEADER, false);             // Don't include header in output
-            curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
-
-            // Standard settings
-            curl_setopt($ch, CURLOPT_URL, $url);
-            curl_setopt($ch, CURLOPT_POST, true);
-            curl_setopt($ch, CURLOPT_POSTFIELDS, $pfParamString);
-            if (!empty($pfProxy))
-                curl_setopt($ch, CURLOPT_PROXY, $pfProxy);
-
-            // Execute cURL
-            $response = curl_exec($ch);
-            curl_close($ch);
-            if ($response === 'VALID') {
-                return true;
-            }
+        if ($pfParamString === '') {
+            return false;
         }
+
+        $pfHost = self::is_sandbox() ? 'sandbox.payfast.co.za' : 'www.payfast.co.za';
+        $url = 'https://' . $pfHost . '/eng/query/validate';
+
+        try {
+            $response = Http::timeout(20)
+                ->withBody($pfParamString, 'application/x-www-form-urlencoded')
+                ->post($url);
+
+            return $response->successful() && trim($response->body()) === 'VALID';
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    public static function buildParamString(array $pfData): string
+    {
+        $parts = [];
+        foreach ($pfData as $key => $val) {
+            if ($key === 'signature' || is_array($val) || is_object($val)) {
+                continue;
+            }
+            $parts[] = $key . '=' . urlencode(stripslashes((string) $val));
+        }
+
+        return implode('&', $parts);
+    }
+
+    public static function verifyItn(array $pfData): ?array
+    {
+        $merchantId = trim((string) env('PAYFAST_MERCHANT_ID', ''));
+        $merchantKey = trim((string) env('PAYFAST_MERCHANT_KEY', ''));
+
+        if ($merchantId === '' || $merchantKey === '') {
+            return null;
+        }
+
+        if (($pfData['payment_status'] ?? null) !== 'COMPLETE') {
+            return null;
+        }
+
+        $incomingMerchantId = trim((string) ($pfData['merchant_id'] ?? ''));
+        if ($incomingMerchantId === '' || !hash_equals($merchantId, $incomingMerchantId)) {
+            return null;
+        }
+
+        $pfPaymentId = trim((string) ($pfData['pf_payment_id'] ?? ''));
+        if ($pfPaymentId === '') {
+            return null;
+        }
+
+        $pfParamString = self::buildParamString($pfData);
+        if ($pfParamString === '') {
+            return null;
+        }
+
+        if (!self::pfValidSignature($pfData, $pfParamString)) {
+            return null;
+        }
+
+        if (!self::pfValidServerConfirmation($pfParamString)) {
+            return null;
+        }
+
+        return $pfData;
+    }
+
+    public static function hasProcessedPaymentId(string $pfPaymentId): bool
+    {
+        if ($pfPaymentId === '') {
+            return true;
+        }
+
+        if (Cache::has('payfast_pf_' . hash('sha256', $pfPaymentId))) {
+            return true;
+        }
+
+        $needle = '%' . addcslashes(json_encode($pfPaymentId), '%_\\') . '%';
+
+        if (Wallet::where('payment_method', 'like', '%payfast%')->where('payment_details', 'like', $needle)->exists()) {
+            return true;
+        }
+
+        if (Order::where('payment_details', 'like', $needle)->exists()) {
+            return true;
+        }
+
+        if (Schema::hasTable('seller_package_payments') && SellerPackagePayment::where('payment_details', 'like', $needle)->exists()) {
+            return true;
+        }
+
         return false;
+    }
+
+    public static function markPaymentIdProcessed(string $pfPaymentId): void
+    {
+        if ($pfPaymentId !== '') {
+            Cache::put('payfast_pf_' . hash('sha256', $pfPaymentId), true, now()->addDays(7));
+        }
     }
 
     public static function check($pfData)
     {
-        // Strip any slashes in data
-        foreach ($pfData as $key => $val) {
-            $pfData[$key] = stripslashes($val);
-        }
-
-        // Convert posted variables to a string
-        $pfParamString = "";
-        foreach ($pfData as $key => $val) {
-            if ($key !== 'signature') {
-                $pfParamString .= $key . '=' . urlencode($val) . '&';
-            } else {
-                break;
-            }
-        }
-
-        $pfParamString = substr($pfParamString, 0, -1);
-
-        $pfHost = PayfastUtility::is_sandbox() ? 'sandbox.payfast.co.za' : 'payfast.co.za';
-        $check1 = PayfastUtility::pfValidSignature($pfData, $pfParamString);
-        $check2 = PayfastUtility::pfValidIP();
-        //$check3 = PayfastUtility::pfValidPaymentData($cartTotal, $pfData); //ignore check 3
-        $check4 = PayfastUtility::pfValidServerConfirmation($pfParamString, $pfHost);
-
-        return $check1 && $check2 && $check4;
-
+        return self::verifyItn(is_array($pfData) ? $pfData : []) !== null;
     }
-
-
 }
