@@ -35,8 +35,10 @@ class OTPVerificationController extends Controller
 
     public function verify_phone(Request $request){
         $user = Auth::user();
-        if ($user->verification_code == $request->verification_code) {
-            $user->email_verified_at = date('Y-m-d h:m:s');
+        $code = trim((string) $request->verification_code);
+        if ($user && !empty($user->verification_code) && $code !== '' && hash_equals((string) $user->verification_code, $code)) {
+            $user->email_verified_at = date('Y-m-d H:i:s');
+            $user->verification_code = null;
             $user->save();
 
             flash('Your phone number has been verified successfully')->success();
@@ -73,11 +75,29 @@ class OTPVerificationController extends Controller
     public function reset_password_with_code(Request $request)
     {
         $phone = "+{$request['country_code']}{$request['phone']}";
-        
-        if (($user = User::where('phone', $phone)->where('verification_code', $request->code)->first()) != null) {
-            if ($request->password == $request->password_confirmation) {
-                $user->password = Hash::make($request->password);
-                $user->email_verified_at = date('Y-m-d h:m:s');
+        $code = trim((string) $request->code);
+        $password = (string) $request->password;
+
+        if ($code === '' || trim((string) $request['phone']) === '') {
+            flash("Verification code mismatch")->error();
+            return view('otp_systems.frontend.auth.'.get_setting('authentication_layout_select').'.reset_with_phone');
+        }
+
+        $user = User::where('phone', $phone)
+            ->whereNotNull('verification_code')
+            ->where('verification_code', '!=', '')
+            ->where('verification_code', $code)
+            ->first();
+
+        if ($user != null && hash_equals((string) $user->verification_code, $code)) {
+            if (strlen($password) < 6) {
+                flash("Password must be at least 6 characters")->warning();
+                return view('otp_systems.frontend.auth.'.get_setting('authentication_layout_select').'.reset_with_phone');
+            }
+            if ($password === (string) $request->password_confirmation) {
+                $user->password = Hash::make($password);
+                $user->verification_code = null;
+                $user->email_verified_at = date('Y-m-d H:i:s');
                 $user->save();
                 event(new PasswordReset($user));
                 auth()->login($user, true);

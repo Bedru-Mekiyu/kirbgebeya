@@ -65,6 +65,10 @@ class AizUploadController extends Controller
     }
     public function upload(Request $request)
     {
+        if (!Auth::check()) {
+            abort(401);
+        }
+
         $type = array(
             "jpg" => "image",
             "jpeg" => "image",
@@ -296,8 +300,15 @@ class AizUploadController extends Controller
 
     public function get_preview_files(Request $request)
     {
-        $ids = explode(',', $request->ids);
-        $files = Upload::whereIn('id', $ids)->get();
+        if (!Auth::check()) {
+            abort(401);
+        }
+        $ids = array_filter(explode(',', (string) $request->ids));
+        $query = Upload::whereIn('id', $ids);
+        if (!in_array(Auth::user()->user_type, ['admin', 'staff'], true)) {
+            $query->where('user_id', Auth::id());
+        }
+        $files = $query->get();
         $new_file_array = [];
         foreach ($files as $file) {
             $file['file_name'] = my_asset($file->file_name);

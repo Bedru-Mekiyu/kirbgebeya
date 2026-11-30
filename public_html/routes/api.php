@@ -9,9 +9,9 @@ Route::group(['prefix' => 'v2/auth', 'middleware' => ['app_language']], function
     Route::post('login', [AuthController::class, 'login']);
     Route::post('signup', [AuthController::class, 'signup']);
     Route::post('social-login', [AuthController::class, 'socialLogin']);
-    Route::post('password/forget_request', [PasswordResetController::class, 'forgetRequest']);
-    Route::post('password/confirm_reset', [PasswordResetController::class, 'confirmReset']);
-    Route::post('password/resend_code', [PasswordResetController::class, 'resendCode']);
+    Route::post('password/forget_request', [PasswordResetController::class, 'forgetRequest'])->middleware('throttle:6,1');
+    Route::post('password/confirm_reset', [PasswordResetController::class, 'confirmReset'])->middleware('throttle:10,1');
+    Route::post('password/resend_code', [PasswordResetController::class, 'resendCode'])->middleware('throttle:6,1');
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('logout', [AuthController::class, 'logout']);
         Route::get('account-deletion', [AuthController::class, 'account_deletion']);

@@ -121,8 +121,9 @@ class AuthController extends Controller
     public function confirmCode(Request $request)
     {
         $user = auth()->user();
+        $code = trim((string) $request->verification_code);
 
-        if ($user->verification_code == $request->verification_code) {
+        if ($user && !empty($user->verification_code) && $code !== '' && hash_equals((string) $user->verification_code, $code)) {
             $user->email_verified_at = date('Y-m-d H:i:s');
             $user->verification_code = null;
             $user->save();

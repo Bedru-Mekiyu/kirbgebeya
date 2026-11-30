@@ -54,11 +54,24 @@ class PasswordResetController extends Controller
 
     public function confirmReset(Request $request)
     {
-        $user = User::where('verification_code', $request->verification_code)->first();
+        $code = trim((string) $request->verification_code);
+        $password = (string) $request->password;
 
-        if ($user != null) {
+        if ($code === '' || strlen($password) < 6) {
+            return response()->json([
+                'result' => false,
+                'message' => translate('Invalid verification code or password'),
+            ], 422);
+        }
+
+        $user = User::whereNotNull('verification_code')
+            ->where('verification_code', '!=', '')
+            ->where('verification_code', $code)
+            ->first();
+
+        if ($user != null && hash_equals((string) $user->verification_code, $code)) {
             $user->verification_code = null;
-            $user->password = Hash::make($request->password);
+            $user->password = Hash::make($password);
             $user->save();
             return response()->json([
                 'result' => true,

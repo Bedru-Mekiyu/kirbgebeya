@@ -654,13 +654,17 @@ class HomeController extends Controller
 
     public function email_change_callback(Request $request)
     {
-        if ($request->has('new_email_verificiation_code') && $request->has('email')) {
-            $verification_code_of_url_param =  $request->input('new_email_verificiation_code');
-            $user = User::where('new_email_verificiation_code', $verification_code_of_url_param)->first();
+        $code = trim((string) $request->input('new_email_verificiation_code'));
+        $newEmail = trim((string) $request->input('email'));
 
-            if ($user != null) {
+        if ($code !== '' && filter_var($newEmail, FILTER_VALIDATE_EMAIL) && !User::where('email', $newEmail)->exists()) {
+            $user = User::whereNotNull('new_email_verificiation_code')
+                ->where('new_email_verificiation_code', '!=', '')
+                ->where('new_email_verificiation_code', $code)
+                ->first();
 
-                $user->email = $request->input('email');
+            if ($user != null && hash_equals((string) $user->new_email_verificiation_code, $code)) {
+                $user->email = $newEmail;
                 $user->new_email_verificiation_code = null;
                 $user->save();
 
@@ -680,10 +684,30 @@ class HomeController extends Controller
 
     public function reset_password_with_code(Request $request)
     {
-        if (($user = User::where('email', $request->email)->where('verification_code', $request->code)->first()) != null) {
-            if ($request->password == $request->password_confirmation) {
-                $user->password = Hash::make($request->password);
-                $user->email_verified_at = date('Y-m-d h:m:s');
+        $email = trim((string) $request->email);
+        $code = trim((string) $request->code);
+        $password = (string) $request->password;
+
+        if ($email === '' || $code === '') {
+            flash(translate("Verification code mismatch"))->error();
+            return view('auth.' . get_setting('authentication_layout_select') . '.reset_password');
+        }
+
+        $user = User::where('email', $email)
+            ->whereNotNull('verification_code')
+            ->where('verification_code', '!=', '')
+            ->where('verification_code', $code)
+            ->first();
+
+        if ($user != null && hash_equals((string) $user->verification_code, $code)) {
+            if (strlen($password) < 6) {
+                flash(translate("Password must be at least 6 characters"))->warning();
+                return view('auth.' . get_setting('authentication_layout_select') . '.reset_password');
+            }
+            if ($password === (string) $request->password_confirmation) {
+                $user->password = Hash::make($password);
+                $user->verification_code = null;
+                $user->email_verified_at = date('Y-m-d H:i:s');
                 $user->save();
                 event(new PasswordReset($user));
                 auth()->login($user, true);

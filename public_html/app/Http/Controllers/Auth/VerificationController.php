@@ -82,22 +82,31 @@ class VerificationController extends Controller
     }
 
     public function verification_confirmation($code){
-        $user = User::where('verification_code', $code)->first();
-        if($user != null){
+        $code = trim((string) $code);
+        $user = $code !== ''
+            ? User::whereNotNull('verification_code')
+                ->where('verification_code', '!=', '')
+                ->where('verification_code', $code)
+                ->first()
+            : null;
+
+        if($user != null && hash_equals((string) $user->verification_code, $code)){
             $user->email_verified_at = Carbon::now();
+            $user->verification_code = null;
             $user->save();
             auth()->login($user, true);
             offerUserWelcomeCoupon();
             flash(translate('Your email has been verified successfully'))->success();
+
+            if($user->user_type == 'seller') {
+                return redirect()->route('seller.dashboard');
+            }
+
+            return redirect()->route('dashboard');
         }
         else {
             flash(translate('Sorry, we could not verifiy you. Please try again'))->error();
+            return redirect()->route('user.login');
         }
-
-        if($user->user_type == 'seller') {
-            return redirect()->route('seller.dashboard');
-        }
-
-        return redirect()->route('dashboard');
     }
 }

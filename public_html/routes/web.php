@@ -61,16 +61,18 @@ use App\Http\Controllers\Payment\ChapaController;
   |
  */
 
-Route::controller(DemoController::class)->group(function () {
-    Route::get('/demo/cron_1', 'cron_1');
-    Route::get('/demo/cron_2', 'cron_2');
-    Route::get('/convert_assets', 'convert_assets');
-    Route::get('/convert_category', 'convert_category');
-    Route::get('/convert_tax', 'convertTaxes');
-    Route::get('/set-category', 'setCategoryToProductCategory');
-    Route::get('/insert_product_variant_forcefully', 'insert_product_variant_forcefully');
-    Route::get('/update_seller_id_in_orders/{id_min}/{id_max}', 'update_seller_id_in_orders');
-    Route::get('/migrate_attribute_values', 'migrate_attribute_values');
+Route::group(['middleware' => ['auth', 'admin']], function () {
+    Route::controller(DemoController::class)->group(function () {
+        Route::get('/demo/cron_1', 'cron_1');
+        Route::get('/demo/cron_2', 'cron_2');
+        Route::get('/convert_assets', 'convert_assets');
+        Route::get('/convert_category', 'convert_category');
+        Route::get('/convert_tax', 'convertTaxes');
+        Route::get('/set-category', 'setCategoryToProductCategory');
+        Route::get('/insert_product_variant_forcefully', 'insert_product_variant_forcefully');
+        Route::get('/update_seller_id_in_orders/{id_min}/{id_max}', 'update_seller_id_in_orders');
+        Route::get('/migrate_attribute_values', 'migrate_attribute_values');
+    });
 });
 
 Route::get('/refresh-csrf', function () {
@@ -78,12 +80,14 @@ Route::get('/refresh-csrf', function () {
 });
 
 // AIZ Uploader
-Route::controller(AizUploadController::class)->group(function () {
-    Route::post('/aiz-uploader', 'show_uploader');
-    Route::post('/aiz-uploader/upload', 'upload');
-    Route::get('/aiz-uploader/get-uploaded-files', 'get_uploaded_files');
-    Route::post('/aiz-uploader/get_file_by_ids', 'get_preview_files');
-    Route::get('/aiz-uploader/download/{id}', 'attachment_download')->name('download_attachment');
+Route::group(['middleware' => ['auth']], function () {
+    Route::controller(AizUploadController::class)->group(function () {
+        Route::post('/aiz-uploader', 'show_uploader');
+        Route::post('/aiz-uploader/upload', 'upload');
+        Route::get('/aiz-uploader/get-uploaded-files', 'get_uploaded_files');
+        Route::post('/aiz-uploader/get_file_by_ids', 'get_preview_files');
+        Route::get('/aiz-uploader/download/{id}', 'attachment_download')->name('download_attachment');
+    });
 });
 
 Route::group(['middleware' => ['prevent-back-history','handle-demo-login']], function () {
@@ -103,12 +107,12 @@ Route::controller(LoginController::class)->group(function () {
 
 Route::controller(VerificationController::class)->group(function () {
     Route::get('/email/resend', 'resend')->name('verification.resend');
-    Route::get('/verification-confirmation/{code}', 'verification_confirmation')->name('email.verification.confirmation');
+    Route::get('/verification-confirmation/{code}', 'verification_confirmation')->name('email.verification.confirmation')->middleware('throttle:10,1');
 });
 
 Route::controller(HomeController::class)->group(function () {
-    Route::get('/email-change/callback', 'email_change_callback')->name('email_change.callback');
-    Route::post('/password/reset/email/submit', 'reset_password_with_code')->name('password.update');
+    Route::get('/email-change/callback', 'email_change_callback')->name('email_change.callback')->middleware('throttle:10,1');
+    Route::post('/password/reset/email/submit', 'reset_password_with_code')->name('password.update')->middleware('throttle:10,1');
 
     Route::get('/users/login', 'login')->name('user.login')->middleware('handle-demo-login');
     Route::get('/seller/login', 'login')->name('seller.login')->middleware('handle-demo-login');

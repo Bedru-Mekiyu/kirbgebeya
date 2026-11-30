@@ -38,6 +38,7 @@ class DemoController extends Controller
 {
     public function __construct()
     {
+        $this->middleware(['auth', 'admin']);
         ini_set('memory_limit', '2048M');
         ini_set('max_execution_time', 600);
 
