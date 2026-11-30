@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Api\V2;
 
 use App\Http\Controllers\Controller;
 use App\Models\CombinedOrder;
+use App\Models\CustomerPackage;
+use App\Models\SellerPackage;
 use App\Models\User;
+use App\Utility\PaymentVerificationUtility;
 use Illuminate\Http\Request;
 
 class AamarpayController extends Controller
@@ -13,34 +16,34 @@ class AamarpayController extends Controller
     {
         $payment_type = $request->payment_type;
         $combined_order_id = $request->combined_order_id;
-        $amount = round($request->amount);
+        $amount = round((float) $request->amount);
         $user_id = $request->user_id;
-        $package_id = 0;
+        $package_id = $request->package_id ?? 0;
 
-        if (isset($request->package_id)) {
-            $package_id = $request->package_id;
-        }
         $user = User::find($user_id);
+        if (!$user) {
+            return response()->json(['result' => false, 'message' => translate("User not found")], 404);
+        }
         if ($user->phone == null) {
             return response()->json(['result' => false, 'message' => translate("Please add phone number to your profile")]);
         }
-        if ($user->email == null) {
-            $email = 'customer@exmaple.com';
-        } else {
-            $email = $user->email;
-        }
+        $email = $user->email ?: 'customer@exmaple.com';
 
         if (get_setting('aamarpay_sandbox') == 1) {
-            $url = 'https://sandbox.aamarpay.com/request.php'; // live url https://secure.aamarpay.com/request.php
+            $url = 'https://sandbox.aamarpay.com/request.php';
         } else {
             $url = 'https://secure.aamarpay.com/request.php';
         }
 
-        if ($payment_type) {
-            if ($payment_type == 'cart_payment') {
-                $combined_order = CombinedOrder::find($combined_order_id);
-                $amount = round($combined_order->grand_total);
-            }
+        if ($payment_type == 'cart_payment') {
+            $combined_order = CombinedOrder::findOrFail($combined_order_id);
+            $amount = round((float) $combined_order->grand_total);
+        } elseif ($payment_type == 'customer_package_payment') {
+            $package = CustomerPackage::findOrFail($package_id);
+            $amount = round((float) $package->amount);
+        } elseif ($payment_type == 'seller_package_payment') {
+            $package = SellerPackage::findOrFail($package_id);
+            $amount = round((float) $package->amount);
         }
 
         $fields = array(
@@ -125,21 +128,31 @@ class AamarpayController extends Controller
 
     public function success(Request $request)
     {
-        $payment_type = $request->opt_a;
+        $merTxnid = trim((string) $request->input('mer_txnid', $request->input('tran_id', '')));
+        $verifier = app(PaymentVerificationUtility::class);
+        $verified = $verifier->verifyAamarpay($merTxnid);
 
-        if ($payment_type == 'cart_payment') {
-            checkout_done($request->opt_b, json_encode($request->all()));
+        if ($verified === null) {
+            return response()->json(['result' => false, 'message' => translate("Payment failed")], 400);
         }
-        if ($payment_type == 'wallet_payment') {
-            wallet_payment_done($request->opt_d, $request->amount, 'AmarPay', json_encode($request->all()));
-        }
-        if ($payment_type == 'customer_package_payment') {
-            customer_purchase_payment_done($request->opt_d, $request->package_id);
-        }
-        if ($payment_type == 'seller_package_payment') {
-            seller_purchase_payment_done($request->opt_d, $request->opt_c, $request->amount, 'AmarPay', json_encode($request->all()));
-        }
-        return response()->json(['result' => true, 'message' => translate("Payment is successful")]);
+
+        $paymentType = (string) ($verified['opt_a'] ?? '');
+        $combinedOrderId = $verified['opt_b'] ?? null;
+        $packageId = $verified['opt_c'] ?? null;
+        $userId = isset($verified['opt_d']) ? (int) $verified['opt_d'] : null;
+        $verifiedAmount = (float) ($verified['amount'] ?? 0);
+
+        return $verifier->settleVerifiedApiPayment(
+            'AmarPay',
+            'aamarpay:' . $merTxnid,
+            $merTxnid,
+            $paymentType,
+            $userId,
+            $verifiedAmount,
+            $combinedOrderId,
+            $packageId,
+            json_encode($verified)
+        );
     }
 
     public function fail(Request $request)

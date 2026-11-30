@@ -5,11 +5,10 @@ namespace App\Http\Controllers\Api\V2;
 
 
 use App\Models\BusinessSetting;
-use App\Http\Controllers\CheckoutController;
-use App\Http\Controllers\CustomerPackageController;
-use App\Http\Controllers\WalletController;
 use App\Models\CombinedOrder;
-use App\Models\User;
+use App\Models\CustomerPackage;
+use App\Models\SellerPackage;
+use App\Utility\PaymentVerificationUtility;
 use Illuminate\Http\Request;
 use Redirect;
 
@@ -177,29 +176,34 @@ class IyzicoController extends Controller
     public function payment_success(Request $request)
     {
         try {
+            $details = json_decode((string) $request->payment_details, true);
+            $token = trim((string) (
+                $request->input('token')
+                ?: ($details['token'] ?? '')
+            ));
 
-            $payment_type = $request->payment_type;
-
-            if ($payment_type == 'cart_payment') {
-                checkout_done($request->combined_order_id, $request->payment_details);
+            $verifier = app(PaymentVerificationUtility::class);
+            $verified = $verifier->verifyIyzico($token);
+            if ($verified === null) {
+                return response()->json(['result' => false, 'message' => translate("Payment verification failed")], 400);
             }
 
-            if ($payment_type == 'wallet_payment') {
-                wallet_payment_done($request->user_id, $request->amount, 'Iyzico', $request->payment_details);
-            }
+            $txRef = trim((string) ($verified['paymentId'] ?: $token));
+            $verifiedAmount = (float) ($verified['paidPrice'] ?? 0);
 
-            if ($payment_type == 'seller_package_payment') {
-                seller_purchase_payment_done($request->user_id, $request->package_id, $request->amount, 'Iyzico', $request->payment_details);
-            }
-            if ($payment_type == 'customer_package_payment') {
-                customer_purchase_payment_done($request->user_id, $request->package_id);
-            }
-
-            return response()->json(['result' => true, 'message' => translate("Payment is successful")]);
-
-
+            return $verifier->settleVerifiedApiPayment(
+                'Iyzico',
+                'iyzico:' . $txRef,
+                $txRef,
+                (string) $request->payment_type,
+                $request->user_id ? (int) $request->user_id : null,
+                $verifiedAmount,
+                $request->combined_order_id,
+                $request->package_id,
+                (string) ($verified['raw'] ?? json_encode($verified))
+            );
         } catch (\Exception $e) {
-            return response()->json(['result' => false, 'message' => $e->getMessage()]);
+            return response()->json(['result' => false, 'message' => translate("Payment verification failed")], 500);
         }
     }
 

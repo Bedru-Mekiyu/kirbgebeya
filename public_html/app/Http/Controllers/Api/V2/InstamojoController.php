@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V2;
 use App\Http\Controllers\Api\V2\Seller\SellerPackageController as SellerSellerPackageController;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 use App\Models\CombinedOrder;
 use App\Models\BusinessSetting;
 use App\Models\CustomerPackage;
@@ -55,7 +56,14 @@ class InstamojoController extends Controller
                     "send_email" => false,
                     "email" => auth()->user()->email,
                     "phone" => auth()->user()->phone,
-                    "redirect_url" => url("api/v2/instamojo/success?payment_option=$request->payment_option&payment_type=$request->payment_type&combined_order_id=$request->combined_order_id&wallet_amount=$request->wallet_amount&customer_package_id=$request->customer_package_id")
+                    "redirect_url" => route('api.instamojo.success', [
+                        'payment_option' => $request->payment_option,
+                        'payment_type' => $request->payment_type,
+                        'combined_order_id' => $request->combined_order_id,
+                        'wallet_amount' => $request->wallet_amount,
+                        'customer_package_id' => $request->customer_package_id,
+                        'user_id' => auth()->id(),
+                    ]),
                 ));
                 return redirect($response['longurl']);
             } catch (\Exception $e) {
@@ -88,8 +96,19 @@ class InstamojoController extends Controller
             return redirect(url("api/v2/online-pay/failed"))->with('errors',translate('Payment Failed'));
         }
 
-        $payment = json_encode($response);
-        return redirect( url("api/v2/online-pay/success?payment_type=$request->payment_type&combined_order_id=$request->combined_order_id&wallet_amount=$request->wallet_amount&customer_package_id=$request->customer_package_id&payment_details=$payment"));
-        // }
+        $paymentId = (string) ($response['payments'][0]['payment_id'] ?? $request->payment_request_id);
+        $paidAmount = (float) ($response['amount'] ?? 0);
+        $signedSuccessUrl = URL::temporarySignedRoute('api.online_pay.success', now()->addMinutes(5), [
+            'payment_method' => 'Instamojo',
+            'payment_type' => $request->payment_type,
+            'combined_order_id' => $request->combined_order_id,
+            'customer_package_id' => $request->customer_package_id,
+            'user_id' => $request->user_id,
+            'amount' => $paidAmount,
+            'tx_ref' => 'instamojo:' . $paymentId,
+            'payment_details' => json_encode($response),
+        ]);
+
+        return redirect($signedSuccessUrl);
     }
 }

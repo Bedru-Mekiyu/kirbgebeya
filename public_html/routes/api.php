@@ -185,7 +185,7 @@ Route::group(['prefix' => 'v2', 'middleware' => ['app_language']], function () {
     //end user bann
     Route::controller(OnlinePaymentController::class)->group(function () {
         Route::get('online-pay/init', 'init')->middleware('auth:sanctum');
-        Route::get('online-pay/success', 'paymentSuccess');
+        Route::get('online-pay/success', 'paymentSuccess')->name('api.online_pay.success');
         Route::get('online-pay/done', 'paymentDone');
         Route::get('online-pay/failed', 'paymentFailed');
     });
@@ -378,7 +378,7 @@ Route::group(['prefix' => 'v2', 'middleware' => ['app_language']], function () {
         Route::any('sslcommerz/cancel', 'App\Http\Controllers\Api\V2\SslCommerzController@payment_cancel');
         Route::any('flutterwave/payment/callback', 'App\Http\Controllers\Api\V2\FlutterwaveController@callback')->name('api.flutterwave.callback');
         Route::any('paytm/payment/callback', 'App\Http\Controllers\Api\V2\PaytmController@callback')->name('api.paytm.callback');
-        Route::get('instamojo/success', 'App\Http\Controllers\Api\V2\InstamojoController@success');
+        Route::get('instamojo/success', 'App\Http\Controllers\Api\V2\InstamojoController@success')->name('api.instamojo.success');
         Route::get('instamojo/failed', 'App\Http\Controllers\Api\V2\InstamojoController@failed');
 
         //Payfast routes <starts>

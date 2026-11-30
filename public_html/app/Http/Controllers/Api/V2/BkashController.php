@@ -6,8 +6,9 @@ namespace App\Http\Controllers\Api\V2;
 use App\Models\CombinedOrder;
 use App\Models\User;
 use App\Models\Wallet;
+use App\Utility\PaymentVerificationUtility;
 use Illuminate\Http\Request;
-use phpDocumentor\Reflection\Types\This;
+use Illuminate\Support\Facades\Http;
 
 class BkashController extends Controller
 {
@@ -117,29 +118,10 @@ class BkashController extends Controller
 
 
 
-    public function  payment_success(Request $request)
+    public function payment_success(Request $request)
     {
-
-        $resultdata = $this->execute($request->token, $request->payment_id);
-
-        $result_data_array = json_decode($resultdata, true);
-
-        if (array_key_exists("statusCode", $result_data_array) && $result_data_array['statusCode'] != '0000') {
-            return $this->failed($result_data_array['statusMessage']);
-        } else if (array_key_exists("statusMessage", $result_data_array)) {
-
-            // if execute api failed to response
-            sleep(1);
-            $resultdata = $this->query($request->token, $request->payment_id);
-            $resultdata = json_decode($resultdata);
-            if($resultdata->transactionStatus == 'Initiated'){
-                return $this->failed("Something is wrong try agin");
-            }
-        }
-        return $this->process($request);
+        return $this->verifyAndSettle($request, true);
     }
-
-
 
     public function getToken()
     {
@@ -169,86 +151,101 @@ class BkashController extends Controller
 
     public function execute($token, $paymentID)
     {
+        $appKey = trim((string) env('BKASH_CHECKOUT_APP_KEY', ''));
+        if ($appKey === '' || !$token || !$paymentID) {
+            return '';
+        }
 
-        $auth = $token;
+        try {
+            $response = Http::timeout(20)
+                ->withHeaders([
+                    'Authorization' => (string) $token,
+                    'X-APP-Key' => $appKey,
+                ])
+                ->acceptJson()
+                ->post($this->base_url . 'checkout/execute', [
+                    'paymentID' => (string) $paymentID,
+                ]);
 
-        $requestbody = array(
-            'paymentID' => $paymentID
-        );
-        $requestbodyJson = json_encode($requestbody);
-
-        $header = array(
-            'Content-Type:application/json',
-            'Authorization:' . $auth,
-            'X-APP-Key:' . env('BKASH_CHECKOUT_APP_KEY')
-        );
-
-        $url = curl_init($this->base_url . 'checkout/execute');
-        curl_setopt($url, CURLOPT_HTTPHEADER, $header);
-        curl_setopt($url, CURLOPT_CUSTOMREQUEST, "POST");
-        curl_setopt($url, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($url, CURLOPT_POSTFIELDS, $requestbodyJson);
-        curl_setopt($url, CURLOPT_FOLLOWLOCATION, 1);
-        curl_setopt($url, CURLOPT_IPRESOLVE, CURL_IPRESOLVE_V4);
-        $resultdata = curl_exec($url);
-        curl_close($url);
-
-        return $resultdata;
+            return $response->body();
+        } catch (\Throwable $e) {
+            return '';
+        }
     }
 
-    public function query($token, $paymentID){
-    
-        $auth = $token;
-        
-         $requestbody = array(
-            'paymentID' => $paymentID
-        );
-        $requestbodyJson = json_encode($requestbody);
+    public function query($token, $paymentID)
+    {
+        $appKey = trim((string) env('BKASH_CHECKOUT_APP_KEY', ''));
+        if ($appKey === '' || !$token || !$paymentID) {
+            return '';
+        }
 
-        $header = array(
-            'Content-Type:application/json',
-            'Authorization:' . $auth,
-            'X-APP-Key:'.env('BKASH_CHECKOUT_APP_KEY')
-        );
+        try {
+            $response = Http::timeout(20)
+                ->withHeaders([
+                    'Authorization' => (string) $token,
+                    'X-APP-Key' => $appKey,
+                ])
+                ->acceptJson()
+                ->post($this->base_url . 'checkout/payment/status', [
+                    'paymentID' => (string) $paymentID,
+                ]);
 
-        $url = curl_init($this->base_url.'checkout/payment/status');
-        curl_setopt($url, CURLOPT_HTTPHEADER, $header);
-        curl_setopt($url, CURLOPT_CUSTOMREQUEST, "POST");
-        curl_setopt($url, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($url, CURLOPT_POSTFIELDS, $requestbodyJson);
-        curl_setopt($url, CURLOPT_FOLLOWLOCATION, 1);
-        curl_setopt($url, CURLOPT_IPRESOLVE, CURL_IPRESOLVE_V4);
-        $resultdata = curl_exec($url);
-        curl_close($url);
-        
-        return $resultdata;
+            return $response->body();
+        } catch (\Throwable $e) {
+            return '';
+        }
     }
 
     public function process(Request $request)
     {
-        try {
+        return $this->verifyAndSettle($request, false);
+    }
 
-            $payment_type = $request->payment_type;
+    private function verifyAndSettle(Request $request, bool $executeFirst)
+    {
+        $appKey = trim((string) env('BKASH_CHECKOUT_APP_KEY', ''));
+        $token = trim((string) $request->input('token', ''));
+        $paymentId = trim((string) $request->input('payment_id', ''));
 
-            if ($payment_type == 'cart_payment') {
-                checkout_done($request->combined_order_id, $request->payment_id);
-            }
-
-            if ($payment_type == 'wallet_payment') {
-                wallet_payment_done($request->user_id, $request->amount, 'Bkash', $request->payment_id);
-            }
-
-            if ($payment_type == 'seller_package_payment') {
-                seller_purchase_payment_done($request->user_id, $request->package_id, $request->amount, 'Bkash', $request->payment_id);
-            }
-            if ($payment_type == 'customer_package_payment') {
-                customer_purchase_payment_done($request->user_id, $request->package_id);
-            }
-
-            return response()->json(['result' => true, 'message' => translate("Payment is successful")]);
-        } catch (\Exception $e) {
-            return response()->json(['result' => false, 'message' => $e->getMessage()]);
+        if ($appKey === '' || $token === '' || $paymentId === '') {
+            return response()->json(['result' => false, 'message' => translate("Payment verification failed")], 400);
         }
+
+        $raw = $executeFirst ? $this->execute($token, $paymentId) : $this->query($token, $paymentId);
+        $data = json_decode((string) $raw, true);
+
+        if ($executeFirst && (!is_array($data) || array_key_exists('statusMessage', $data))) {
+            $raw = $this->query($token, $paymentId);
+            $data = json_decode((string) $raw, true);
+        }
+
+        if (
+            !is_array($data) ||
+            ($data['statusCode'] ?? null) !== '0000' ||
+            ($data['transactionStatus'] ?? null) !== 'Completed' ||
+            (string) ($data['paymentID'] ?? '') !== $paymentId
+        ) {
+            $message = is_array($data) && !empty($data['statusMessage'])
+                ? $data['statusMessage']
+                : translate('Payment verification failed');
+            return response()->json(['result' => false, 'message' => $message], 400);
+        }
+
+        $verifiedAmount = (float) ($data['amount'] ?? 0);
+        $verifier = app(PaymentVerificationUtility::class);
+
+        return $verifier->settleVerifiedApiPayment(
+            'Bkash',
+            'bkash:' . $paymentId,
+            $paymentId,
+            (string) $request->payment_type,
+            $request->user_id ? (int) $request->user_id : null,
+            $verifiedAmount,
+            $request->combined_order_id,
+            $request->package_id,
+            json_encode($data)
+        );
     }
 
     // public function payment_success(Request $request)
