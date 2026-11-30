@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V2;
 
 use App\Http\Resources\V2\UploadedFileCollection;
+use App\Utility\SecureUploadUtility;
 use Illuminate\Http\Request;
 use App\Models\Upload;
 use Response;
@@ -116,6 +117,12 @@ class CustomerFileUploadController extends Controller
                         }
                     }
 
+                    if ($extension === 'svg') {
+                        if (!SecureUploadUtility::sanitizeUploadedSvgFile($request->file('aiz_file'))) {
+                            return $this->failed(translate("You can't upload the file"));
+                        }
+                    }
+
                     $path = $request->file('aiz_file')->store('uploads/all', 'local');
                     $size = $request->file('aiz_file')->getSize();
 
@@ -180,8 +187,11 @@ class CustomerFileUploadController extends Controller
     {
         $upload = Upload::findOrFail($id);
 
-        if (auth()->user()->user_type == 'customer' && $upload->user_id != auth()->user()->id) {
-            return $this->failed(translate("You don't have permission for deleting this!"));
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'], true) && (int) $upload->user_id !== (int) auth()->user()->id) {
+            return response()->json([
+                'result' => false,
+                'message' => translate("You don't have permission for deleting this!"),
+            ], 403);
         }
         try {
             if (env('FILESYSTEM_DRIVER') == 's3') {

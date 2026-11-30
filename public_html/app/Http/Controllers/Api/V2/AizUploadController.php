@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V2;
 
 use Illuminate\Http\Request;
 use App\Models\Upload;
+use App\Utility\SecureUploadUtility;
 use Response;
 use Auth;
 use Storage;
@@ -14,7 +15,10 @@ class AizUploadController extends Controller
     public function index(Request $request)
     {
 
-        $all_uploads = (auth()->user()->user_type == 'seller') ? Upload::where('user_id', auth()->user()->id) : Upload::query();
+        $user = auth()->user();
+        $all_uploads = in_array($user->user_type, ['admin', 'staff'], true)
+            ? Upload::query()
+            : Upload::where('user_id', $user->id);
         $search = null;
         $sort_by = null;
 
@@ -111,6 +115,12 @@ class AizUploadController extends Controller
                     }
                 }
 
+                if ($extension === 'svg') {
+                    if (!SecureUploadUtility::sanitizeUploadedSvgFile($request->file('aiz_file'))) {
+                        return $this->failed(translate('Invalid SVG file'));
+                    }
+                }
+
                 $path = $request->file('aiz_file')->store('uploads/all', 'local');
                 $size = $request->file('aiz_file')->getSize();
 
@@ -199,7 +209,7 @@ class AizUploadController extends Controller
     {
         $upload = Upload::findOrFail($id);
 
-        if (auth()->user()->user_type == 'seller' && $upload->user_id != auth()->user()->id) {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'], true) && (int) $upload->user_id !== (int) auth()->user()->id) {
             flash(translate("You don't have permission for deleting this!"))->error();
             return back();
         }
