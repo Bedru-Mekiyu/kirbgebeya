@@ -14,14 +14,27 @@ class InvoiceController extends Controller
     //download invoice
     public function invoice_download($id)
     {
+        $order = Order::findOrFail($id);
+        $user = auth()->user();
+        if (
+            !$user ||
+            (!in_array($user->user_type, ['admin', 'staff'], true) &&
+                (int) $order->user_id !== (int) $user->id &&
+                (int) $order->seller_id !== (int) $user->id &&
+                (int) $order->assign_delivery_boy !== (int) $user->id)
+        ) {
+            abort(403);
+        }
+
         if (request()->header('Currency-Code')) {
             $currency_code = request()->header('Currency-Code');
         } else {
             $currency_code = Currency::findOrFail(get_setting('system_default_currency'))->code;
         }
-        $language_code = request()->header('App-Language');
+        $language_code = request()->header('App-Language') ?: config('app.locale');
+        $language = Language::where('code', $language_code)->first();
 
-        if (Language::where('code', $language_code)->first()->rtl == 1) {
+        if ($language && $language->rtl == 1) {
             $direction = 'rtl';
             $text_align = 'right';
             $not_text_align = 'left';
@@ -96,7 +109,6 @@ class InvoiceController extends Controller
 
         $config = [];
 
-        $order = Order::findOrFail($id);
         return PDF::loadView('backend.invoices.invoice', [
             'order' => $order,
             'font_family' => $font_family,

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Payment;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use App\Models\CustomerPackage;
 use App\Models\SellerPackage;
 use App\Models\CombinedOrder;
@@ -133,22 +134,71 @@ class AamarpayController extends Controller
 
     public function success(Request $request)
     {
-        $payment_type = $request->opt_a;
+        $storeId = (string) env('AAMARPAY_STORE_ID', '');
+        $signatureKey = (string) env('AAMARPAY_SIGNATURE_KEY', '');
+        $merTxnid = trim((string) $request->input('mer_txnid', $request->input('tran_id', '')));
 
-        if ($payment_type == 'cart_payment') {
-            return (new CheckoutController)->checkout_done($request->opt_b, json_encode($request->all()));
+        if ($storeId === '' || $signatureKey === '' || $merTxnid === '') {
+            flash(translate('Payment verification failed'))->error();
+            return redirect()->route('home');
         }
 
-        if ($payment_type == 'wallet_payment') {
-            return (new WalletController)->wallet_payment_done(json_decode($request->opt_c), json_encode($request->all()));
+        $verifyUrl = (get_setting('aamarpay_sandbox') == 1)
+            ? 'https://sandbox.aamarpay.com/api/v1/trxcheck/request.php'
+            : 'https://secure.aamarpay.com/api/v1/trxcheck/request.php';
+
+        try {
+            $response = Http::timeout(15)->acceptJson()->get($verifyUrl, [
+                'request_id' => $merTxnid,
+                'store_id' => $storeId,
+                'signature_key' => $signatureKey,
+                'type' => 'json',
+            ]);
+        } catch (\Throwable $e) {
+            flash(translate('Payment verification unavailable'))->error();
+            return redirect()->route('home');
         }
 
-        if ($payment_type == 'customer_package_payment') {
-            return (new CustomerPackageController)->purchase_payment_done(json_decode($request->opt_c), json_encode($request->all()));
+        $verified = $response->json();
+        if (
+            !$response->successful() ||
+            !is_array($verified) ||
+            ($verified['pay_status'] ?? null) !== 'Successful' ||
+            (string) ($verified['mer_txnid'] ?? '') !== $merTxnid
+        ) {
+            flash(translate('Payment failed'))->error();
+            return redirect()->route('home');
         }
-        if ($payment_type == 'seller_package_payment') {
-            return (new SellerPackageController)->purchase_payment_done(json_decode($request->opt_c), json_encode($request->all()));
+
+        $payment_type = $verified['opt_a'] ?? $request->opt_a;
+        $combined_order_id = $verified['opt_b'] ?? $request->opt_b;
+        $payment_data = json_decode((string) ($verified['opt_c'] ?? $request->opt_c), true);
+
+        if ($payment_type == 'cart_payment' && $combined_order_id) {
+            $combined_order = CombinedOrder::findOrFail($combined_order_id);
+            $verifiedAmount = round((float) ($verified['amount'] ?? 0), 2);
+            if ($verifiedAmount < round((float) $combined_order->grand_total, 2)) {
+                flash(translate('Payment amount mismatch'))->error();
+                return redirect()->route('home');
+            }
+            return (new CheckoutController)->checkout_done($combined_order_id, json_encode($verified));
         }
+
+        if ($payment_type == 'wallet_payment' && Auth::check() && is_array($payment_data)) {
+            $payment_data['amount'] = (float) ($verified['amount'] ?? $payment_data['amount'] ?? 0);
+            return (new WalletController)->wallet_payment_done($payment_data, json_encode($verified));
+        }
+
+        if ($payment_type == 'customer_package_payment' && Auth::check() && is_array($payment_data)) {
+            return (new CustomerPackageController)->purchase_payment_done($payment_data, json_encode($verified));
+        }
+
+        if ($payment_type == 'seller_package_payment' && Auth::check() && is_array($payment_data)) {
+            return (new SellerPackageController)->purchase_payment_done($payment_data, json_encode($verified));
+        }
+
+        flash(translate('Payment failed'))->error();
+        return redirect()->route('home');
     }
 
     public function fail(Request $request)

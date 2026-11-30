@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Currency;
 use App\Models\Language;
 use App\Models\Order;
+use Auth;
 use Session;
 use PDF;
 use Config;
@@ -102,6 +103,17 @@ class InvoiceController extends Controller
         $config = [];
 
         $order = Order::findOrFail($id);
+        $user = Auth::user();
+        if (
+            !$user ||
+            (!in_array($user->user_type, ['admin', 'staff'], true) &&
+                (int) $order->user_id !== (int) $user->id &&
+                (int) $order->seller_id !== (int) $user->id &&
+                (int) $order->assign_delivery_boy !== (int) $user->id)
+        ) {
+            abort(403);
+        }
+
         return PDF::loadView('backend.invoices.invoice', [
             'order' => $order,
             'font_family' => $font_family,

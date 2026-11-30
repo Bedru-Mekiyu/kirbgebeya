@@ -36,13 +36,22 @@ class AddressController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
+    private function authorizeAddress(Address $address): void
+    {
+        $user = Auth::user();
+        if (!$user || (!in_array($user->user_type, ['admin', 'staff'], true) && (int) $address->user_id !== (int) $user->id)) {
+            abort(403);
+        }
+    }
+
     public function store(Request $request)
     {
         $address = new Address;
-        if ($request->has('customer_id')) {
-            $address->user_id   = $request->customer_id;
+        $user = Auth::user();
+        if ($request->filled('customer_id') && in_array($user->user_type, ['admin', 'staff', 'seller'], true)) {
+            $address->user_id   = (int) $request->customer_id;
         } else {
-            $address->user_id   = Auth::user()->id;
+            $address->user_id   = $user->id;
         }
         $address->address       = $request->address;
         $address->country_id    = $request->country_id;
@@ -77,7 +86,9 @@ class AddressController extends Controller
      */
     public function edit($id)
     {
-        $data['address_data'] = Address::findOrFail($id);
+        $address = Address::findOrFail($id);
+        $this->authorizeAddress($address);
+        $data['address_data'] = $address;
         $data['states'] = State::where('status', 1)->where('country_id', $data['address_data']->country_id)->get();
         $data['cities'] = City::where('status', 1)->where('state_id', $data['address_data']->state_id)->get();
 
@@ -96,6 +107,7 @@ class AddressController extends Controller
     public function update(Request $request, $id)
     {
         $address = Address::findOrFail($id);
+        $this->authorizeAddress($address);
 
         $address->address       = $request->address;
         $address->country_id    = $request->country_id;
@@ -121,6 +133,7 @@ class AddressController extends Controller
     public function destroy($id)
     {
         $address = Address::findOrFail($id);
+        $this->authorizeAddress($address);
         if (!$address->set_default) {
             $address->delete();
             return back();
@@ -155,11 +168,12 @@ class AddressController extends Controller
 
     public function set_default($id)
     {
-        foreach (Auth::user()->addresses as $key => $address) {
-            $address->set_default = 0;
-            $address->save();
-        }
         $address = Address::findOrFail($id);
+        $this->authorizeAddress($address);
+        foreach (Auth::user()->addresses as $key => $userAddress) {
+            $userAddress->set_default = 0;
+            $userAddress->save();
+        }
         $address->set_default = 1;
         $address->save();
 
