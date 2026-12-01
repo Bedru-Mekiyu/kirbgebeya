@@ -239,11 +239,13 @@
                                 <h4 class="h5 fs-14 fw-700 text-dark ml-2 mb-0">{{ $user->name }}</h4>
                             </span>
                         @else
-                            <!--Login & Registration -->
-                            <span class="d-flex align-items-center nav-user-info ml-3">
+                            <!--Login & Registration (icon only: opens sign in page, which links to sign up) -->
+                            <a href="{{ route('user.login') }}" class="d-flex align-items-center nav-user-info ml-3"
+                                title="{{ translate('Login') }} / {{ translate('Registration') }}"
+                                aria-label="{{ translate('Login') }} / {{ translate('Registration') }}">
                                 <!-- Image -->
                                 <span
-                                    class="size-40px rounded-circle overflow-hidden border d-flex align-items-center justify-content-center nav-user-img">
+                                    class="size-40px rounded-circle overflow-hidden border d-flex align-items-center justify-content-center nav-user-img hov-border-primary">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="19.902" height="20.012"
                                         viewBox="0 0 19.902 20.012">
                                         <path id="fe2df171891038b33e9624c27e96e367"
@@ -251,11 +253,7 @@
                                             transform="translate(-2.064 -1.995)" fill="#91919b" />
                                     </svg>
                                 </span>
-                                <a href="{{ route('user.login') }}"
-                                    class="text-reset opacity-60 hov-opacity-100 hov-text-primary fs-12 d-inline-block border-right border-soft-light border-width-2 pr-2 ml-3">{{ translate('Login') }}</a>
-                                <a href="{{ route('user.registration') }}"
-                                    class="text-reset opacity-60 hov-opacity-100 hov-text-primary fs-12 d-inline-block py-2 pl-2">{{ translate('Registration') }}</a>
-                            </span>
+                            </a>
                         @endauth
                     </div>
                 </div>
