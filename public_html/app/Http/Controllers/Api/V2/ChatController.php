@@ -23,6 +23,10 @@ class ChatController extends Controller
 
     public function messages($id)
     {
+        $conversation = Conversation::findOrFail($id);
+        if ((int) $conversation->sender_id !== (int) auth()->id() && (int) $conversation->receiver_id !== (int) auth()->id()) {
+            return response()->json(['result' => false, 'message' => translate('Unauthorized action.')], 403);
+        }
         $messages = Message::where('conversation_id', $id)->latest('id')->paginate(10);
         return new MessageCollection($messages);
     }
@@ -39,9 +43,9 @@ class ChatController extends Controller
         $message->message = $request->message;
         $message->save();
         $conversation = $message->conversation;
-        if ($conversation->sender_id == $request->user_id) {
+        if ((int) $conversation->sender_id === (int) auth()->id()) {
             $conversation->receiver_viewed = "1";
-        } elseif ($conversation->receiver_id == $request->user_id) {
+        } elseif ((int) $conversation->receiver_id === (int) auth()->id()) {
             $conversation->sender_viewed = "1";
         }
         $conversation->save();

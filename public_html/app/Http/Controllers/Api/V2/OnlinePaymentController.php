@@ -10,7 +10,25 @@ class OnlinePaymentController extends Controller
 {
     public function init(Request $request)
     {
-        $directory = __NAMESPACE__ . '\\' . str_replace(' ', '', ucwords(str_replace('_payment', ' ', $request->payment_option))) . "Controller";
+        $controllerName = str_replace(' ', '', ucwords(str_replace('_payment', ' ', (string) $request->payment_option))) . 'Controller';
+        $allowedControllers = [
+            'MyfatoorahController',
+            'KhaltiController',
+            'PhonepeController',
+            'PayfastController',
+            'InstamojoController',
+            'PaytmController',
+            'AamarpayController',
+        ];
+
+        if (!in_array($controllerName, $allowedControllers, true)) {
+            return response()->json([
+                'result' => false,
+                'message' => translate('Invalid payment method'),
+            ], 400);
+        }
+
+        $directory = __NAMESPACE__ . '\\' . $controllerName;
 
         return (new $directory)->pay($request);
     }

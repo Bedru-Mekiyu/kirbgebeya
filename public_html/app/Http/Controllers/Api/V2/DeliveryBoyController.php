@@ -19,6 +19,23 @@ use App\Utility\SmsUtility;
 
 class DeliveryBoyController extends Controller
 {
+    private function authorizeDeliveryBoy(?int $deliveryBoyUserId = null): void
+    {
+        $user = auth()->user();
+        if (!$user || $user->user_type !== 'delivery_boy') {
+            abort(response()->json([
+                'result' => false,
+                'message' => translate('Unauthorized action.'),
+            ], 403));
+        }
+
+        if ($deliveryBoyUserId !== null && (int) $user->id !== (int) $deliveryBoyUserId) {
+            abort(response()->json([
+                'result' => false,
+                'message' => translate('Unauthorized action.'),
+            ], 403));
+        }
+    }
 
     /**
      * Show the list of assigned delivery by the admin.
@@ -29,6 +46,7 @@ class DeliveryBoyController extends Controller
 
     public function dashboard_summary($id)
     {
+        $this->authorizeDeliveryBoy((int) $id);
         $order_query = Order::query();
         $order_query->where('assign_delivery_boy', $id);
 
@@ -50,6 +68,7 @@ class DeliveryBoyController extends Controller
 
     public function assigned_delivery($id)
     {
+        $this->authorizeDeliveryBoy((int) $id);
 
         $order_query = Order::query();
         $order_query->where('assign_delivery_boy', $id);
@@ -74,6 +93,7 @@ class DeliveryBoyController extends Controller
      */
     public function picked_up_delivery($id)
     {
+        $this->authorizeDeliveryBoy((int) $id);
         $order_query = Order::query();
         $order_query->where('delivery_status', 'picked_up');
         $order_query->where('cancel_request', '0');
@@ -89,6 +109,7 @@ class DeliveryBoyController extends Controller
      */
     public function on_the_way_delivery($id)
     {
+        $this->authorizeDeliveryBoy((int) $id);
         $order_query = Order::query();
         $order_query->where('delivery_status', 'on_the_way');
         $order_query->where('cancel_request', '0');
@@ -104,6 +125,7 @@ class DeliveryBoyController extends Controller
      */
     public function completed_delivery($id)
     {
+        $this->authorizeDeliveryBoy((int) $id);
         $order_query = Order::query();
         $order_query->where('delivery_status', 'delivered');
 
@@ -143,6 +165,7 @@ class DeliveryBoyController extends Controller
      */
     public function pending_delivery($id)
     {
+        $this->authorizeDeliveryBoy((int) $id);
         $order_query = Order::query();
         $order_query->where('delivery_status', '!=', 'delivered');
         $order_query->where('delivery_status', '!=', 'cancelled');
@@ -159,6 +182,7 @@ class DeliveryBoyController extends Controller
      */
     public function cancelled_delivery($id)
     {
+        $this->authorizeDeliveryBoy((int) $id);
         $order_query = Order::query();
         $order_query->where('delivery_status', 'cancelled');
 
@@ -198,6 +222,7 @@ class DeliveryBoyController extends Controller
      */
     public function collection($id)
     {
+        $this->authorizeDeliveryBoy((int) $id);
         $collection_query = DeliveryHistory::query();
         $collection_query->where('delivery_status', 'delivered');
         $collection_query->where('payment_type', 'cash_on_delivery');
@@ -207,6 +232,7 @@ class DeliveryBoyController extends Controller
 
     public function earning($id)
     {
+        $this->authorizeDeliveryBoy((int) $id);
         $collection_query = DeliveryHistory::query();
         $collection_query->where('delivery_status', 'delivered');
 
@@ -215,6 +241,7 @@ class DeliveryBoyController extends Controller
 
     public function collection_summary($id)
     {
+        $this->authorizeDeliveryBoy((int) $id);
         $collection_query = DeliveryHistory::query();
         $collection_query->where('delivery_status', 'delivered');
         $collection_query->where('payment_type', 'cash_on_delivery');
@@ -250,6 +277,7 @@ class DeliveryBoyController extends Controller
 
     public function earning_summary($id)
     {
+        $this->authorizeDeliveryBoy((int) $id);
         $collection_query = DeliveryHistory::query();
         $collection_query->where('delivery_status', 'delivered');
 
@@ -287,7 +315,11 @@ class DeliveryBoyController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function change_delivery_status(Request $request) {
-        $order = Order::find($request->order_id);
+        $this->authorizeDeliveryBoy();
+        $order = Order::findOrFail($request->order_id);
+        if ((int) $order->assign_delivery_boy !== (int) auth()->id()) {
+            return response()->json(['result' => false, 'message' => translate('Unauthorized action.')], 403);
+        }
         $order->delivery_viewed = '0';
         $order->delivery_status = $request->status;
         $order->save();
@@ -295,7 +327,7 @@ class DeliveryBoyController extends Controller
         $delivery_history = new DeliveryHistory;
 
         $delivery_history->order_id         = $order->id;
-        $delivery_history->delivery_boy_id  = $request->delivery_boy_id;
+        $delivery_history->delivery_boy_id  = auth()->id();
         $delivery_history->delivery_status  = $order->delivery_status;
         $delivery_history->payment_type     = $order->payment_type;
 
@@ -320,7 +352,7 @@ class DeliveryBoyController extends Controller
                     }
                 }
             }
-            $delivery_boy = DeliveryBoy::where('user_id', $request->delivery_boy_id)->first();
+            $delivery_boy = DeliveryBoy::where('user_id', auth()->id())->first();
 
             if (get_setting('delivery_boy_payment_type') == 'commission') {
                 $delivery_history->earning = get_setting('delivery_boy_commission');
@@ -361,7 +393,11 @@ class DeliveryBoyController extends Controller
 
     public function cancel_request($id)
     {
-        $order =  Order::find($id);
+        $this->authorizeDeliveryBoy();
+        $order = Order::findOrFail($id);
+        if ((int) $order->assign_delivery_boy !== (int) auth()->id()) {
+            return response()->json(['result' => false, 'message' => translate('Unauthorized action.')], 403);
+        }
 
         $order->cancel_request = 1;
         $order->cancel_request_at = date('Y-m-d H:i:s');
@@ -375,14 +411,16 @@ class DeliveryBoyController extends Controller
 
     public function details($id)
     {
+        $this->authorizeDeliveryBoy();
         $order_detail = Order::where('id', $id)->where('assign_delivery_boy', auth()->user()->id)->get();
         return new PurchaseHistoryCollection($order_detail);
     }
 
     public function items($id)
     {
+        $this->authorizeDeliveryBoy();
         $order_id = Order::select('id')->where('id', $id)->where('assign_delivery_boy', auth()->user()->id)->first();
-        $order_query = OrderDetail::where('order_id', $order_id->id);
+        $order_query = OrderDetail::where('order_id', optional($order_id)->id ?? 0);
         return new PurchaseHistoryItemsCollection($order_query->get());
     }
 }
