@@ -96,6 +96,9 @@ class RoleController extends Controller
      */
     public function update(Request $request, $id)
     {
+        if (auth()->user()->user_type !== 'admin') {
+            abort(403, 'Unauthorized action.');
+        }
         $role = Role::findOrFail($id);
         if ($request->lang == env("DEFAULT_LANGUAGE")) {
             $role->name = $request->name;
@@ -121,6 +124,9 @@ class RoleController extends Controller
      */
     public function destroy($id)
     {
+        if (auth()->user()->user_type !== 'admin') {
+            abort(403, 'Unauthorized action.');
+        }
         RoleTranslation::where('role_id', $id)->delete();
         Role::destroy($id);
         flash(translate('Role has been deleted successfully'))->success();

@@ -61,6 +61,9 @@ class CategoryController extends Controller
      */
     public function store(Request $request)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $category = new Category;
         $category->name = $request->name;
         $category->order_level = 0;
@@ -143,6 +146,9 @@ class CategoryController extends Controller
      */
     public function update(Request $request, $id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $category = Category::findOrFail($id);
         if($request->lang == env("DEFAULT_LANGUAGE")){
             $category->name = $request->name;
@@ -210,6 +216,9 @@ class CategoryController extends Controller
      */
     public function destroy($id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $category = Category::findOrFail($id);
         $category->attributes()->detach();
 
@@ -232,6 +241,9 @@ class CategoryController extends Controller
 
     public function updateFeatured(Request $request)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $category = Category::findOrFail($request->id);
         $category->featured = $request->status;
         $category->save();

@@ -107,6 +107,9 @@ class BrandController extends Controller
      */
     public function update(Request $request, $id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $brand = Brand::findOrFail($id);
         if($request->lang == env("DEFAULT_LANGUAGE")){
             $brand->name = $request->name;
@@ -139,6 +142,9 @@ class BrandController extends Controller
      */
     public function destroy($id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $brand = Brand::findOrFail($id);
         Product::where('brand_id', $brand->id)->update(['brand_id' => null]);
         foreach ($brand->brand_translations as $key => $brand_translation) {
