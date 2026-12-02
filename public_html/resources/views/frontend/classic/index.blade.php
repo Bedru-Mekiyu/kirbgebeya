@@ -19,12 +19,27 @@
             box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
             background: #0b5d2a;
         }
+        /* Every slide gets the same 2:1 frame (most slider images are ~2:1). The whole image is
+           shown (contain, never cropped); any leftover space is filled with a blurred copy of it. */
+        .kg-hero .kg-hero-slide {
+            display: block;
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 2 / 1;
+        }
+        .kg-hero .kg-hero-slide::before {
+            content: "";
+            position: absolute;
+            inset: -20px;
+            background: var(--kg-bg) center / cover no-repeat;
+            filter: blur(18px) brightness(.9);
+        }
         .kg-hero .kg-hero-img {
+            position: relative;
             display: block;
             width: 100%;
-            height: auto;
-            aspect-ratio: 1235 / 445;
-            object-fit: cover;
+            height: 100%;
+            object-fit: contain;
             transition: transform .4s ease;
         }
         .kg-hero a:hover .kg-hero-img { transform: scale(1.01); }
@@ -47,11 +62,13 @@
                                 $home_slider_links = get_setting('home_slider_links', null, $lang);
                             @endphp
                             @foreach ($sliders as $key => $slider)
+                                @php $slide_src = $slider ? ($slider->external_link ?: my_asset($slider->file_name)) : static_asset('assets/img/placeholder.jpg'); @endphp
                                 <div class="carousel-box">
-                                    <a href="{{ isset(json_decode($home_slider_links, true)[$key]) ? json_decode($home_slider_links, true)[$key] : '' }}">
+                                    <a href="{{ isset(json_decode($home_slider_links, true)[$key]) ? json_decode($home_slider_links, true)[$key] : '' }}"
+                                        class="kg-hero-slide" style="--kg-bg: url('{{ $slide_src }}')">
                                         <!-- Image -->
                                         <img class="kg-hero-img"
-                                            src="{{ $slider ? ($slider->external_link ?: my_asset($slider->file_name)) : static_asset('assets/img/placeholder.jpg') }}"
+                                            src="{{ $slide_src }}"
                                             alt="{{ env('APP_NAME') }} promo"
                                             onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder-rect.jpg') }}';">
                                     </a>
@@ -182,7 +199,7 @@
                         @foreach ($banner_1_imags as $key => $value)
                             <div class="carousel-box overflow-hidden hov-scale-img">
                                 <a href="{{ isset(json_decode($home_banner1_links, true)[$key]) ? json_decode($home_banner1_links, true)[$key] : '' }}"
-                                    class="d-block text-reset overflow-hidden">
+                                    class="d-block text-reset overflow-hidden kg-banner-frame" style="--kg-bg: url('{{ uploaded_asset($value) }}')">
                                     <img src="{{ static_asset('assets/img/placeholder-rect.jpg') }}"
                                         data-src="{{ uploaded_asset($value) }}" alt="{{ env('APP_NAME') }} promo"
                                         class="img-fluid lazyload w-100 has-transition"
@@ -277,7 +294,7 @@
                     @foreach ($banner_2_imags as $key => $value)
                         <div class="carousel-box overflow-hidden hov-scale-img">
                             <a href="{{ isset(json_decode($home_banner2_links, true)[$key]) ? json_decode($home_banner2_links, true)[$key] : '' }}"
-                                class="d-block text-reset overflow-hidden">
+                                class="d-block text-reset overflow-hidden kg-banner-frame" style="--kg-bg: url('{{ uploaded_asset($value) }}')">
                                 <img src="{{ static_asset('assets/img/placeholder-rect.jpg') }}"
                                     data-src="{{ uploaded_asset($value) }}" alt="{{ env('APP_NAME') }} promo"
                                     class="img-fluid lazyload w-100 has-transition"
@@ -318,7 +335,7 @@
                     @foreach ($banner_3_imags as $key => $value)
                         <div class="carousel-box overflow-hidden hov-scale-img">
                             <a href="{{ isset(json_decode($home_banner3_links, true)[$key]) ? json_decode($home_banner3_links, true)[$key] : '' }}"
-                                class="d-block text-reset overflow-hidden">
+                                class="d-block text-reset overflow-hidden kg-banner-frame" style="--kg-bg: url('{{ uploaded_asset($value) }}')">
                                 <img src="{{ static_asset('assets/img/placeholder-rect.jpg') }}"
                                     data-src="{{ uploaded_asset($value) }}" alt="{{ env('APP_NAME') }} promo"
                                     class="img-fluid lazyload w-100 has-transition"

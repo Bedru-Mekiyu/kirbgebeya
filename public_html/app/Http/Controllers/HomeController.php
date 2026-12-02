@@ -581,7 +581,19 @@ class HomeController extends Controller
     public function get_category_items(Request $request)
     {
         $categories = Category::with('childrenCategories')->findOrFail($request->id);
-        return view('frontend.' . get_setting('homepage_select') . '.partials.category_elements', compact('categories'));
+
+        // Products of this category and all its subcategories, shown as round images in the "All" menu panel
+        $category_ids = array_merge([$categories->id], \App\Utility\CategoryUtility::children_ids($categories->id));
+        $category_products = filter_products(
+            Product::where(function ($q) use ($category_ids) {
+                $q->whereIn('category_id', $category_ids)
+                    ->orWhereHas('categories', function ($c) use ($category_ids) {
+                        $c->whereIn('categories.id', $category_ids);
+                    });
+            })
+        )->latest()->take(18)->get();
+
+        return view('frontend.' . get_setting('homepage_select') . '.partials.category_elements', compact('categories', 'category_products'));
     }
 
     public function premium_package_index()

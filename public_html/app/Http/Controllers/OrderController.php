@@ -373,6 +373,10 @@ class OrderController extends Controller
     public function order_details(Request $request)
     {
         $order = Order::findOrFail($request->order_id);
+        $user = Auth::user();
+        if (!$user || (!in_array($user->user_type, ['admin', 'staff']) && (int) $order->seller_id !== (int) $user->id && (int) $order->user_id !== (int) $user->id)) {
+            abort(403, 'Unauthorized action.');
+        }
         $order->save();
         return view('seller.order_details_seller', compact('order'));
     }

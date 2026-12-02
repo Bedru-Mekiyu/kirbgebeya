@@ -155,13 +155,14 @@ class CartController extends Controller
     //removes from Cart
     public function removeFromCart(Request $request)
     {
-        Cart::destroy($request->id);
         $authUser = auth()->user();
         if ($authUser != null) {
+            Cart::where('id', $request->id)->where('user_id', $authUser->id)->delete();
             $user_id = $authUser->id;
             $carts = Cart::where('user_id', $user_id)->get();
         } else {
             $temp_user_id = $request->session()->get('temp_user_id');
+            Cart::where('id', $request->id)->where('temp_user_id', $temp_user_id)->delete();
             $carts = Cart::where('temp_user_id', $temp_user_id)->get();
         }
 
@@ -175,7 +176,13 @@ class CartController extends Controller
     //updated the quantity for a cart item
     public function updateQuantity(Request $request)
     {
-        $cartItem = Cart::findOrFail($request->id);
+        $authUser = auth()->user();
+        if ($authUser != null) {
+            $cartItem = Cart::where('id', $request->id)->where('user_id', $authUser->id)->firstOrFail();
+        } else {
+            $temp_user_id = $request->session()->get('temp_user_id');
+            $cartItem = Cart::where('id', $request->id)->where('temp_user_id', $temp_user_id)->firstOrFail();
+        }
 
         if ($cartItem['id'] == $request->id) {
             $product = Product::find($cartItem['product_id']);

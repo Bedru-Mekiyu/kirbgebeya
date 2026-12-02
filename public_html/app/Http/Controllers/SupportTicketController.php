@@ -153,6 +153,9 @@ class SupportTicketController extends Controller
     public function show($id)
     {
         $ticket = Ticket::findOrFail(decrypt($id));
+        if ($ticket->user_id != Auth::id() && !in_array(Auth::user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $ticket->client_viewed = 1;
         $ticket->save();
         $ticket_replies = $ticket->ticketreplies;

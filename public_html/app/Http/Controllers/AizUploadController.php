@@ -73,7 +73,6 @@ class AizUploadController extends Controller
             "jpg" => "image",
             "jpeg" => "image",
             "png" => "image",
-            "svg" => "image",
             "webp" => "image",
             "gif" => "image",
             "mp4" => "video",
@@ -264,7 +263,7 @@ class AizUploadController extends Controller
     {
         $upload = Upload::findOrFail($id);
 
-        if (auth()->user()->user_type == 'seller' && $upload->user_id != auth()->user()->id) {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff']) && $upload->user_id != auth()->user()->id) {
             flash(translate("You don't have permission for deleting this!"))->error();
             return back();
         }

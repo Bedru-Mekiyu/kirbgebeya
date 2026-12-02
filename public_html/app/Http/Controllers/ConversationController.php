@@ -124,6 +124,9 @@ class ConversationController extends Controller
     public function show($id)
     {
         $conversation = Conversation::findOrFail(decrypt($id));
+        if ($conversation->sender_id != Auth::user()->id && $conversation->receiver_id != Auth::user()->id) {
+            abort(403, 'Unauthorized action.');
+        }
         if ($conversation->sender_id == Auth::user()->id) {
             $conversation->sender_viewed = 1;
         } elseif ($conversation->receiver_id == Auth::user()->id) {

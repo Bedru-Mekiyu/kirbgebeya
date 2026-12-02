@@ -144,7 +144,10 @@ class CustomerProductController extends Controller
             ->where('digital', 0)
             ->with('childrenCategories')
             ->get();
-        $product    = CustomerProduct::find($id);
+        $product    = CustomerProduct::findOrFail($id);
+        if ($product->user_id != Auth::id() && !in_array(Auth::user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $lang       = $request->lang;
         return view('frontend.user.customer.product_edit', compact('categories', 'product','lang'));
     }
@@ -158,7 +161,10 @@ class CustomerProductController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $customer_product                       = CustomerProduct::find($id);
+        $customer_product                       = CustomerProduct::findOrFail($id);
+        if ($customer_product->user_id != Auth::id() && !in_array(Auth::user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         if($request->lang == env("DEFAULT_LANGUAGE")){
             $customer_product->name             = $request->name;
             $customer_product->unit             = $request->unit;
@@ -214,6 +220,9 @@ class CustomerProductController extends Controller
     public function destroy($id)
     {
         $product = CustomerProduct::findOrFail($id);
+        if ($product->user_id != Auth::id() && !in_array(Auth::user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $product->customer_product_translations()->delete();
 
         if (CustomerProduct::destroy($id)) {
@@ -225,6 +234,9 @@ class CustomerProductController extends Controller
     public function destroy_by_admin($id)
     {
         $product = CustomerProduct::findOrFail($id);
+        if ($product->user_id != Auth::id() && !in_array(Auth::user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $product->customer_product_translations()->delete();
 
         if (CustomerProduct::destroy($id)) {
