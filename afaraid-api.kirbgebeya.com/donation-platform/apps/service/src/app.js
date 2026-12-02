@@ -9,7 +9,13 @@ import { setSocketHandlers } from "./modules/donations/donation.service.js";
 
 const app = express();
 
-app.use(express.json());
+app.use(
+  express.json({
+    verify: (req, _res, buf) => {
+      req.rawBody = buf;
+    },
+  })
+);
 app.use(express.urlencoded({ extended: true }));
 app.use(
   cors({

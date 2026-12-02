@@ -17,17 +17,23 @@ export const handleChapaWebhook = async (req, res) => {
         const chapaSignature = req.headers["x-chapa-signature"];
         const secret = process.env.CHAPA_WEBHOOK_SECRET;
 
-        if (!chapaSignature) {
+        if (!secret) {
+            return res.status(500).json({ success: false, message: "Webhook secret is not configured" });
+        }
+
+        if (!chapaSignature || typeof chapaSignature !== "string") {
             return res.status(400).json({ success: false, message: "Missing signature" });
         }
 
+        const payload = req.rawBody ? req.rawBody : JSON.stringify(req.body);
         const computedSignature = crypto
             .createHmac("sha256", secret)
-            .update(JSON.stringify(req.body))
+            .update(payload)
             .digest("hex");
 
-
-        if (computedSignature !== chapaSignature) {
+        const computedBuf = Buffer.from(computedSignature, "utf8");
+        const receivedBuf = Buffer.from(chapaSignature, "utf8");
+        if (computedBuf.length !== receivedBuf.length || !crypto.timingSafeEqual(computedBuf, receivedBuf)) {
             return res.status(401).json({
                 success: false,
                 message: "Invalid signature",

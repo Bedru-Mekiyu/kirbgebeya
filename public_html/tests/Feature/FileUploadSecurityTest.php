@@ -163,5 +163,37 @@ class FileUploadSecurityTest extends TestCase
             ->assertJson(['result' => false]);
 
         $this->assertNotNull(Upload::find($adminUpload->id));
+
+        // Customer cannot delete admin upload via seller file delete endpoint either
+        Sanctum::actingAs($customer);
+        $this->withHeaders(['System-Key' => 'test-system-key'])
+            ->getJson('/api/v2/seller/file/delete/' . $adminUpload->id)
+            ->assertStatus(403)
+            ->assertJson(['result' => false]);
+
+        $this->assertNotNull(Upload::find($adminUpload->id));
+
+        // Seller multipart SVG upload sanitizes XSS
+        $dirtySvg = '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><script>alert(2)</script><circle cx="10" cy="10" r="5"/></svg>';
+        $tmpSvg = tempnam(sys_get_temp_dir(), 'sellersvg');
+        file_put_contents($tmpSvg, $dirtySvg);
+        $uploadedSvg = new UploadedFile($tmpSvg, 'seller.svg', 'image/svg+xml', null, true);
+
+        Sanctum::actingAs($seller);
+        $beforeSellerCount = Upload::where('user_id', $seller->id)->count();
+        $this->withHeaders(['System-Key' => 'test-system-key'])
+            ->post('/api/v2/seller/file/upload', [
+                'aiz_file' => $uploadedSvg,
+            ])->assertStatus(200)
+            ->assertJson(['result' => true]);
+        @unlink($tmpSvg);
+
+        $sellerLatest = Upload::where('user_id', $seller->id)->orderByDesc('id')->firstOrFail();
+        $this->assertGreaterThan($beforeSellerCount, Upload::where('user_id', $seller->id)->count());
+        $sellerPath = public_path($sellerLatest->file_name);
+        $this->createdFiles[] = $sellerPath;
+        $storedSellerSvg = file_get_contents($sellerPath);
+        $this->assertStringNotContainsString('<script', strtolower($storedSellerSvg));
+        $this->assertStringNotContainsString('onload', strtolower($storedSellerSvg));
     }
 }

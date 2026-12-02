@@ -23,8 +23,21 @@ use App\Models\SellerWithdrawRequest;
 
 class UpdateController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(['auth', 'admin']);
+    }
+
+    private function authorizeAdmin(): void
+    {
+        if (!auth()->check() || !in_array(auth()->user()->user_type, ['admin', 'staff'], true)) {
+            abort(403, 'Unauthorized action.');
+        }
+    }
+
     public function step0(Request $request)
     {
+        $this->authorizeAdmin();
         if (env('DEMO_MODE') == 'On') {
             flash(translate('This action is disabled in demo mode'))->error();
             return back();
@@ -63,11 +76,13 @@ class UpdateController extends Controller
 
     public function step1()
     {
+        $this->authorizeAdmin();
         return view('update.step1');
     }
 
     public function purchase_code(Request $request)
     {
+        $this->authorizeAdmin();
         if (\App\Utility\CategoryUtility::create_initial_category($request->purchase_code) == false) {
             flash("Sorry! The purchase code you have provided is not valid.")->error();
             return back();
@@ -95,6 +110,7 @@ class UpdateController extends Controller
 
     public function step2()
     {
+        $this->authorizeAdmin();
         if (get_setting('current_version') == '8.7') {
             $sql_path = base_path('sqlupdates/v880.sql');
             DB::unprepared(file_get_contents($sql_path));
@@ -846,6 +862,7 @@ class UpdateController extends Controller
 
     public function step3()
     {
+        $this->authorizeAdmin();
         Artisan::call('view:clear');
         Artisan::call('cache:clear');
 
