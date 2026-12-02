@@ -57,6 +57,9 @@ class AttributeController extends Controller
      */
     public function store(Request $request)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $attribute = new Attribute;
         $attribute->name = $request->name;
         $attribute->save();
@@ -107,6 +110,9 @@ class AttributeController extends Controller
      */
     public function update(Request $request, $id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $attribute = Attribute::findOrFail($id);
         if($request->lang == env("DEFAULT_LANGUAGE")){
           $attribute->name = $request->name;
@@ -129,6 +135,9 @@ class AttributeController extends Controller
      */
     public function destroy($id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $attribute = Attribute::findOrFail($id);
 
         foreach ($attribute->attribute_translations as $key => $attribute_translation) {

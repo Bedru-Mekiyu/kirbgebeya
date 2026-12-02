@@ -24,6 +24,9 @@ class NewsletterController extends Controller
 
     public function send(Request $request)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         if (env('MAIL_USERNAME') != null) {
             //sends newsletter to selected users
         	if ($request->has('user_emails')) {
@@ -67,6 +70,9 @@ class NewsletterController extends Controller
     }
 
     public function testEmail(Request $request){
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $array['view'] = 'emails.newsletter';
         $array['subject'] = "SMTP Test";
         $array['from'] = env('MAIL_FROM_ADDRESS');

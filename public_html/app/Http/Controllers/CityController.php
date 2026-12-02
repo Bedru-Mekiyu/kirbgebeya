@@ -52,6 +52,9 @@ class CityController extends Controller
      */
     public function store(Request $request)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $city = new City;
 
         $city->name = $request->name;
@@ -89,6 +92,9 @@ class CityController extends Controller
      */
     public function update(Request $request, $id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $city = City::findOrFail($id);
         if($request->lang == env("DEFAULT_LANGUAGE")){
             $city->name = $request->name;
@@ -115,6 +121,9 @@ class CityController extends Controller
      */
     public function destroy($id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $city = City::findOrFail($id);
         $city->city_translations()->delete();
         City::destroy($id);
@@ -124,6 +133,9 @@ class CityController extends Controller
     }
 
     public function updateStatus(Request $request){
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $city = City::findOrFail($request->id);
         $city->status = $request->status;
         $city->save();

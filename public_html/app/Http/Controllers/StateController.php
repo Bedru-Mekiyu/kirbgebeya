@@ -54,6 +54,9 @@ class StateController extends Controller
      */
     public function store(Request $request)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $state = new State;
 
         $state->name        = $request->name;
@@ -99,6 +102,9 @@ class StateController extends Controller
      */
     public function update(Request $request, $id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $state = State::findOrFail($id);
 
         $state->name        = $request->name;
@@ -118,6 +124,9 @@ class StateController extends Controller
      */
     public function destroy($id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         State::destroy($id);
 
         flash(translate('State has been deleted successfully'))->success();
@@ -126,6 +135,9 @@ class StateController extends Controller
 
     public function updateStatus(Request $request)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $state = State::findOrFail($request->id);
         $state->status = $request->status;
         $state->save();

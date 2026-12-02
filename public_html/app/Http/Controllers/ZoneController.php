@@ -31,6 +31,9 @@ class ZoneController extends Controller
 
     public function store(ZoneRequest $request)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $zone = Zone::create($request->only(['name', 'status']));
 
         foreach ($request->country_id as $val) {
@@ -55,6 +58,9 @@ class ZoneController extends Controller
 
     public function update(ZoneRequest $request, Zone $zone)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $zone->update($request->only(['name']));
 
         Country::where('zone_id', $zone->id)->update(['zone_id' => 0]);
@@ -74,6 +80,9 @@ class ZoneController extends Controller
      */
     public function destroy($id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $zone = Zone::findOrFail($id);
 
         Country::where('zone_id', $zone->id)->update(['zone_id' => 0]);

@@ -48,6 +48,9 @@ class PickupPointController extends Controller
      */
     public function store(Request $request)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $pickup_point = new PickupPoint;
         $pickup_point->name = $request->name;
         $pickup_point->address = $request->address;
@@ -104,6 +107,9 @@ class PickupPointController extends Controller
      */
     public function update(Request $request, $id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $pickup_point = PickupPoint::findOrFail($id);
         if($request->lang == env("DEFAULT_LANGUAGE")){
             $pickup_point->name = $request->name;
@@ -137,6 +143,9 @@ class PickupPointController extends Controller
      */
     public function destroy($id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $pickup_point = PickupPoint::findOrFail($id);
         $pickup_point->pickup_point_translations()->delete();
 
