@@ -74,6 +74,10 @@ class CommerceRegressionTest extends TestCase
         $response = $this->get('/');
         $response->assertStatus(200);
         $response->assertDontSee('demo.activeitzone.com');
+        $response->assertSee('#00674F');
+        $response->assertSee('#FFE600');
+        $response->assertSee('AFFORDABLE ETHIOPIAN ONLINE SHOPPING');
+        $response->assertSee('skylinkictet@gmail.com');
     }
 
     /**

@@ -17,7 +17,7 @@
             border-radius: 16px;
             overflow: hidden;
             box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
-            background: #0b5d2a;
+            background: var(--primary);
         }
         /* Every slide gets the same 2:1 frame (most slider images are ~2:1). The whole image is
            shown (contain, never cropped); any leftover space is filled with a blurred copy of it. */
