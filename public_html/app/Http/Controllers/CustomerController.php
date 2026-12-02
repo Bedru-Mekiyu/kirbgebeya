@@ -130,6 +130,9 @@ class CustomerController extends Controller
      */
     public function destroy($id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $customer = User::findOrFail($id);
         $customer->customer_products()->delete(); 
 
@@ -160,6 +163,9 @@ class CustomerController extends Controller
     }
 
     public function ban($id) {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $user = User::findOrFail(decrypt($id));
 
         if($user->banned == 1) {

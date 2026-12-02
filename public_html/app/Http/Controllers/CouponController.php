@@ -91,6 +91,9 @@ class CouponController extends Controller
      */
     public function update(CouponRequest $request, Coupon $coupon)
     {
+        if (!in_array(Auth::user()->user_type, ['admin', 'staff']) && (int) $coupon->user_id !== (int) Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
         $coupon->update($request->validated());
         flash(translate('Coupon has been updated successfully'))->success();
         return redirect()->route('coupon.index');
@@ -104,6 +107,10 @@ class CouponController extends Controller
      */
     public function destroy($id)
     {
+        $coupon = Coupon::findOrFail($id);
+        if (!in_array(Auth::user()->user_type, ['admin', 'staff']) && (int) $coupon->user_id !== (int) Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
         Coupon::destroy($id);
         flash(translate('Coupon has been deleted successfully'))->success();
         return redirect()->route('coupon.index');

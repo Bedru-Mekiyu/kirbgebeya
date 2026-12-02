@@ -431,7 +431,10 @@ class ProductController extends Controller
      */
     public function duplicate(Request $request, $id)
     {
-        $product = Product::find($id);
+        $product = Product::findOrFail($id);
+        if (!in_array(Auth::user()->user_type, ['admin', 'staff']) && (int) $product->user_id !== (int) Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
 
         //Product
         $product_new = $this->productService->product_duplicate_store($product);
@@ -470,6 +473,9 @@ class ProductController extends Controller
 
     public function updateTodaysDeal(Request $request)
     {
+        if (!in_array(Auth::user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $product = Product::findOrFail($request->id);
         $product->todays_deal = $request->status;
         $product->save();
@@ -480,6 +486,9 @@ class ProductController extends Controller
     public function updatePublished(Request $request)
     {
         $product = Product::findOrFail($request->id);
+        if (!in_array(Auth::user()->user_type, ['admin', 'staff']) && (int) $product->user_id !== (int) Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
         $product->published = $request->status;
 
         if ($product->added_by == 'seller' && addon_is_activated('seller_subscription') && $request->status == 1) {
@@ -530,6 +539,9 @@ class ProductController extends Controller
 
     public function updateFeatured(Request $request)
     {
+        if (!in_array(Auth::user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $product = Product::findOrFail($request->id);
         $product->featured = $request->status;
         if ($product->save()) {
