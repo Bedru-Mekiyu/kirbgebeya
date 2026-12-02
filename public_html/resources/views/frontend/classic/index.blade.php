@@ -62,7 +62,7 @@
                                 $home_slider_links = get_setting('home_slider_links', null, $lang);
                             @endphp
                             @foreach ($sliders as $key => $slider)
-                                @php $slide_src = $slider ? ($slider->external_link ?: my_asset($slider->file_name)) : static_asset('assets/img/placeholder.jpg'); @endphp
+                                @php $slide_src = get_image($slider); @endphp
                                 <div class="carousel-box">
                                     <a href="{{ isset(json_decode($home_slider_links, true)[$key]) ? json_decode($home_slider_links, true)[$key] : '' }}"
                                         class="kg-hero-slide" style="--kg-bg: url('{{ $slide_src }}')">
@@ -241,7 +241,7 @@
                             <div class="col-xl-4 col-md-6 border-left border-bottom py-3 py-md-2rem">
                                 <div class="d-sm-flex text-center text-sm-left">
                                     <div class="mb-3">
-                                        <img src="{{ isset($category->bannerImage) ? ($category->bannerImage->external_link ?: my_asset($category->bannerImage->file_name)) : static_asset('assets/img/placeholder.jpg') }}"
+                                        <img src="{{ get_image($category->bannerImage ?? null) }}"
                                             class="lazyload w-150px h-auto mx-auto has-transition"
                                             alt="{{ $category->getTranslation('name') }}"
                                             onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder.jpg') }}';">
@@ -489,7 +489,7 @@
                                                     class="d-block overflow-hidden h-auto h-md-150px text-center">
                                                     <img class="img-fluid lazyload mx-auto has-transition"
                                                         src="{{ static_asset('assets/img/placeholder.jpg') }}"
-                                                        data-src="{{ isset($classified_product->thumbnail) ? ($classified_product->thumbnail->external_link ?: my_asset($classified_product->thumbnail->file_name)) : static_asset('assets/img/placeholder.jpg') }}"
+                                                        data-src="{{ get_image($classified_product->thumbnail ?? null) }}"
                                                         alt="{{ $classified_product->getTranslation('name') }}"
                                                         onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder.jpg') }}';">
                                                 </a>
@@ -657,7 +657,7 @@
                             <div
                                 class="col text-center border-right border-bottom hov-scale-img has-transition hov-shadow-out z-1">
                                 <a href="{{ route('products.brand', $brand->slug) }}" class="d-block p-sm-3">
-                                    <img src="{{ isset($brand->brandLogo) ? ($brand->brandLogo->external_link ?: my_asset($brand->brandLogo->file_name)) : static_asset('assets/img/placeholder.jpg') }}"
+                                    <img src="{{ get_image($brand->brandLogo ?? null) }}"
                                         class="lazyload h-md-100px mx-auto has-transition p-2 p-sm-4 mw-100"
                                         alt="{{ $brand->getTranslation('name') }}"
                                         onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder.jpg') }}';">

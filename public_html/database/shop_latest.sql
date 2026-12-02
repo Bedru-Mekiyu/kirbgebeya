@@ -49665,7 +49665,7 @@ CREATE TABLE `custom_alerts` (
 LOCK TABLES `custom_alerts` WRITE;
 /*!40000 ALTER TABLE `custom_alerts` DISABLE KEYS */;
 INSERT INTO `custom_alerts` VALUES
-(1,1,'small',NULL,'#','<p>We use cookie for better user experience, check our policy <a href=\"https://demo.activeitzone.com/ecommerce/privacypolicy\">here</a>&nbsp;</p>','dark','#ffffff','2024-03-26 20:02:20','2024-03-27 17:21:29');
+(1,1,'small',NULL,'#','<p>We use cookie for better user experience, check our policy <a href=\"/privacy-policy\">here</a>&nbsp;</p>','dark','#ffffff','2024-03-26 20:02:20','2024-03-27 17:21:29');
 /*!40000 ALTER TABLE `custom_alerts` ENABLE KEYS */;
 UNLOCK TABLES;
 

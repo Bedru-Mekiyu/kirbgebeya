@@ -6,10 +6,66 @@ use Tests\TestCase;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Cart;
+use App\Models\Upload;
 use App\Models\User;
 
 class CommerceRegressionTest extends TestCase
 {
+    /**
+     * Create an isolated parent/child category hierarchy and published product for scoped catalog assertions.
+     */
+    private function withTemporaryCategoryHierarchy(callable $callback): void
+    {
+        $suffix = uniqid();
+        $parent = new Category();
+        $parent->name = 'Temp Root ' . $suffix;
+        $parent->slug = 'temp-root-' . $suffix;
+        $parent->parent_id = 0;
+        $parent->level = 0;
+        $parent->order_level = 0;
+        $parent->commision_rate = 0;
+        $parent->digital = 0;
+        $parent->save();
+
+        $child = new Category();
+        $child->name = 'Temp Child ' . $suffix;
+        $child->slug = 'temp-child-' . $suffix;
+        $child->parent_id = $parent->id;
+        $child->level = 1;
+        $child->order_level = 0;
+        $child->commision_rate = 0;
+        $child->digital = 0;
+        $child->save();
+
+        $owner = User::where('user_type', 'admin')->first();
+        $product = new Product();
+        $product->name = 'Temp Scoped Item ' . $suffix;
+        $product->added_by = 'admin';
+        $product->user_id = $owner ? $owner->id : 9;
+        $product->category_id = $child->id;
+        $product->photos = '';
+        $product->thumbnail_img = '';
+        $product->tags = 'test';
+        $product->unit_price = 100;
+        $product->purchase_price = 80;
+        $product->unit = 'pc';
+        $product->current_stock = 10;
+        $product->published = 1;
+        $product->approved = 1;
+        $product->slug = 'temp-scoped-item-' . $suffix;
+        $product->save();
+        $product->categories()->sync([$child->id]);
+
+        try {
+            $callback($parent, $child, $product);
+        } finally {
+            $product->categories()->detach();
+            $product->forceDelete();
+            $child->forceDelete();
+            $parent->forceDelete();
+        }
+    }
+
     /**
      * Test storefront home page loads cleanly.
      */
@@ -17,16 +73,22 @@ class CommerceRegressionTest extends TestCase
     {
         $response = $this->get('/');
         $response->assertStatus(200);
+        $response->assertDontSee('demo.activeitzone.com');
     }
 
     /**
-     * Test categories page renders and lists root categories including Halal Products.
+     * Test categories page renders and lists root catalog categories.
      */
     public function test_categories_page_renders_with_halal_products()
     {
+        $rootCategory = Category::where('parent_id', 0)
+            ->whereIn('slug', ['halal-products', 'remedan-products'])
+            ->first();
+        $this->assertNotNull($rootCategory);
+
         $response = $this->get('/categories');
         $response->assertStatus(200);
-        $response->assertSee('Halal Products');
+        $response->assertSee($rootCategory->getTranslation('name'));
     }
 
     /**
@@ -34,9 +96,11 @@ class CommerceRegressionTest extends TestCase
      */
     public function test_parent_category_lists_sub_category_products()
     {
-        $response = $this->get('/category/halal-products');
-        $response->assertStatus(200);
-        $response->assertSee('Fresh Halal Beef Prime Cuts');
+        $this->withTemporaryCategoryHierarchy(function ($parent, $child, $product) {
+            $response = $this->get('/category/' . $parent->slug);
+            $response->assertStatus(200);
+            $response->assertSee($product->name);
+        });
     }
 
     /**
@@ -44,9 +108,47 @@ class CommerceRegressionTest extends TestCase
      */
     public function test_subcategory_page_renders_scoped_products()
     {
-        $response = $this->get('/category/halal-meat-poultry');
-        $response->assertStatus(200);
-        $response->assertSee('Fresh Halal Beef Prime Cuts');
+        $this->withTemporaryCategoryHierarchy(function ($parent, $child, $product) {
+            $response = $this->get('/category/' . $child->slug);
+            $response->assertStatus(200);
+            $response->assertSee($product->name);
+        });
+    }
+
+    /**
+     * Test missing local upload files fall back to placeholder instead of emitting broken 404 paths.
+     */
+    public function test_missing_local_upload_falls_back_to_placeholder()
+    {
+        $missing = new Upload();
+        $missing->file_original_name = 'missing_file';
+        $missing->file_name = 'uploads/all/non_existent_' . uniqid() . '.png';
+        $missing->user_id = 9;
+        $missing->file_size = 0;
+        $missing->extension = 'png';
+        $missing->type = 'image';
+        $missing->external_link = null;
+        $missing->save();
+
+        $external = new Upload();
+        $external->file_original_name = 'external_file';
+        $external->file_name = 'uploads/all/external_' . uniqid() . '.jpg';
+        $external->user_id = 9;
+        $external->file_size = 100;
+        $external->extension = 'jpg';
+        $external->type = 'image';
+        $external->external_link = 'https://example.com/test.jpg';
+        $external->save();
+
+        try {
+            $expectedPlaceholder = static_asset('assets/img/placeholder.jpg');
+            $this->assertSame($expectedPlaceholder, uploaded_asset($missing->id));
+            $this->assertSame($expectedPlaceholder, get_image($missing));
+            $this->assertSame('https://example.com/test.jpg', uploaded_asset($external->id));
+        } finally {
+            $missing->forceDelete();
+            $external->forceDelete();
+        }
     }
 
     /**

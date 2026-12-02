@@ -1180,10 +1180,7 @@ if (!function_exists('app_timezone')) {
 if (!function_exists('uploaded_asset')) {
     function uploaded_asset($id)
     {
-        if (($asset = Upload::find($id)) != null) {
-            return $asset->external_link == null ? my_asset($asset->file_name) : $asset->external_link;
-        }
-        return static_asset('assets/img/placeholder.jpg');
+        return get_image(Upload::find($id));
     }
 }
 
@@ -2370,13 +2367,26 @@ if (!function_exists('get_dev_mail')) {
 
 // Get Thumbnail Image
 if (!function_exists('get_image')) {
+    /**
+     * Resolve an Upload model to a public URL, falling back to the placeholder when a local file is missing.
+     */
     function get_image($image)
     {
-        $image_url = static_asset('assets/img/placeholder.jpg');
-        if ($image != null) {
-            $image_url = $image->external_link == null ? my_asset($image->file_name) : $image->external_link;
+        $placeholder = static_asset('assets/img/placeholder.jpg');
+        if ($image == null) {
+            return $placeholder;
         }
-        return $image_url;
+        if ($image->external_link != null) {
+            return $image->external_link;
+        }
+        if (
+            config('filesystems.default', 'local') === 'local' &&
+            (empty($image->file_name) || !file_exists(public_path($image->file_name)))
+        ) {
+            return $placeholder;
+        }
+
+        return my_asset($image->file_name);
     }
 }
 
