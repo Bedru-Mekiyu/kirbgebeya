@@ -52,6 +52,9 @@ class DynamicPopupController extends Controller
      */
     public function store(DynamicPopupRequest $request)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         DynamicPopup::create($request->except('_token'));
         flash(translate('Dynamic Popup has been inserted successfully'))->success();
         return redirect()->route('dynamic-popups.index');
@@ -88,6 +91,9 @@ class DynamicPopupController extends Controller
      */
     public function update(DynamicPopupRequest $request, DynamicPopup $dynamic_popup)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         if (!$request->has('show_subscribe_form')) {
             $request->request->add(['show_subscribe_form' => null]);
         }
@@ -104,6 +110,9 @@ class DynamicPopupController extends Controller
      */
     public function destroy($id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         if ($id == 1) {
             flash(translate('This Dynamic Popup cannot be deleted'))->error();
             return redirect()->route('dynamic-popups.index');

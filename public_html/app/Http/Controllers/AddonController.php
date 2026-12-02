@@ -48,6 +48,9 @@ class AddonController extends Controller
      */
     public function store(Request $request)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
 
         Cache::forget('addons');
 
@@ -231,6 +234,9 @@ class AddonController extends Controller
      */
     public function activation(Request $request)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         if (env('DEMO_MODE') == 'On') {
             flash(translate('This action is disabled in demo mode'))->error();
             return 0;

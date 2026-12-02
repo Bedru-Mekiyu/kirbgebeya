@@ -55,6 +55,9 @@ class BlogCategoryController extends Controller
      */
     public function store(Request $request)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
 
         $request->validate([
             'category_name' => 'required|max:255',
@@ -106,6 +109,9 @@ class BlogCategoryController extends Controller
      */
     public function update(Request $request, $id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $request->validate([
             'category_name' => 'required|max:255',
         ]);
@@ -130,7 +136,10 @@ class BlogCategoryController extends Controller
      */
     public function destroy($id)
     {
-        BlogCategory::find($id)->delete();
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
+        BlogCategory::findOrFail($id)->delete();
 
         return redirect('admin/blog-category');
     }

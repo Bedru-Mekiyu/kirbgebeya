@@ -45,6 +45,9 @@ class ManualPaymentMethodController extends Controller
      */
     public function store(Request $request)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $manual_payment_method = new ManualPaymentMethod;
         $manual_payment_method->type = $request->type;
         $manual_payment_method->photo = $request->photo;
@@ -103,6 +106,9 @@ class ManualPaymentMethodController extends Controller
      */
     public function update(Request $request, $id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $manual_payment_method = ManualPaymentMethod::findOrFail($id);
         $manual_payment_method->type = $request->type;
         $manual_payment_method->heading = $request->heading;
@@ -136,6 +142,9 @@ class ManualPaymentMethodController extends Controller
      */
     public function destroy($id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         if(ManualPaymentMethod::destroy($id)){
             flash(translate('Method has been deleted successfully'))->success();
         }
