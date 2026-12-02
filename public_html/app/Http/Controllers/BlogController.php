@@ -117,6 +117,9 @@ class BlogController extends Controller
      */
     public function update(Request $request, $id)
     {        
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $request->validate([
             'category_id' => 'required',
             'title' => 'required|max:255',
@@ -158,7 +161,10 @@ class BlogController extends Controller
      */
     public function destroy($id)
     {
-        Blog::find($id)->delete();
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
+        Blog::findOrFail($id)->delete();
         
         return redirect('admin/blogs');
     }

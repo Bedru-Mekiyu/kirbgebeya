@@ -174,6 +174,9 @@ class SellerController extends Controller
      */
     public function destroy($id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $shop = Shop::findOrFail($id);
         
         // Seller Product and product related data delete
@@ -271,6 +274,9 @@ class SellerController extends Controller
 
     public function updateApproved(Request $request)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $shop = Shop::findOrFail($request->id);
         $shop->verification_status = $request->status;
         $shop->save();
@@ -284,6 +290,9 @@ class SellerController extends Controller
 
     public function login($id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $shop = Shop::findOrFail(decrypt($id));
         $user  = $shop->user;
         auth()->login($user, true);
@@ -293,6 +302,9 @@ class SellerController extends Controller
 
     public function ban($id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $shop = Shop::findOrFail($id);
 
         if ($shop->user->banned == 1) {

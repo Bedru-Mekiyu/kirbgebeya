@@ -104,6 +104,9 @@ class StaffController extends Controller
      */
     public function update(Request $request, $id)
     {
+        if (auth()->user()->user_type !== 'admin') {
+            abort(403, 'Unauthorized action.');
+        }
         $staff = Staff::findOrFail($id);
         $user = $staff->user;
         $user->name = $request->name;
@@ -133,6 +136,9 @@ class StaffController extends Controller
      */
     public function destroy($id)
     {
+        if (auth()->user()->user_type !== 'admin') {
+            abort(403, 'Unauthorized action.');
+        }
         User::destroy(Staff::findOrFail($id)->user->id);
         if(Staff::destroy($id)){
             flash(translate('Staff has been deleted successfully'))->success();

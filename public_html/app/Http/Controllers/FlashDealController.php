@@ -193,6 +193,9 @@ class FlashDealController extends Controller
      */
     public function destroy($id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $flash_deal = FlashDeal::findOrFail($id);
 
         foreach ($flash_deal->flash_deal_products as $key => $flash_deal_product) {
@@ -215,6 +218,9 @@ class FlashDealController extends Controller
 
     public function update_status(Request $request)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $flash_deal = FlashDeal::findOrFail($request->id);
         $flash_deal->status = $request->status;
         if($flash_deal->save()){
@@ -226,6 +232,9 @@ class FlashDealController extends Controller
 
     public function update_featured(Request $request)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         foreach (FlashDeal::all() as $key => $flash_deal) {
             $flash_deal->featured = 0;
             $flash_deal->save();
