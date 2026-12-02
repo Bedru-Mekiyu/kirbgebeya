@@ -41,7 +41,7 @@ lscache/
 **/storage/debugbar/*
 !**/storage/debugbar/.gitignore
 **/public/storage
-mail/
+/mail/
 ssl/
 tmp/
 Neww hacked/
@@ -68,9 +68,9 @@ backup.kirbgebeya.com/
 **/bootstrap/cache/*
 !**/bootstrap/cache/.gitkeep
 
-# User Uploads
+# User Uploads and Excluded Server Subfolders
 public_html/public/uploads/
-main.kirbgebeya.com/public/uploads/
+public_html/alfaruk/
 
 # OS and Editor Junk
 .DS_Store
