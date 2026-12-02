@@ -153,6 +153,10 @@ class ProductController extends Controller
 
     public function update(ProductRequest $request, Product $product)
     {
+        if ($denied = $this->authorizeSellerOwnership($product, 'user_id', 'This product is not yours')) {
+            return $denied;
+        }
+
         //Product
         $product = $this->productService->update($request->except([
             '_token', 'sku', 'choice', 'tax_id', 'tax', 'tax_type', 'flash_deal_id', 'flash_discount', 'flash_discount_type'

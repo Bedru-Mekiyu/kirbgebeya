@@ -39,18 +39,32 @@ class OrderController extends Controller
 
     public function getOrderItems($id)
     {
-        $order_id = Order::select('id')->where('id', $id)->where('seller_id', auth()->user()->id)->first();
-        $order_query = OrderDetail::where('order_id', $order_id->id);
+        $order = Order::select('id', 'seller_id')->where('id', $id)->where('seller_id', auth()->user()->id)->first();
+        if (!$order) {
+            return response()->json([
+                'result' => false,
+                'message' => translate('Order not found'),
+            ], 404);
+        }
+        $order_query = OrderDetail::where('order_id', $order->id);
 
         return  OrderItemResource::collection($order_query->get());
     }
 
     public function update_delivery_status(Request $request) {
+        $order = Order::findOrFail($request->order_id);
+        if ($denied = $this->authorizeSellerOwnership($order, 'seller_id', 'This order is not yours')) {
+            return $denied;
+        }
         (new OrderService)->handle_delivery_status($request);
         return $this->success(translate('Delivery status has been changed successfully'));
     }
 
     public function update_payment_status(Request $request) {
+        $order = Order::findOrFail($request->order_id);
+        if ($denied = $this->authorizeSellerOwnership($order, 'seller_id', 'This order is not yours')) {
+            return $denied;
+        }
         (new OrderService)->handle_payment_status($request);
         return $this->success(translate('Payment status has been changed successfully'));
     }

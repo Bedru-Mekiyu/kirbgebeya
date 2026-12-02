@@ -121,7 +121,8 @@ class DigitalProductController  extends Controller
     {
         $categories = Category::where('digital', 1)->get();
         $lang = $request->lang;
-        $product = Product::find($id);
+        $product = Product::findOrFail($id);
+        $this->authorizeSellerOwner($product);
         return view('seller.product.digitalproducts.edit', compact('categories', 'product', 'lang'));
     }
 
@@ -135,6 +136,8 @@ class DigitalProductController  extends Controller
 
     public function update(ProductRequest $request, Product $product)
     {
+        $this->authorizeSellerOwner($product);
+
         //Product Update
         $product = (new ProductService)->update($request->except([
             '_token', 'tax_id', 'tax', 'tax_type'
@@ -190,6 +193,9 @@ class DigitalProductController  extends Controller
      */
     public function destroy($id)
     {
+        $product = Product::findOrFail($id);
+        $this->authorizeSellerOwner($product);
+
         (new ProductService)->destroy($id);
 
         flash(translate('Product has been deleted successfully'))->success();

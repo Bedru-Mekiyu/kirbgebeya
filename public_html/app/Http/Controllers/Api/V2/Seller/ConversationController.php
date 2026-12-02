@@ -32,19 +32,24 @@ class ConversationController extends Controller
 
     public function send_message_to_customer(Request $requrest)
     {
-        $message = new Message();
-        $conversation = Conversation::find($requrest->conversation_id)->where("receiver_id",auth()->user()->id)->first();
+        $conversation = Conversation::where('id', $requrest->conversation_id)
+            ->where('receiver_id', auth()->user()->id)
+            ->first();
 
         if($conversation){
-        $message->conversation_id = $requrest->conversation_id;
-        $message->user_id = auth()->user()->id;
-        $message->message = $requrest->message;
-        $message->save();
+            $message = new Message();
+            $message->conversation_id = $conversation->id;
+            $message->user_id = auth()->user()->id;
+            $message->message = $requrest->message;
+            $message->save();
 
-        return $this->success(translate('Message send successfully'));
-        }else{
-            return $this->failed(translate('You cannot send this message.'));
+            return $this->success(translate('Message send successfully'));
         }
+
+        return response()->json([
+            'result' => false,
+            'message' => translate('You cannot send this message.'),
+        ], 403);
     }
 
     /**
@@ -56,6 +61,12 @@ class ConversationController extends Controller
     public function show($id)
     {
         $conversation = Conversation::findOrFail(decrypt($id));
+        if ((int) $conversation->sender_id !== (int) auth()->id() && (int) $conversation->receiver_id !== (int) auth()->id()) {
+            return response()->json([
+                'result' => false,
+                'message' => translate('Unauthorized'),
+            ], 403);
+        }
         if ($conversation->sender_id == auth()->user()->id) {
             $conversation->sender_viewed = 1;
         } elseif ($conversation->receiver_id == auth()->user()->id) {
@@ -86,10 +97,16 @@ class ConversationController extends Controller
     public function destroy($id)
     {
         $conversation = Conversation::findOrFail(decrypt($id));
+        if ((int) $conversation->sender_id !== (int) auth()->id() && (int) $conversation->receiver_id !== (int) auth()->id()) {
+            return response()->json([
+                'result' => false,
+                'message' => translate('Unauthorized'),
+            ], 403);
+        }
         foreach ($conversation->messages as $key => $message) {
             $message->delete();
         }
-        if (Conversation::destroy(decrypt($id))) {
+        if (Conversation::destroy($conversation->id)) {
             flash(translate('Conversation has been deleted successfully'))->success();
             return back();
         }

@@ -13,9 +13,32 @@ use App\Utility\SmsUtility;
 
 class OrderService{
 
+    /**
+     * Enforce that order status mutations only come from admin/staff or the assigned seller/delivery boy.
+     */
+    private function authorizeOrderMutation(Order $order, bool $allowDeliveryBoy): void
+    {
+        $actor = auth()->user();
+        if (!$actor) {
+            abort(403, 'Unauthorized action.');
+        }
+        if (in_array($actor->user_type, ['admin', 'staff'], true)) {
+            return;
+        }
+        if ($actor->user_type === 'seller' && (int) $order->seller_id === (int) $actor->id) {
+            return;
+        }
+        if ($allowDeliveryBoy && $actor->user_type === 'delivery_boy' && (int) $order->assign_delivery_boy === (int) $actor->id) {
+            return;
+        }
+
+        abort(403, 'Unauthorized action.');
+    }
+
     public function handle_delivery_status(Request $request)
     {
         $order = Order::findOrFail($request->order_id);
+        $this->authorizeOrderMutation($order, true);
         $order->delivery_viewed = '0';
         $order->delivery_status = $request->status;
         $order->save();
@@ -92,6 +115,7 @@ class OrderService{
     public function handle_payment_status(Request $request)
     {
         $order = Order::findOrFail($request->order_id);
+        $this->authorizeOrderMutation($order, false);
         $order->payment_status_viewed = '0';
         $order->save();
 

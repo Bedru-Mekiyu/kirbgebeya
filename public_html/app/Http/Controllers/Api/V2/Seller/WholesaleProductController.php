@@ -65,18 +65,29 @@ class WholesaleProductController extends Controller
     public function product_edit(Request $request, $id)
     {
         $product = Product::findOrFail($id);
+        if ($denied = $this->authorizeSellerOwnership($product, 'user_id', 'This product is not yours')) {
+            return $denied;
+        }
         $product->lang =  $request->lang == null ? env("DEFAULT_LANGUAGE") : $request->lang;
         return new WholesaleProductDetailsCollection($product);
     }
 
     public function product_update(WholesaleProductRequest $request, $id)
     {
+        $product = Product::findOrFail($id);
+        if ($denied = $this->authorizeSellerOwnership($product, 'user_id', 'This product is not yours')) {
+            return $denied;
+        }
         (new WholesaleService)->update($request, $id);
         return $this->success(translate('Product has been updated successfully'));
     }
 
     public function product_destroy($id)
     {
+        $product = Product::findOrFail($id);
+        if ($denied = $this->authorizeSellerOwnership($product, 'user_id', 'This product is not yours')) {
+            return $denied;
+        }
         (new WholesaleService)->destroy($id);
         return $this->success("Product successfully deleted.");
     }

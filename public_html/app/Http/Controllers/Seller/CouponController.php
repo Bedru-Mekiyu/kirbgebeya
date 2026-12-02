@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Seller;
 
-use App\Http\Controllers\Controller;
 use App\Http\Requests\CouponRequest;
 use Illuminate\Http\Request;
 use App\Models\Coupon;
@@ -69,6 +68,7 @@ class CouponController extends Controller
     public function edit($id)
     {
         $coupon = Coupon::findOrFail(decrypt($id));
+        $this->authorizeSellerOwner($coupon);
         return view('seller.coupons.edit', compact('coupon'));
     }
 
@@ -81,6 +81,7 @@ class CouponController extends Controller
      */
     public function update(CouponRequest $request, Coupon $coupon)
     {
+        $this->authorizeSellerOwner($coupon);
         $coupon->update($request->validated());
         
         flash(translate('Coupon has been updated successfully'))->success();
@@ -95,7 +96,9 @@ class CouponController extends Controller
      */
     public function destroy($id)
     {
-        Coupon::destroy($id);
+        $coupon = Coupon::findOrFail($id);
+        $this->authorizeSellerOwner($coupon);
+        $coupon->delete();
         flash(translate('Coupon has been deleted successfully'))->success();
         return redirect()->route('seller.coupon.index');
     }
@@ -115,11 +118,13 @@ class CouponController extends Controller
     {
         if($request->coupon_type == "product_base") {
             $coupon = Coupon::findOrFail($request->id);
+            $this->authorizeSellerOwner($coupon);
             $products = filter_products(\App\Models\Product::where('user_id', Auth::user()->id))->get();
             return view('partials.coupons.product_base_coupon_edit',compact('coupon', 'products'));
         }
         elseif($request->coupon_type == "cart_base"){
             $coupon = Coupon::findOrFail($request->id);
+            $this->authorizeSellerOwner($coupon);
             return view('partials.coupons.cart_base_coupon_edit',compact('coupon'));
         }
     }

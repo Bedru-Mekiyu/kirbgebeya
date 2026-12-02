@@ -59,6 +59,9 @@ class CouponController extends Controller
      */
     public function update(CouponRequest $request, Coupon $coupon)
     {
+        if ($denied = $this->authorizeSellerOwnership($coupon, 'user_id', 'This coupon is not yours')) {
+            return $denied;
+        }
         $coupon->update($request->validated());
         return $this->success(translate('Coupon has been updated successfully'));
     }

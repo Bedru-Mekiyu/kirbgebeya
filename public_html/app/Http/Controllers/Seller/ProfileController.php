@@ -36,6 +36,7 @@ class ProfileController extends Controller
         }
 
         $user = User::findOrFail($id);
+        $this->authorizeSellerOwner($user, 'id');
         $user->name = $request->name;
         $user->phone = $request->phone;
 

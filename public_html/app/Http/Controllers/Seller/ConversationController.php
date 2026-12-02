@@ -36,6 +36,9 @@ class ConversationController extends Controller
     public function show($id)
     {
         $conversation = Conversation::findOrFail(decrypt($id));
+        if ((int) $conversation->sender_id !== (int) Auth::id() && (int) $conversation->receiver_id !== (int) Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
         if ($conversation->sender_id == Auth::user()->id) {
             $conversation->sender_viewed = 1;
         } elseif ($conversation->receiver_id == Auth::user()->id) {
@@ -54,6 +57,9 @@ class ConversationController extends Controller
     public function refresh(Request $request)
     {
         $conversation = Conversation::findOrFail(decrypt($request->id));
+        if ((int) $conversation->sender_id !== (int) Auth::id() && (int) $conversation->receiver_id !== (int) Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
         if ($conversation->sender_id == Auth::user()->id) {
             $conversation->sender_viewed = 1;
             $conversation->save();
@@ -73,9 +79,13 @@ class ConversationController extends Controller
     public function message_store(Request $request)
     {
         $authUser = Auth::user();
+        $conversation = Conversation::findOrFail($request->conversation_id);
+        if ((int) $conversation->sender_id !== (int) $authUser->id && (int) $conversation->receiver_id !== (int) $authUser->id) {
+            abort(403, 'Unauthorized action.');
+        }
 
         $message = new Message;
-        $message->conversation_id = $request->conversation_id;
+        $message->conversation_id = $conversation->id;
         $message->user_id = $authUser->id;
         $message->message = $request->message;
         $message->save();

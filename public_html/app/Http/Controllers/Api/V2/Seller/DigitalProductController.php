@@ -82,6 +82,9 @@ class DigitalProductController extends Controller
     public function edit(Request $request, $id)
     {
         $product = Product::findOrFail($id);
+        if ($denied = $this->authorizeSellerOwnership($product, 'user_id', 'This product is not yours')) {
+            return $denied;
+        }
         $product->lang =  $request->lang == null ? env("DEFAULT_LANGUAGE") : $request->lang;
 
         return new DigitalProductDetailsResource($product);
@@ -89,6 +92,10 @@ class DigitalProductController extends Controller
 
     public function update(ProductRequest $request, Product $product)
     {
+        if ($denied = $this->authorizeSellerOwnership($product, 'user_id', 'This product is not yours')) {
+            return $denied;
+        }
+
         //Product Update
         $product = (new ProductService)->update($request->except([
             '_token', 'tax_id', 'tax', 'tax_type'
@@ -128,6 +135,11 @@ class DigitalProductController extends Controller
 
     public function destroy($id)
     {
+        $product = Product::findOrFail($id);
+        if ($denied = $this->authorizeSellerOwnership($product, 'user_id', 'This product is not yours')) {
+            return $denied;
+        }
+
         (new ProductService)->destroy($id);
 
         Artisan::call('view:clear');

@@ -61,4 +61,19 @@ class Controller extends BaseController
             'message' => $message 
         ]);
     }
+
+    /**
+     * Verify the authenticated seller owns the target model, returning a 403 JSON response otherwise.
+     */
+    protected function authorizeSellerOwnership($model, string $ownerColumn = 'user_id', string $message = 'Unauthorized')
+    {
+        if (!$model || (int) $model->{$ownerColumn} !== (int) auth()->id()) {
+            return response()->json([
+                'result' => false,
+                'message' => translate($message),
+            ], 403);
+        }
+
+        return null;
+    }
 }

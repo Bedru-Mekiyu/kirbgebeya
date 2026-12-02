@@ -9,6 +9,7 @@ use App\Http\Middleware\IsUser;
 use App\Http\Middleware\CheckoutMiddleware;
 use App\Http\Middleware\IsUnbanned;
 use App\Http\Middleware\AppLanguage;
+use App\Http\Middleware\EnsureApiSeller;
 use App\Http\Middleware\IsAppUserUnbanned;
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
 
@@ -69,6 +70,7 @@ class Kernel extends HttpKernel
     protected $routeMiddleware = [
         'app_language' => AppLanguage::class,
         'app_user_unbanned' => IsAppUserUnbanned::class,
+        'api_seller' => EnsureApiSeller::class,
         'admin' => IsAdmin::class,
         'seller' => IsSeller::class,
         'customer' => IsCustomer::class,

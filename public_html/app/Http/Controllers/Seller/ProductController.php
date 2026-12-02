@@ -148,6 +148,8 @@ class ProductController extends Controller
 
     public function update(ProductRequest $request, Product $product)
     {
+        $this->authorizeSellerOwner($product);
+
         //Product
         $product = $this->productService->update($request->except([
             '_token', 'sku', 'choice', 'tax_id', 'tax', 'tax_type', 'flash_deal_id', 'flash_discount', 'flash_discount_type'
@@ -229,6 +231,7 @@ class ProductController extends Controller
     public function sku_combination_edit(Request $request)
     {
         $product = Product::findOrFail($request->id);
+        $this->authorizeSellerOwner($product);
 
         $options = array();
         if ($request->has('colors_active') && $request->has('colors') && count($request->colors) > 0) {
@@ -272,6 +275,7 @@ class ProductController extends Controller
     public function updatePublished(Request $request)
     {
         $product = Product::findOrFail($request->id);
+        $this->authorizeSellerOwner($product);
         $product->published = $request->status;
         if (addon_is_activated('seller_subscription') && $request->status == 1) {
             $shop = $product->user->shop;
@@ -286,6 +290,7 @@ class ProductController extends Controller
     public function updateFeatured(Request $request)
     {
         $product = Product::findOrFail($request->id);
+        $this->authorizeSellerOwner($product);
         $product->seller_featured = $request->status;
         if ($product->save()) {
             Artisan::call('view:clear');

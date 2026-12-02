@@ -59,6 +59,7 @@ class OrderController extends Controller
     public function show($id)
     {
         $order = Order::findOrFail(decrypt($id));
+        $this->authorizeSellerOwner($order, 'seller_id');
         $order_shipping_address = json_decode($order->shipping_address);
         $delivery_boys = User::where('city', $order_shipping_address->city)
             ->where('user_type', 'delivery_boy')
@@ -74,6 +75,7 @@ class OrderController extends Controller
     {   
         $authUser = Auth::user();
         $order = Order::findOrFail($request->order_id);
+        $this->authorizeSellerOwner($order, 'seller_id');
         $order->delivery_viewed = '0';
         $order->delivery_status = $request->status;
         $order->save();
@@ -139,6 +141,7 @@ class OrderController extends Controller
     public function update_payment_status(Request $request)
     {
         $order = Order::findOrFail($request->order_id);
+        $this->authorizeSellerOwner($order, 'seller_id');
         $order->payment_status_viewed = '0';
         $order->save();
 

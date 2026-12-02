@@ -44,6 +44,9 @@ class SellerAuctionProductController extends Controller
     public function edit(Request $request, $id)
     {
         $product = Product::findOrFail($id);
+        if ($denied = $this->authorizeSellerOwnership($product, 'user_id', 'This product is not yours')) {
+            return $denied;
+        }
         $product->lang =  $request->lang == null ? env("DEFAULT_LANGUAGE") : $request->lang;
 
         return new AuctionProductDetailsResource($product);
@@ -51,23 +54,39 @@ class SellerAuctionProductController extends Controller
 
     public function update(ProductRequest $request, $id)
     {
+        $product = Product::findOrFail($id);
+        if ($denied = $this->authorizeSellerOwnership($product, 'user_id', 'This product is not yours')) {
+            return $denied;
+        }
         (new AuctionService)->update($request, $id);
         return $this->success(translate('Auction Product has been updated successfully'));
     }
 
     public function destroy($id)
     {
+        $product = Product::findOrFail($id);
+        if ($denied = $this->authorizeSellerOwnership($product, 'user_id', 'This product is not yours')) {
+            return $denied;
+        }
         (new AuctionService)->destroy($id);
         return $this->success(translate('Auction Product has been deleted successfully'));
     }
 
     public function productBids($id)
     {
+        $product = Product::findOrFail($id);
+        if ($denied = $this->authorizeSellerOwnership($product, 'user_id', 'This product is not yours')) {
+            return $denied;
+        }
         return new AuctionProductBidCollection(AuctionProductBid::latest()->where('product_id', $id)->paginate(15));
     }
 
     public function bidDestroy($id)
     {
+        $bid = AuctionProductBid::findOrFail($id);
+        if ($denied = $this->authorizeSellerOwnership($bid->product, 'user_id', 'This bid does not belong to your product')) {
+            return $denied;
+        }
         AuctionProductBid::destroy($id);
         return $this->success(translate('Bid deleted successfully'));
     }
