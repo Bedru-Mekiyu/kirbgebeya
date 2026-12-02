@@ -51,6 +51,9 @@ class SellerPackageController extends Controller
      */
     public function store(Request $request)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $seller_package = new SellerPackage;
         $seller_package->name = $request->name;
         $seller_package->amount = $request->amount;
@@ -104,6 +107,9 @@ class SellerPackageController extends Controller
      */
     public function update(Request $request, $id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $seller_package = SellerPackage::findOrFail($id);
         if ($request->lang == env("DEFAULT_LANGUAGE")) {
             $seller_package->name = $request->name;
@@ -133,6 +139,9 @@ class SellerPackageController extends Controller
      */
     public function destroy($id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $seller_package = SellerPackage::findOrFail($id);
         foreach ($seller_package->seller_package_translations as $key => $seller_package_translation) {
             $seller_package_translation->delete();

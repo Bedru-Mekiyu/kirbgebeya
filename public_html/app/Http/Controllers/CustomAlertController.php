@@ -51,6 +51,9 @@ class CustomAlertController extends Controller
      */
     public function store(CustomAlertRequest $request)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         CustomAlert::create($request->except('_token'));
         flash(translate('Custom Alert has been inserted successfully'))->success();
         return redirect()->route('custom-alerts.index');
@@ -87,6 +90,9 @@ class CustomAlertController extends Controller
      */
     public function update(CustomAlertRequest $request, CustomAlert $custom_alert)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $custom_alert->update($request->except(['_token','_method']));
         flash(translate('Custom Alert has been updated successfully'))->success();
         return redirect()->route('custom-alerts.index');
@@ -100,6 +106,9 @@ class CustomAlertController extends Controller
      */
     public function destroy($id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         if ($id == 1) {
             flash(translate('This Custom Alert cannot be deleted'))->error();
             return redirect()->route('custom-alerts.index');
