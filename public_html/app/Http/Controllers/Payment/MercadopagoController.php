@@ -10,6 +10,9 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CustomerPackageController;
 use App\Http\Controllers\SellerPackageController;
 use App\Http\Controllers\WalletController;
+use App\Utility\PaymentVerificationUtility;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Session;
 use Auth;
 
@@ -60,38 +63,75 @@ class MercadopagoController extends Controller
                 $fail_url = url('/mercadopago/payment/cancel');
             }
         }
+        Session::put('mercadopago_expected_amount', (float) $amount);
+        Session::put('mercadopago_reference', (string) ($combined_order_id ?? ''));
+
         return view('frontend.payment.mercadopago', compact('combined_order_id', 'billname', 'phone', 'amount', 'first_name', 'email', 'success_url', 'fail_url'));
     }
 
 
 
-    public function paymentstatus()
+    public function paymentstatus(Request $request)
     {
+        $paymentId = (string) ($request->input('payment_id') ?: $request->input('collection_id') ?: '');
+        $accessToken = (string) (config('mercadopago.access') ?: env('MERCADOPAGO_ACCESS', ''));
+        $expectedAmount = (float) Session::get('mercadopago_expected_amount', 0);
 
-        $response = request()->status;
-        if ($response == 'approved') {
-            $payment = ["status" => "Success"];
-            $payment_type = Session::get('payment_type');
+        if ($paymentId === '' || !preg_match('/^[A-Za-z0-9\-_]{1,80}$/', $paymentId) || $accessToken === '' || $expectedAmount <= 0) {
+            flash(translate('Payment verification failed'))->error();
+            return redirect()->route('home');
+        }
 
-            if ($payment_type == 'cart_payment') {
-                flash(translate("Your order has been placed successfully"))->success();
-                return (new CheckoutController)->checkout_done(session()->get('combined_order_id'), json_encode($payment));
-            }
+        $verifier = new PaymentVerificationUtility();
+        $txKey = 'mp_' . $paymentId;
+        if ($verifier->hasProcessedTransaction($txKey, 'mercadopago')) {
+            flash(translate('Payment already processed'))->warning();
+            return redirect()->route('home');
+        }
 
-            if ($payment_type == 'wallet_payment') {
-                return (new WalletController)->wallet_payment_done(session()->get('payment_data'), json_encode($payment));
-            }
+        try {
+            $mpResponse = Http::withToken($accessToken)
+                ->acceptJson()
+                ->timeout(15)
+                ->get("https://api.mercadopago.com/v1/payments/{$paymentId}");
+        } catch (\Throwable $e) {
+            flash(translate('Payment verification failed'))->error();
+            return redirect()->route('home');
+        }
 
-            if ($payment_type == 'customer_package_payment') {
-                return (new CustomerPackageController)->purchase_payment_done(session()->get('payment_data'), json_encode($payment));
-            }
-            if ($payment_type == 'seller_package_payment') {
-                return (new SellerPackageController)->purchase_payment_done(session()->get('payment_data'), json_encode($payment));
-            }
-        } else {
+        $mpData = $mpResponse->json();
+        $status = $mpData['status'] ?? null;
+        $paidAmount = (float) ($mpData['transaction_amount'] ?? 0);
+
+        if (!$mpResponse->successful() || $status !== 'approved' || ($paidAmount + 0.01) < $expectedAmount) {
             flash(translate('Payment is cancelled'))->error();
             return redirect()->route('home');
         }
+
+        $verifier->markTransactionProcessed($txKey);
+        Session::forget(['mercadopago_expected_amount', 'mercadopago_reference']);
+
+        $payment = ['status' => 'Success', 'payment_id' => $paymentId, 'amount' => $paidAmount];
+        $payment_type = Session::get('payment_type');
+
+        if ($payment_type == 'cart_payment') {
+            flash(translate("Your order has been placed successfully"))->success();
+            return (new CheckoutController)->checkout_done(session()->get('combined_order_id'), json_encode($payment));
+        }
+
+        if ($payment_type == 'wallet_payment') {
+            return (new WalletController)->wallet_payment_done(session()->get('payment_data'), json_encode($payment));
+        }
+
+        if ($payment_type == 'customer_package_payment') {
+            return (new CustomerPackageController)->purchase_payment_done(session()->get('payment_data'), json_encode($payment));
+        }
+        if ($payment_type == 'seller_package_payment') {
+            return (new SellerPackageController)->purchase_payment_done(session()->get('payment_data'), json_encode($payment));
+        }
+
+        flash(translate('Payment is cancelled'))->error();
+        return redirect()->route('home');
     }
 
     public function callback()

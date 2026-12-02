@@ -18,11 +18,13 @@ class InvoiceController extends Controller
         if (Session::has('currency_code')) {
             $currency_code = Session::get('currency_code');
         } else {
-            $currency_code = Currency::findOrFail(get_setting('system_default_currency'))->code;
+            $currency = Currency::find(get_setting('system_default_currency'));
+            $currency_code = $currency ? $currency->code : 'USD';
         }
         $language_code = Session::get('locale', Config::get('app.locale'));
+        $language = Language::where('code', $language_code)->first();
 
-        if (Language::where('code', $language_code)->first()->rtl == 1) {
+        if ($language && $language->rtl == 1) {
             $direction = 'rtl';
             $text_align = 'right';
             $not_text_align = 'left';

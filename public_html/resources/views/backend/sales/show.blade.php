@@ -232,7 +232,7 @@
                                                 @php
                                                     $product_stock = $orderDetail->product->stocks->where('variant', $orderDetail->variation)->first();
                                                 @endphp
-                                                {{translate('SKU')}}: {{ $product_stock['sku'] }}
+                                                {{translate('SKU')}}: {{ $product_stock['sku'] ?? '' }}
                                             </small>
                                         @elseif ($orderDetail->product != null && $orderDetail->product->auction_product == 1)
                                             <strong>

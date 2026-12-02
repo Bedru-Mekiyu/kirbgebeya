@@ -11,6 +11,7 @@ use App\Http\Controllers\CustomerPackageController;
 use App\Http\Controllers\SellerPackageController;
 use App\Http\Controllers\WalletController;
 use App\Http\Controllers\CheckoutController;
+use App\Utility\PaymentVerificationUtility;
 use Session;
 
 class BkashController extends Controller
@@ -119,11 +120,12 @@ class BkashController extends Controller
                 $resultdata = $this->query($allRequest['paymentID']);
             }
 
-            Session::forget('payment_details');
+            Session::forget(['payment_details', 'bkash_verified']);
             Session::put('payment_details', $resultdata);
             $response = json_decode($resultdata, true);
 
-            if (isset($response['statusCode']) && $response['statusCode'] == "0000" && $response['transactionStatus'] == "Completed") {
+            if (isset($response['statusCode']) && $response['statusCode'] == "0000" && isset($response['transactionStatus']) && $response['transactionStatus'] == "Completed") {
+                Session::put('bkash_verified', true);
                 return redirect()->route('bkash.success');
             } else if (isset($response['transactionStatus']) && $response['transactionStatus'] == "Initiated") {
                 return redirect()->route('bkash.create_payment');
@@ -231,19 +233,47 @@ class BkashController extends Controller
 
     public function success(Request $request)
     {
+        $rawDetails = Session::get('payment_details');
+        $verified = Session::get('bkash_verified') === true;
+        $decoded = is_string($rawDetails) ? json_decode($rawDetails, true) : null;
+
+        if (
+            !$verified ||
+            !is_array($decoded) ||
+            ($decoded['statusCode'] ?? null) !== '0000' ||
+            ($decoded['transactionStatus'] ?? null) !== 'Completed'
+        ) {
+            flash(translate('Payment failed'))->error();
+            return redirect()->route('home');
+        }
+
+        $paymentId = (string) ($decoded['paymentID'] ?? '');
+        $verifier = new PaymentVerificationUtility();
+        if ($paymentId !== '' && $verifier->hasProcessedTransaction('bkash_' . $paymentId, 'bkash')) {
+            flash(translate('Payment already processed'))->warning();
+            return redirect()->route('home');
+        }
+        if ($paymentId !== '') {
+            $verifier->markTransactionProcessed('bkash_' . $paymentId);
+        }
+
+        Session::forget(['bkash_verified', 'payment_details']);
         $payment_type = Session::get('payment_type');
 
         if ($payment_type == 'cart_payment') {
-            return (new CheckoutController)->checkout_done(Session::get('combined_order_id'), Session::get('payment_details'));
+            return (new CheckoutController)->checkout_done(Session::get('combined_order_id'), $rawDetails);
         }
         if ($payment_type == 'wallet_payment') {
-            return (new WalletController)->wallet_payment_done(Session::get('payment_data'), Session::get('payment_details'));
+            return (new WalletController)->wallet_payment_done(Session::get('payment_data'), $rawDetails);
         }
         if ($payment_type == 'customer_package_payment') {
-            return (new CustomerPackageController)->purchase_payment_done(Session::get('payment_data'), Session::get('payment_details'));
+            return (new CustomerPackageController)->purchase_payment_done(Session::get('payment_data'), $rawDetails);
         }
         if ($payment_type == 'seller_package_payment') {
-            return (new SellerPackageController)->purchase_payment_done(Session::get('payment_data'), Session::get('payment_details'));
+            return (new SellerPackageController)->purchase_payment_done(Session::get('payment_data'), $rawDetails);
         }
+
+        flash(translate('Payment failed'))->error();
+        return redirect()->route('home');
     }
 }

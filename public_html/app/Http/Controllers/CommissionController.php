@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CommissionHistory;
+use App\Models\Order;
 use Illuminate\Http\Request;
 use App\Models\SellerWithdrawRequest;
 use App\Models\Payment;
@@ -96,87 +97,69 @@ class CommissionController extends Controller
         }
     }
 
-    //calculate seller commission after payment
-    public function calculateCommission($order){
-        if ($order->payment_type == 'cash_on_delivery') {
-            foreach ($order->orderDetails as $orderDetail) {
-                $orderDetail->payment_status = 'paid';
-                $orderDetail->save();
-                $commission_percentage = 0;
-                
-                if(get_setting('vendor_commission_activation')){
-                    if (get_setting('category_wise_commission')) {
-                        $commission_percentage = $orderDetail->product->main_category->commision_rate;
-                    } else if ($orderDetail->product->user->user_type == 'seller') {
-                        $commission_percentage = get_setting('vendor_commission');
-                    }
-                }
-                if ($orderDetail->product->user->user_type == 'seller') {
-                    $seller = $orderDetail->product->user->shop;
-                    $admin_commission = ($orderDetail->price * $commission_percentage) / 100;
+    /**
+     * Record seller earnings and commission history for a single order detail when product/seller exist.
+     */
+    private function processOrderDetailCommission($orderDetail, Order $order, bool $isCod): void
+    {
+        $orderDetail->payment_status = 'paid';
+        $orderDetail->save();
 
-                    if (get_setting('product_manage_by_admin') == 1) {
-                        $seller_earning = ($orderDetail->tax + $orderDetail->price) - $admin_commission;
-                        $seller->admin_to_pay += $seller_earning;
-                    } else {
-                        $seller_earning = ($orderDetail->tax + $orderDetail->shipping_cost + $orderDetail->price) - $admin_commission;
-                        $seller->admin_to_pay -= $admin_commission;
-                    }
+        $product = $orderDetail->product;
+        $owner = $product ? $product->user : null;
+        if (!$product || !$owner) {
+            return;
+        }
 
-                    $seller->save();
-
-                    $commission_history = new CommissionHistory;
-                    $commission_history->order_id = $order->id;
-                    $commission_history->order_detail_id = $orderDetail->id;
-                    $commission_history->seller_id = $orderDetail->seller_id;
-                    $commission_history->admin_commission = $admin_commission;
-                    $commission_history->seller_earning = $seller_earning;
-
-                    $commission_history->save();
-                }
+        $commission_percentage = 0;
+        if (get_setting('vendor_commission_activation')) {
+            if (get_setting('category_wise_commission') && $product->main_category) {
+                $commission_percentage = $product->main_category->commision_rate;
+            } elseif ($owner->user_type == 'seller') {
+                $commission_percentage = get_setting('vendor_commission');
             }
         }
-        else{
-            foreach ($order->orderDetails as $orderDetail) {
-                $orderDetail->payment_status = 'paid';
-                $orderDetail->save();
-                $commission_percentage = 0;
 
-                if(get_setting('vendor_commission_activation')){
-                    if (get_setting('category_wise_commission')) {
-                        $commission_percentage = $orderDetail->product->main_category->commision_rate;
-                    } else if ($orderDetail->product->user->user_type == 'seller') {
-                        $commission_percentage = get_setting('vendor_commission');
-                    }
-                }
+        if ($owner->user_type != 'seller' || !$owner->shop) {
+            return;
+        }
 
-                if ($orderDetail->product->user->user_type == 'seller') {
-                    $seller = $orderDetail->product->user->shop;
-                    $admin_commission = ($orderDetail->price * $commission_percentage)/100;
+        $seller = $owner->shop;
+        $admin_commission = ($orderDetail->price * $commission_percentage) / 100;
 
-                    if (get_setting('product_manage_by_admin') == 1) {
-                        $seller_earning = ($orderDetail->tax + $orderDetail->price) - $admin_commission;
-                        $seller->admin_to_pay += $seller_earning;
-                    } else {
-                        $seller_earning = ($orderDetail->tax + $orderDetail->shipping_cost + $orderDetail->price) - $admin_commission;
-                        $seller->admin_to_pay += $seller_earning;
-                    }
-                    $seller->save();
+        if (get_setting('product_manage_by_admin') == 1) {
+            $seller_earning = ($orderDetail->tax + $orderDetail->price) - $admin_commission;
+            $seller->admin_to_pay += $seller_earning;
+        } elseif ($isCod) {
+            $seller_earning = ($orderDetail->tax + $orderDetail->shipping_cost + $orderDetail->price) - $admin_commission;
+            $seller->admin_to_pay -= $admin_commission;
+        } else {
+            $seller_earning = ($orderDetail->tax + $orderDetail->shipping_cost + $orderDetail->price) - $admin_commission;
+            $seller->admin_to_pay += $seller_earning;
+        }
 
-                    $commission_history = new CommissionHistory;
-                    $commission_history->order_id = $order->id;
-                    $commission_history->order_detail_id = $orderDetail->id;
-                    $commission_history->seller_id = $orderDetail->seller_id;
-                    $commission_history->admin_commission = $admin_commission;
-                    $commission_history->seller_earning = $seller_earning;
+        $seller->save();
 
-                    $commission_history->save();
-                }
-            }
-            if($order->shop != null){
-                $seller->admin_to_pay -= $order->coupon_discount;
-                $seller->save();
-            }
+        $commission_history = new CommissionHistory;
+        $commission_history->order_id = $order->id;
+        $commission_history->order_detail_id = $orderDetail->id;
+        $commission_history->seller_id = $orderDetail->seller_id;
+        $commission_history->admin_commission = $admin_commission;
+        $commission_history->seller_earning = $seller_earning;
+        $commission_history->save();
+    }
+
+    //calculate seller commission after payment
+    public function calculateCommission($order){
+        $isCod = $order->payment_type == 'cash_on_delivery';
+        foreach ($order->orderDetails as $orderDetail) {
+            $this->processOrderDetailCommission($orderDetail, $order, $isCod);
+        }
+
+        if (!$isCod && $order->shop != null) {
+            $shop = $order->shop;
+            $shop->admin_to_pay -= $order->coupon_discount;
+            $shop->save();
         }
     }
 }

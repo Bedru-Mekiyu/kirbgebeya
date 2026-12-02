@@ -1610,16 +1610,7 @@ if (!function_exists('get_active_taxes')) {
 if (!function_exists('get_system_language')) {
     function get_system_language()
     {
-        $language_query = Language::query();
-
-        $locale = 'en';
-        if (Session::has('locale')) {
-            $locale = Session::get('locale', Config::get('app.locale'));
-        }
-
-        $language_query->where('code',  $locale);
-
-        return $language_query->first();
+        return get_session_language();
     }
 }
 
@@ -1637,8 +1628,10 @@ if (!function_exists('get_all_active_language')) {
 if (!function_exists('get_session_language')) {
     function get_session_language()
     {
-        $language_query = Language::query();
-        return $language_query->where('code', Session::get('locale', Config::get('app.locale')))->first();
+        $code = Session::get('locale', Config::get('app.locale'));
+        return Language::where('code', $code)->first()
+            ?? Language::where('code', Config::get('app.locale', 'en'))->first()
+            ?? Language::first();
     }
 }
 

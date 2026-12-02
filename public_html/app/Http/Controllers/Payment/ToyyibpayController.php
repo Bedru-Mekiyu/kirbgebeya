@@ -11,6 +11,8 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CustomerPackageController;
 use App\Http\Controllers\SellerPackageController;
 use App\Http\Controllers\WalletController;
+use App\Utility\PaymentVerificationUtility;
+use Illuminate\Http\Request;
 use Session;
 use Auth;
 
@@ -88,49 +90,102 @@ class ToyyibpayController extends Controller
 
         $url = $site_url.'index.php/api/createBill';
         $response = Http::asForm()->post($url, $option);
-        $billcode = $response[0]['BillCode'];
+        $decoded = $response->json();
+        $billcode = $decoded[0]['BillCode'] ?? null;
+        if (!$billcode) {
+            flash(translate('Something went wrong'))->error();
+            return redirect()->route('home');
+        }
+
+        Session::put('toyyibpay_billcode', (string) $billcode);
+        Session::put('toyyibpay_expected_amount', (float) ($amount / 100));
+
         $final_url = $site_url . $billcode;
         return redirect($final_url);
 
     }
 
 
-    public function paymentstatus()
+    public function paymentstatus(Request $request)
     {
+        $sessionBillcode = (string) Session::get('toyyibpay_billcode', '');
+        $expectedAmount = (float) Session::get('toyyibpay_expected_amount', 0);
+        $incomingBillcode = (string) $request->input('billcode', $sessionBillcode);
 
-        $response= request()->status_id;
-        if($response == 1)
-        {
-            $payment = ["status" => "Success"];
-            $payment_type = Session::get('payment_type');
+        if ($sessionBillcode === '' || $incomingBillcode !== $sessionBillcode || $expectedAmount <= 0) {
+            flash(translate('Payment verification failed'))->error();
+            return redirect()->route('home');
+        }
 
-            if ($payment_type == 'cart_payment') {
-                flash(translate("Your order has been placed successfully"))->success();
-                $checkoutController = new CheckoutController;
-                return $checkoutController->checkout_done(session()->get('combined_order_id'), json_encode($payment));
-            }
+        $verifier = new PaymentVerificationUtility();
+        $txKey = 'toyyibpay_' . $sessionBillcode;
+        if ($verifier->hasProcessedTransaction($txKey, 'toyyibpay')) {
+            flash(translate('Payment already processed'))->warning();
+            return redirect()->route('home');
+        }
 
-            if ($payment_type == 'wallet_payment') {
-                $walletController = new WalletController;
-                return $walletController->wallet_payment_done(session()->get('payment_data'), json_encode($payment));
-            }
+        $site_url = get_setting('toyyibpay_sandbox') == 1
+            ? 'https://dev.toyyibpay.com/'
+            : 'https://toyyibpay.com/';
 
-            if ($payment_type == 'customer_package_payment') {
-                $customer_package_controller = new CustomerPackageController;
-                return $customer_package_controller->purchase_payment_done(session()->get('payment_data'), json_encode($payment));
-            }
-            if($payment_type == 'seller_package_payment') {
-                $seller_package_controller = new SellerPackageController;
-                return $seller_package_controller->purchase_payment_done(session()->get('payment_data'), json_encode($payment));
+        try {
+            $verifyResponse = Http::asForm()->timeout(15)->post($site_url . 'index.php/api/getBillTransactions', [
+                'billCode' => $sessionBillcode,
+                'billpaymentStatus' => '1',
+            ]);
+        } catch (\Throwable $e) {
+            flash(translate('Payment verification failed'))->error();
+            return redirect()->route('home');
+        }
+
+        $transactions = $verifyResponse->json();
+        $paidTx = null;
+        if ($verifyResponse->successful() && is_array($transactions)) {
+            foreach ($transactions as $tx) {
+                if (
+                    is_array($tx) &&
+                    (string) ($tx['billpaymentStatus'] ?? '') === '1' &&
+                    ((float) ($tx['billpaymentAmount'] ?? 0) + 0.01) >= $expectedAmount
+                ) {
+                    $paidTx = $tx;
+                    break;
+                }
             }
         }
-        else
-            {
-                flash(translate('Payment is cancelled'))->error();
-                return redirect()->route('home');   
-            }
-        
-    
+
+        if (!$paidTx) {
+            flash(translate('Payment is cancelled'))->error();
+            return redirect()->route('home');
+        }
+
+        $verifier->markTransactionProcessed($txKey);
+        Session::forget(['toyyibpay_billcode', 'toyyibpay_expected_amount']);
+
+        $payment = ['status' => 'Success', 'billcode' => $sessionBillcode, 'transaction' => $paidTx];
+        $payment_type = Session::get('payment_type');
+
+        if ($payment_type == 'cart_payment') {
+            flash(translate("Your order has been placed successfully"))->success();
+            $checkoutController = new CheckoutController;
+            return $checkoutController->checkout_done(session()->get('combined_order_id'), json_encode($payment));
+        }
+
+        if ($payment_type == 'wallet_payment') {
+            $walletController = new WalletController;
+            return $walletController->wallet_payment_done(session()->get('payment_data'), json_encode($payment));
+        }
+
+        if ($payment_type == 'customer_package_payment') {
+            $customer_package_controller = new CustomerPackageController;
+            return $customer_package_controller->purchase_payment_done(session()->get('payment_data'), json_encode($payment));
+        }
+        if ($payment_type == 'seller_package_payment') {
+            $seller_package_controller = new SellerPackageController;
+            return $seller_package_controller->purchase_payment_done(session()->get('payment_data'), json_encode($payment));
+        }
+
+        flash(translate('Payment is cancelled'))->error();
+        return redirect()->route('home');
     }
 
     public function callback()
