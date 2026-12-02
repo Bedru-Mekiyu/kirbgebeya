@@ -46,6 +46,9 @@ class CarrierController extends Controller
      */
     public function store(CarrierRequest $request)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $carrier                = new Carrier;
         $carrier->name          = $request->carrier_name;
         $carrier->transit_time  = $request->transit_time;
@@ -103,6 +106,9 @@ class CarrierController extends Controller
      */
     public function update(CarrierRequest $request, $id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $carrier                = Carrier::findOrfail($id);
         $carrier->name          = $request->carrier_name;
         $carrier->transit_time  = $request->transit_time;
@@ -149,6 +155,9 @@ class CarrierController extends Controller
      */
     public function destroy($id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $carrier = Carrier::findOrFail($id);
         
         $carrier->carrier_ranges()->delete();
@@ -163,6 +172,9 @@ class CarrierController extends Controller
     // Carrier status Update
     public function updateStatus(Request $request)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $carrier = Carrier::findOrFail($request->id);
         $carrier->status = $request->status;
         if($carrier->save()){

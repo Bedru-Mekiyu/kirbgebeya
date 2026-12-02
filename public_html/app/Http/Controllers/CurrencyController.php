@@ -37,6 +37,9 @@ class CurrencyController extends Controller
 
     public function updateYourCurrency(Request $request)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $currency = Currency::findOrFail($request->id);
         $currency->name = $request->name;
         $currency->symbol = $request->symbol;
@@ -66,6 +69,9 @@ class CurrencyController extends Controller
 
     public function store(Request $request)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $currency = new Currency;
         $currency->name = $request->name;
         $currency->symbol = $request->symbol;
@@ -84,6 +90,9 @@ class CurrencyController extends Controller
 
     public function update_status(Request $request)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $currency = Currency::findOrFail($request->id);
         if($request->status == 0){
             if (get_setting('system_default_currency') == $currency->id) {

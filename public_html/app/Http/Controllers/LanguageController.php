@@ -39,6 +39,9 @@ class LanguageController extends Controller
 
     public function store(Request $request)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         if(Language::where('code',$request->code)->first()){
             flash(translate('This code is already used for another language'))->error();
             return back();
@@ -79,6 +82,9 @@ class LanguageController extends Controller
 
     public function update(Request $request, $id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         if(Language::where('code', $request->code)->where('id', '!=', $id)->first()){
             flash(translate('This code is already used for another language'))->error();
             return back();
@@ -153,6 +159,9 @@ class LanguageController extends Controller
 
     public function destroy($id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $language = Language::findOrFail($id);
         if (env('DEFAULT_LANGUAGE') == $language->code) {
             flash(translate('Default language cannot be deleted'))->error();
