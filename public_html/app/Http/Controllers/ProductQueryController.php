@@ -66,7 +66,10 @@ class ProductQueryController extends Controller
         $this->validate($request, [
             'reply' => 'required',
         ]);
-        $query = ProductQuery::find($id);
+        $query = ProductQuery::findOrFail($id);
+        if (!in_array(Auth::user()->user_type, ['admin', 'staff']) && (int) $query->seller_id !== (int) Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
         $query->reply = $request->reply;
         $query->save();
         flash(translate('Replied successfully!'))->success();

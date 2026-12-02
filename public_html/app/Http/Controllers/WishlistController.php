@@ -74,9 +74,9 @@ class WishlistController extends Controller
 
     public function remove(Request $request)
     {
-        $wishlist = Wishlist::findOrFail($request->id);
+        $wishlist = Wishlist::where('id', $request->id)->where('user_id', Auth::id())->firstOrFail();
         if($wishlist!=null){
-            if(Wishlist::destroy($request->id)){
+            if($wishlist->delete()){
                 return view('frontend.'.get_setting('homepage_select').'.partials.wishlist');
             }
         }

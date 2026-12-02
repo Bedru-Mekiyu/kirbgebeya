@@ -340,6 +340,10 @@ class OrderController extends Controller
      */
     public function destroy($id)
     {
+        $user = Auth::user();
+        if (!$user || !in_array($user->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $order = Order::findOrFail($id);
         if ($order != null) {
             $order->commissionHistory()->delete();
@@ -384,6 +388,10 @@ class OrderController extends Controller
     public function update_delivery_status(Request $request)
     {
         $order = Order::findOrFail($request->order_id);
+        $user = Auth::user();
+        if (!$user || (!in_array($user->user_type, ['admin', 'staff']) && !($user->user_type == 'seller' && (int) $order->seller_id === (int) $user->id))) {
+            abort(403, 'Unauthorized action.');
+        }
         $order->delivery_viewed = '0';
         $order->delivery_status = $request->status;
         $order->save();
@@ -489,6 +497,10 @@ class OrderController extends Controller
     public function update_payment_status(Request $request)
     {
         $order = Order::findOrFail($request->order_id);
+        $user = Auth::user();
+        if (!$user || (!in_array($user->user_type, ['admin', 'staff']) && !($user->user_type == 'seller' && (int) $order->seller_id === (int) $user->id))) {
+            abort(403, 'Unauthorized action.');
+        }
         $order->payment_status_viewed = '0';
         $order->save();
 

@@ -37,6 +37,10 @@ class MessageController extends Controller
     public function store(Request $request)
     {
         $authUser = Auth::user();
+        $conversation = \App\Models\Conversation::findOrFail($request->conversation_id);
+        if (!in_array($authUser->user_type, ['admin', 'staff']) && (int) $conversation->sender_id !== (int) $authUser->id && (int) $conversation->receiver_id !== (int) $authUser->id) {
+            abort(403, 'Unauthorized action.');
+        }
         $message = new Message;
         $message->conversation_id = $request->conversation_id;
         $message->user_id = $authUser->id;

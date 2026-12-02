@@ -257,7 +257,7 @@ class CartController extends Controller
     }
     public function changeQuantity(Request $request)
     {
-        $cart = Cart::find($request->id);
+        $cart = Cart::where('id', $request->id)->where('user_id', auth()->id())->first();
         if ($cart != null) {
             $product = Product::find($cart->product_id);
             if ($product->auction_product == 1) {
@@ -317,7 +317,7 @@ class CartController extends Controller
 
     public function destroy($id)
     {
-        Cart::destroy($id);
+        Cart::where('id', $id)->where('user_id', auth()->id())->delete();
         return response()->json(['result' => true, 'message' => translate('Product is successfully removed from your cart')], 200);
     }
 

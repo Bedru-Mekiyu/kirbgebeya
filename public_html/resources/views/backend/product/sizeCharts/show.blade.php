@@ -103,7 +103,7 @@
     <div class="row">
         @if ($size_chart->description != null)
             <div class="@if ($size_chart->photos != null && $size_chart->description != null) col-md-6 @else col-md-12 @endif">
-                <p class="text-justify">{!! nl2br($size_chart->description) !!}</p>
+                <p class="text-justify">{!! nl2br(e($size_chart->description)) !!}</p>
             </div>
         @endif
         @if ($size_chart->photos != null)

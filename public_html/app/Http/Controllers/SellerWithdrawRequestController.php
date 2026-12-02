@@ -44,6 +44,10 @@ class SellerWithdrawRequestController extends Controller
      */
     public function store(Request $request)
     {
+        $maxAmount = Auth::user()->shop ? Auth::user()->shop->admin_to_pay : 0;
+        $request->validate([
+            'amount' => 'required|numeric|min:1|max:' . max(0, $maxAmount),
+        ]);
         $seller_withdraw_request = new SellerWithdrawRequest;
         $seller_withdraw_request->user_id = Auth::user()->shop->id;
         $seller_withdraw_request->amount = $request->amount;

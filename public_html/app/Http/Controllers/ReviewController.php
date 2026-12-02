@@ -49,12 +49,17 @@ class ReviewController extends Controller
      */
     public function store(Request $request)
     {
+        $request->validate([
+            'product_id' => 'required|exists:products,id',
+            'rating' => 'required|integer|min:1|max:5',
+            'comment' => 'required|string|max:2000',
+        ]);
         $review = new Review;
         $review->product_id = $request->product_id;
         $review->user_id = Auth::user()->id;
-        $review->rating = $request->rating;
+        $review->rating = (int) $request->rating;
         $review->comment = $request->comment;
-        $review->photos = implode(',', $request->photos);
+        $review->photos = is_array($request->photos) ? implode(',', $request->photos) : '';
         $review->viewed = '0';
         $review->save();
         $product = Product::findOrFail($request->product_id);

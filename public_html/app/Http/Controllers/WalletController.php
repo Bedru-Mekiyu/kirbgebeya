@@ -23,7 +23,11 @@ class WalletController extends Controller
 
     public function recharge(Request $request)
     {
-        $data['amount'] = $request->amount;
+        $request->validate([
+            'amount' => 'required|numeric|min:1',
+            'payment_option' => 'required|string',
+        ]);
+        $data['amount'] = (float) $request->amount;
         $data['payment_method'] = $request->payment_option;
 
         $request->session()->put('payment_type', 'wallet_payment');

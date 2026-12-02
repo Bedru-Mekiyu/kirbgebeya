@@ -61,7 +61,6 @@ class CustomerFileUploadController extends Controller
             "jpg" => "image",
             "jpeg" => "image",
             "png" => "image",
-            "svg" => "image",
             "webp" => "image",
             "gif" => "image",
             "mp4" => "video",

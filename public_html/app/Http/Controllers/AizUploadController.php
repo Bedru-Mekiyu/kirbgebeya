@@ -363,6 +363,9 @@ class AizUploadController extends Controller
     public function file_info(Request $request)
     {
         $file = Upload::findOrFail($request['id']);
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff']) && $file->user_id != auth()->user()->id) {
+            abort(403, 'Unauthorized action.');
+        }
 
         return (auth()->user()->user_type == 'seller')
             ? view('seller.uploads.info', compact('file'))

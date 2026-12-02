@@ -174,7 +174,7 @@
                                 <img class="h-100 img-fit" src="{{ uploaded_asset($custom_alert->banner) }}" alt="">
                             </div>
                         </td>
-                        <td class="fs-13 fw-700">{!! $custom_alert->description !!}</td>
+                        <td class="fs-13 fw-700">{{ strip_tags($custom_alert->description) }}</td>
                         <td>{{ $custom_alert->link }}</td>
                         <td>
                             @if($custom_alert->id != 1)

@@ -39,7 +39,10 @@ class RefundRequestController extends Controller
     //Store Customer Refund Request
     public function request_store(Request $request, $id)
     {
-        $order_detail = OrderDetail::where('id', $id)->first();
+        $order_detail = OrderDetail::where('id', $id)->firstOrFail();
+        if (!$order_detail->order || (int) $order_detail->order->user_id !== (int) Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
         $refund = new RefundRequest;
         $refund->user_id = Auth::user()->id;
         $refund->order_id = $order_detail->order_id;
@@ -182,6 +185,9 @@ class RefundRequestController extends Controller
             $refund->admin_approval = 1;
         }
         else {
+            if ((int) $refund->seller_id !== (int) Auth::id()) {
+                abort(403, 'Unauthorized action.');
+            }
             $refund->seller_approval = 1;
         }
 
@@ -257,6 +263,9 @@ class RefundRequestController extends Controller
           $refund->reject_reason  = $request->reject_reason;
       }
       else{
+          if ((int) $refund->seller_id !== (int) Auth::id()) {
+              abort(403, 'Unauthorized action.');
+          }
           $refund->seller_approval = 2;
           $refund->reject_reason  = $request->reject_reason;
       }

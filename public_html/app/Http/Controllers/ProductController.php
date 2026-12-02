@@ -384,6 +384,10 @@ class ProductController extends Controller
     public function destroy($id)
     {
         $product = Product::findOrFail($id);
+        $user = Auth::user();
+        if (!$user || (!in_array($user->user_type, ['admin', 'staff']) && (int) $product->user_id !== (int) $user->id)) {
+            abort(403, 'Unauthorized action.');
+        }
 
         $product->product_translations()->delete();
         $product->categories()->detach();
