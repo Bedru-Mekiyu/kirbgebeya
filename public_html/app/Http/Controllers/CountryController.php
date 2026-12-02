@@ -96,6 +96,9 @@ class CountryController extends Controller
     }
 
     public function updateStatus(Request $request){
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $country = Country::findOrFail($request->id);
         $country->status = $request->status;
         if($country->save()){

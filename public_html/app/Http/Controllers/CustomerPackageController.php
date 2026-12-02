@@ -50,6 +50,9 @@ class CustomerPackageController extends Controller
      */
     public function store(CustomerPackageRequest $request)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         if ($request->amount == 0 && CustomerPackage::where('amount', 0)->first() != null) {
             flash(translate('You cannot Add more than one Free package'))->error();
             return back();
@@ -105,6 +108,9 @@ class CustomerPackageController extends Controller
      */
     public function update(CustomerPackageRequest $request, $id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $customer_package = CustomerPackage::findOrFail($id);
         if ($request->amount == 0 && CustomerPackage::where('amount', 0)->where('id', '!=', $id)->first() != null) {
             flash(translate('You cannot Add more than one Free package'))->error();
@@ -135,6 +141,9 @@ class CustomerPackageController extends Controller
      */
     public function destroy($id)
     {
+        if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            abort(403, 'Unauthorized action.');
+        }
         $customer_package = CustomerPackage::findOrFail($id);
         foreach ($customer_package->customer_package_translations as $key => $customer_package_translation) {
             $customer_package_translation->delete();
