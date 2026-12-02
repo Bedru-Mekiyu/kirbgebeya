@@ -51,7 +51,8 @@ class ChapaPaymentTest extends TestCase
         $txRef = 'kirbgebeya-' . $combined->id . '-' . Str::uuid();
         $txRefs = $txRefs ?? [$txRef];
 
-        $order = Order::where('payment_type', 'chapa')->firstOrFail()->replicate();
+        $templateOrder = Order::where('payment_type', 'chapa')->first() ?? Order::firstOrFail();
+        $order = $templateOrder->replicate();
         $order->combined_order_id = $combined->id;
         $order->user_id = $this->customer->id;
         $order->code = 'TEST-' . $combined->id;

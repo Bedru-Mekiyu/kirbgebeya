@@ -101,7 +101,13 @@ class CustomerProductController extends Controller
     public function update(Request $request, $id)
     {
         $user = auth()->user();
-        $customer_product                       = CustomerProduct::find($id);
+        $customer_product = CustomerProduct::findOrFail($id);
+        if ((int) $customer_product->user_id !== (int) $user->id) {
+            return response()->json([
+                'result' => false,
+                'message' => translate('Unauthorized action.'),
+            ], 403);
+        }
         if($request->lang == env("DEFAULT_LANGUAGE")){
             $customer_product->name             = $request->name;
             $customer_product->unit             = $request->unit;
@@ -163,7 +169,13 @@ class CustomerProductController extends Controller
 
     public function changeStatus(Request $req, $id)
     {
-        $product = CustomerProduct::where("id", $id)->where('user_id', auth()->user()->id)->first();
+        $product = CustomerProduct::findOrFail($id);
+        if ((int) $product->user_id !== (int) auth()->id()) {
+            return response()->json([
+                'result' => false,
+                'message' => translate('Unauthorized action.'),
+            ], 403);
+        }
 
         $product->status = $req->status;
         $product->save();

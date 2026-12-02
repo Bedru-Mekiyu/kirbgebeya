@@ -119,7 +119,8 @@ class AddressController extends Controller
 
     public function updateAddressInCart(Request $request)
     {
-        $authUser = $request->user_id != null ? User::where('id', $request->user_id)->first() : null;
+        $actor = $this->resolveCartActor($request);
+        $authUser = $actor['user_id'] !== null ? User::find($actor['user_id']) : null;
         $address[] = null;
         if(get_setting('guest_checkout_activation') == 0 && $authUser == null){
             return response()->json([
@@ -135,7 +136,16 @@ class AddressController extends Controller
                     'message' => translate('Please add shipping address.')
                 ]);
             }
-            Cart::where('user_id', $authUser->id)->update(['address_id' => $request->address_id]);
+            $ownedAddress = Address::where('id', $request->address_id)
+                ->where('user_id', $authUser->id)
+                ->first();
+            if ($ownedAddress == null) {
+                return response()->json([
+                    'result' => false,
+                    'message' => translate('Address not found')
+                ], 404);
+            }
+            Cart::where('user_id', $authUser->id)->update(['address_id' => $ownedAddress->id]);
             $shipping_info['address_id'] = $request->address_id;
             return response()->json([
                 'result' => true,
@@ -185,9 +195,10 @@ class AddressController extends Controller
 
     public function updateShippingTypeInCart(Request $request)
     {
+        $actor = $this->resolveCartActor($request);
         try {
-            $userId        = $request->has('user_id') ? $request->user_id : null;
-            $tempUserId    = $request->has('temp_user_id') ? $request->temp_user_id : null;
+            $userId        = $actor['user_id'];
+            $tempUserId    = $actor['temp_user_id'];
             $carts         = ($userId != null) ? Cart::where('user_id', $userId)->get() : Cart::where('temp_user_id', $tempUserId)->get();
 
             // Logged In User shipping info

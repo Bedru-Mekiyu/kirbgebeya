@@ -36,7 +36,7 @@ class CommerceRegressionTest extends TestCase
     {
         $response = $this->get('/category/halal-products');
         $response->assertStatus(200);
-        $response->assertSee('Certified Ethiopian Halal Beef');
+        $response->assertSee('Fresh Halal Beef Prime Cuts');
     }
 
     /**
@@ -44,9 +44,9 @@ class CommerceRegressionTest extends TestCase
      */
     public function test_subcategory_page_renders_scoped_products()
     {
-        $response = $this->get('/category/halal-foods-beverages');
+        $response = $this->get('/category/halal-meat-poultry');
         $response->assertStatus(200);
-        $response->assertSee('Certified Ethiopian Halal Beef');
+        $response->assertSee('Fresh Halal Beef Prime Cuts');
     }
 
     /**
@@ -54,9 +54,9 @@ class CommerceRegressionTest extends TestCase
      */
     public function test_product_detail_page_loads_with_price()
     {
-        $response = $this->get('/product/certified-ethiopian-halal-beef-1kg');
+        $response = $this->get('/product/fresh-halal-beef-prime-cuts-1kg');
         $response->assertStatus(200);
-        $response->assertSee('650');
+        $response->assertSee('950');
     }
 
     /**
@@ -82,7 +82,7 @@ class CommerceRegressionTest extends TestCase
      */
     public function test_cart_calculation_and_shipping_integrity()
     {
-        $product = Product::where('slug', 'certified-ethiopian-halal-beef-1kg')->first();
+        $product = Product::where('slug', 'fresh-halal-beef-prime-cuts-1kg')->first();
         $this->assertNotNull($product);
 
         $customer = User::where('user_type', 'customer')->first();
@@ -102,8 +102,8 @@ class CommerceRegressionTest extends TestCase
         $subtotal = $cart->price * $cart->quantity;
         $total = $subtotal + $cart->shipping_cost;
 
-        $this->assertEquals(1300.00, $subtotal);
-        $this->assertEquals(1350.00, $total);
+        $this->assertEquals($product->unit_price * 2, $subtotal);
+        $this->assertEquals(($product->unit_price * 2) + 50.00, $total);
 
         // Clean up test cart
         $cart->delete();

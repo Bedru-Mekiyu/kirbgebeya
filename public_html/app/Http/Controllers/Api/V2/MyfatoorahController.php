@@ -19,13 +19,12 @@ use Redirect;
 class MyfatoorahController extends Controller
 {
     public $mfObj;
-    /**
-     * create MyFatoorah object
-     */
-    public function __construct()
-    {
 
-        // If you want to set the credentials and the mode manually.
+    private function ensureMfObj(): void
+    {
+        if ($this->mfObj !== null) {
+            return;
+        }
         if (class_exists('MyFatoorah\Library\PaymentMyfatoorahApiV2')) {
             $this->mfObj = new PaymentMyfatoorahApiV2(env('MYFATOORAH_TOKEN'), env('MYFATOORAH_COUNTRY_ISO'), get_setting('myfatoorah_sandbox') == 1 ? true : false);
         }
@@ -39,6 +38,7 @@ class MyfatoorahController extends Controller
 
     public function pay(Request $request)
     {
+        $this->ensureMfObj();
 
         $payment_type = $request->payment_type;
         $combined_order_id = $request->combined_order_id;
@@ -99,6 +99,7 @@ class MyfatoorahController extends Controller
 
     public function callback(Request $request)
     {
+        $this->ensureMfObj();
         try {
             $response = $this->mfObj->getPaymentStatus(request('paymentId'), 'PaymentId');
             if ($response->InvoiceStatus == 'Paid') {

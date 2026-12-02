@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api\V2;
 use App\Models\Cart;
 use App\Models\Carrier;
 use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
 use App\Models\Address;
 use App\Models\Country;
 
@@ -14,8 +13,9 @@ class CarrierController extends Controller
     public function index(Request $request)
     {
         $seller_wise_carrier_list = array();
-        $userId        = $request->has('user_id') ? $request->user_id : null;
-        $tempUserId    = $request->has('temp_user_id') ? $request->temp_user_id : null;
+        $actor         = $this->resolveCartActor($request);
+        $userId        = $actor['user_id'];
+        $tempUserId    = $actor['temp_user_id'];
         $carts = ($userId != null) ? Cart::where('user_id', $userId)->get() : Cart::where('temp_user_id', $tempUserId)->get();
 
         // Logged In User shipping info

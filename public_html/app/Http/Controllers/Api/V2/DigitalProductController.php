@@ -15,9 +15,15 @@ class DigitalProductController extends Controller
     public function download(Request $request)
     {
         $product = Product::findOrFail($request->id);
-        $orders = Order::select("id")->where('user_id', auth()->user()->id)->pluck('id');
-        $orderDetails = OrderDetail::where("product_id", $request->id)->whereIn("order_id", $orders)->get();
-        if (auth()->user()->user_type == 'admin' || auth()->user()->id == $product->user_id || $orderDetails) {
+        $user = auth()->user();
+        $hasPaidPurchase = OrderDetail::where('product_id', $product->id)
+            ->whereHas('order', function ($query) use ($user) {
+                $query->where('user_id', $user->id)
+                    ->where('payment_status', 'paid');
+            })
+            ->exists();
+
+        if (in_array($user->user_type, ['admin', 'staff'], true) || (int) $user->id === (int) $product->user_id || $hasPaidPurchase) {
             $upload = Upload::findOrFail($product->file_name);
             if (env('FILESYSTEM_DRIVER') == "s3") {
                 return \Storage::disk('s3')->download($upload->file_name, $upload->file_original_name . "." . $upload->extension);
@@ -27,8 +33,11 @@ class DigitalProductController extends Controller
                     return response()->download($file, config('app.name') . "_" . $upload->file_original_name . "." . $upload->extension);
                 }
             }
-        } else {
-            return response()->download(File("dd.pdf"), "failed.jpg");
         }
+
+        return response()->json([
+            'result' => false,
+            'message' => translate('Unauthorized action.'),
+        ], 403);
     }
 }

@@ -20,8 +20,9 @@ class ShippingController extends Controller
 
     public function shipping_cost(Request $request)
     {
-        $userId        = $request->has('user_id') ? $request->user_id : null;
-        $tempUserId    = $request->has('temp_user_id') ? $request->temp_user_id : null;
+        $actor         = $this->resolveCartActor($request);
+        $userId        = $actor['user_id'];
+        $tempUserId    = $actor['temp_user_id'];
         $main_carts    = ($userId != null) ? Cart::where('user_id', $userId)->get() : Cart::where('temp_user_id', $tempUserId)->get();
         $shipping_info = null;
         foreach ($request->seller_list as $key => $seller) {
@@ -73,8 +74,9 @@ class ShippingController extends Controller
 
     public function getDeliveryInfo(Request $request)
     {
-        $userId        = $request->has('user_id') ? $request->user_id : null;
-        $tempUserId    = $request->has('temp_user_id') ? $request->temp_user_id : null;
+        $actor         = $this->resolveCartActor($request);
+        $userId        = $actor['user_id'];
+        $tempUserId    = $actor['temp_user_id'];
         
         $cartItems  = ($userId != null) ? Cart::where('user_id', $userId) : Cart::where('temp_user_id', $tempUserId); 
         

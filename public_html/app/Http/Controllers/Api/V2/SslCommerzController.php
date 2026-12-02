@@ -23,8 +23,14 @@ class SslCommerzController extends Controller
     public $store_pass;
     public $error = '';
 
-    public function __construct()
+    private bool $configured = false;
+
+    private function ensureConfigured(): void
     {
+        if ($this->configured) {
+            return;
+        }
+
         $sandboxSetting = BusinessSetting::where('type', 'sslcommerz_sandbox')->first();
         if ($sandboxSetting && (int) $sandboxSetting->value === 1) {
             $this->setSSLCommerzMode(true);
@@ -37,10 +43,12 @@ class SslCommerzController extends Controller
 
         $this->sslc_submit_url = "https://" . $this->sslc_mode . ".sslcommerz.com/gwprocess/v3/api.php";
         $this->sslc_validation_url = "https://" . $this->sslc_mode . ".sslcommerz.com/validator/api/validationserverAPI.php";
+        $this->configured = true;
     }
 
     public function begin(Request $request)
     {
+        $this->ensureConfigured();
         $payment_type = $request->payment_type;
         $combined_order_id = $request->combined_order_id;
         $amount = (float) $request->amount;
@@ -199,6 +207,7 @@ class SslCommerzController extends Controller
 
     public function initiate($post_data)
     {
+        $this->ensureConfigured();
         /*return response()->json([
             'post_data' => json_encode($post_data),
             'result' => false,

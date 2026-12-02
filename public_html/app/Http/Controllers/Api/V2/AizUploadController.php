@@ -130,7 +130,7 @@ class AizUploadController extends Controller
                 // Get the MIME type of the file
                 $file_mime = finfo_file($finfo, base_path('public/') . $path);
 
-                if ($type[$extension] == 'image' && get_setting('disable_image_optimization') != 1) {
+                if ($type[$extension] == 'image' && $extension !== 'svg' && get_setting('disable_image_optimization') != 1) {
                     try {
                         $img = Image::make($request->file('aiz_file')->getRealPath())->encode();
                         $height = $img->height();
@@ -172,9 +172,11 @@ class AizUploadController extends Controller
                 $upload->type = $type[$upload->extension];
                 $upload->file_size = $size;
                 $upload->save();
+                return $this->success(translate('File has been inserted successfully'));
             }
-            return $this->success(translate('File has been inserted successfully'));
+            return $this->failed(translate("You can't upload the file"));
         }
+        return $this->failed(translate("Upload file is missing"));
     }
 
     public function get_uploaded_files(Request $request)

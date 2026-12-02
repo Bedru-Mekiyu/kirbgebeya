@@ -1,9 +1,12 @@
 import { Router } from "express";
 import * as paymentController from "./payment.controller.js";
+import authMiddleware from "../../middlewares/auth.middleware.js";
 
 const router = Router();
 
 router.post("/webhook/payment-status", paymentController.handleChapaWebhook);
+
+router.use(authMiddleware.verifyToken);
 
 router.get("/all", paymentController.getAllPayments);
 router.get("/stats", paymentController.getPaymentStats);

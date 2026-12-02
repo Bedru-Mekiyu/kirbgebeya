@@ -24,7 +24,7 @@ class WishlistController extends Controller
     public function store(Request $request)
     {
         Wishlist::updateOrCreate(
-            ['user_id' => $request->user_id, 'product_id' => $request->product_id]
+            ['user_id' => auth()->id(), 'product_id' => $request->product_id]
         );
         return response()->json(['message' => translate('Product is successfully added to your wishlist')], 201);
     }

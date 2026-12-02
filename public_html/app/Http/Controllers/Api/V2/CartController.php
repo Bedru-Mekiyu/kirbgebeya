@@ -14,11 +14,11 @@ class CartController extends Controller
 {
     public function summary(Request $request)
     {   
-        // $user  = auth()->user();
-        $user  = $request->user_id != null ? User::where('id', $request->user_id)->first() : null;
+        $actor = $this->resolveCartActor($request);
+        $user  = $actor['user_id'] !== null ? User::find($actor['user_id']) : null;
         $items = ($user != null) ? 
                 Cart::where('user_id', $user->id)->get() : 
-                ($request->has('temp_user_id') ? Cart::where('temp_user_id', $request->temp_user_id)->get() : [] );
+                ($actor['temp_user_id'] !== null ? Cart::where('temp_user_id', $actor['temp_user_id'])->get() : collect());
 
         if ($items->isEmpty()) {
             return response()->json([
@@ -60,8 +60,9 @@ class CartController extends Controller
 
     public function count(Request $request)
     {
-        $user_id = $request->user_id;
-        $temp_user_id = $request->temp_user_id;
+        $actor = $this->resolveCartActor($request);
+        $user_id = $actor['user_id'];
+        $temp_user_id = $actor['temp_user_id'];
         $items  = ($user_id != null) ?
                     Cart::where('user_id', $user_id)->get() : 
                     ($temp_user_id != null ? Cart::where('temp_user_id', $temp_user_id)->get() : [] );
@@ -74,8 +75,9 @@ class CartController extends Controller
 
     public function getList(Request $request)
     {   
-        $user_id = $request->user_id;
-        $temp_user_id = $request->temp_user_id;
+        $actor = $this->resolveCartActor($request);
+        $user_id = $actor['user_id'];
+        $temp_user_id = $actor['temp_user_id'];
         
         $owner_ids = ($user_id != null) ?
             Cart::where('user_id', $user_id)->select('owner_id')->groupBy('owner_id')->pluck('owner_id')->toArray() : 
@@ -148,8 +150,9 @@ class CartController extends Controller
 
     public function add(Request $request)
     {   
-        $user_id =  $request->user_id != null ? $request->user_id : null;
-        $temp_user_id =   $request->temp_user_id != null ? $request->temp_user_id : null;
+        $actor = $this->resolveCartActor($request);
+        $user_id = $actor['user_id'];
+        $temp_user_id = $actor['temp_user_id'];
         if($user_id != null) {
             $carts = Cart::where('user_id', $user_id)->get();
         }
@@ -257,7 +260,16 @@ class CartController extends Controller
     }
     public function changeQuantity(Request $request)
     {
-        $cart = Cart::where('id', $request->id)->where('user_id', auth()->id())->first();
+        $actor = $this->resolveCartActor($request);
+        $cartQuery = Cart::where('id', $request->id);
+        if ($actor['user_id'] !== null) {
+            $cartQuery->where('user_id', $actor['user_id']);
+        } elseif ($actor['temp_user_id'] !== null) {
+            $cartQuery->whereNull('user_id')->where('temp_user_id', $actor['temp_user_id']);
+        } else {
+            return response()->json(['result' => false, 'message' => translate('Unauthorized action.')], 403);
+        }
+        $cart = $cartQuery->first();
         if ($cart != null) {
             $product = Product::find($cart->product_id);
             if ($product->auction_product == 1) {
@@ -279,13 +291,27 @@ class CartController extends Controller
 
     public function process(Request $request)
     {
+        $actor = $this->resolveCartActor($request);
+        if ($actor['user_id'] === null && $actor['temp_user_id'] === null) {
+            return response()->json(['result' => false, 'message' => translate('Unauthorized action.')], 403);
+        }
+
         $cart_ids = explode(",", $request->cart_ids);
         $cart_quantities = explode(",", $request->cart_quantities);
 
         if (!empty($cart_ids)) {
             $i = 0;
             foreach ($cart_ids as $cart_id) {
-                $cart_item = Cart::where('id', $cart_id)->first();
+                $cartQuery = Cart::where('id', $cart_id);
+                if ($actor['user_id'] !== null) {
+                    $cartQuery->where('user_id', $actor['user_id']);
+                } else {
+                    $cartQuery->whereNull('user_id')->where('temp_user_id', $actor['temp_user_id']);
+                }
+                $cart_item = $cartQuery->first();
+                if (!$cart_item) {
+                    return response()->json(['result' => false, 'message' => translate('Unauthorized action.')], 403);
+                }
                 $product = Product::where('id', $cart_item->product_id)->first();
 
                 if ($product->min_qty > $cart_quantities[$i]) {
@@ -315,9 +341,18 @@ class CartController extends Controller
         }
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
-        Cart::where('id', $id)->where('user_id', auth()->id())->delete();
+        $actor = $this->resolveCartActor($request);
+        $cartQuery = Cart::where('id', $id);
+        if ($actor['user_id'] !== null) {
+            $cartQuery->where('user_id', $actor['user_id']);
+        } elseif ($actor['temp_user_id'] !== null) {
+            $cartQuery->whereNull('user_id')->where('temp_user_id', $actor['temp_user_id']);
+        } else {
+            return response()->json(['result' => false, 'message' => translate('Unauthorized action.')], 403);
+        }
+        $cartQuery->delete();
         return response()->json(['result' => true, 'message' => translate('Product is successfully removed from your cart')], 200);
     }
 
