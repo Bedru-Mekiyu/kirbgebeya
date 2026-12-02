@@ -40,9 +40,12 @@ class SmsUtility
         (new SendSmsService())->sendSMS($phone, env('APP_NAME'), $sms_body, $template_id);
     }
 
-    public static function delivery_status_change($phone = '', $order)
+    public static function delivery_status_change($phone = '', $order = null)
     {
         $sms_template   = SmsTemplate::where('identifier', 'delivery_status_change')->first();
+        if (!$order || !$sms_template) {
+            return;
+        }
         $sms_body       = $sms_template->sms_body;
         $delivery_status = translate(ucfirst(str_replace('_', ' ', $order->delivery_status)));
 

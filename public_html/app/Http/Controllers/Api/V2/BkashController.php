@@ -12,14 +12,16 @@ use Illuminate\Support\Facades\Http;
 
 class BkashController extends Controller
 {
-    private $base_url;
-    public function __construct()
+    private ?string $base_url = null;
+
+    private function baseUrl(): string
     {
-        if (get_setting('bkash_sandbox', 1)) {
-            $this->base_url = "https://tokenized.sandbox.bka.sh/v1.2.0-beta/tokenized/";
-        } else {
-            $this->base_url = "https://tokenized.pay.bka.sh/v1.2.0-beta/tokenized/";
+        if ($this->base_url === null) {
+            $this->base_url = get_setting('bkash_sandbox', 1)
+                ? "https://tokenized.sandbox.bka.sh/v1.2.0-beta/tokenized/"
+                : "https://tokenized.pay.bka.sh/v1.2.0-beta/tokenized/";
         }
+        return $this->base_url;
     }
 
     public function begin(Request $request)
@@ -88,7 +90,7 @@ class BkashController extends Controller
             'X-APP-Key:' . env('BKASH_CHECKOUT_APP_KEY')
         );
 
-        $url = curl_init($this->base_url . 'checkout/create');
+        $url = curl_init($this->baseUrl() . 'checkout/create');
         curl_setopt($url, CURLOPT_HTTPHEADER, $header);
         curl_setopt($url, CURLOPT_CUSTOMREQUEST, "POST");
         curl_setopt($url, CURLOPT_RETURNTRANSFER, true);
@@ -134,7 +136,7 @@ class BkashController extends Controller
             'password:' . env('BKASH_CHECKOUT_PASSWORD')
         );
 
-        $url = curl_init($this->base_url . 'checkout/token/grant');
+        $url = curl_init($this->baseUrl() . 'checkout/token/grant');
         curl_setopt($url, CURLOPT_HTTPHEADER, $header);
         curl_setopt($url, CURLOPT_CUSTOMREQUEST, "POST");
         curl_setopt($url, CURLOPT_RETURNTRANSFER, true);
@@ -163,7 +165,7 @@ class BkashController extends Controller
                     'X-APP-Key' => $appKey,
                 ])
                 ->acceptJson()
-                ->post($this->base_url . 'checkout/execute', [
+                ->post($this->baseUrl() . 'checkout/execute', [
                     'paymentID' => (string) $paymentID,
                 ]);
 
@@ -187,7 +189,7 @@ class BkashController extends Controller
                     'X-APP-Key' => $appKey,
                 ])
                 ->acceptJson()
-                ->post($this->base_url . 'checkout/payment/status', [
+                ->post($this->baseUrl() . 'checkout/payment/status', [
                     'paymentID' => (string) $paymentID,
                 ]);
 
