@@ -17,6 +17,11 @@ class ReviewController extends Controller
 
     public function submit(Request $request)
     {
+        $request->validate([
+            'product_id' => 'required|exists:products,id',
+            'rating' => 'required|integer|min:1|max:5',
+            'comment' => 'required|string|max:2000',
+        ]);
         $product = Product::find($request->product_id);
         $user = User::find(auth()->user()->id);
 

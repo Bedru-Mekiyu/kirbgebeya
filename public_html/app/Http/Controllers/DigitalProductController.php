@@ -129,6 +129,9 @@ class DigitalProductController extends Controller
     {
         $lang = $request->lang;
         $product = Product::findOrFail($id);
+        if (!in_array(Auth::user()->user_type, ['admin', 'staff']) && (int) $product->user_id !== (int) Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
         $categories = Category::where('parent_id', 0)
             ->where('digital', 1)
             ->with('childrenCategories')
@@ -146,6 +149,9 @@ class DigitalProductController extends Controller
     public function update(ProductRequest $request, $id)
     {
         $product                    = Product::findOrFail($id);
+        if (!in_array(Auth::user()->user_type, ['admin', 'staff']) && (int) $product->user_id !== (int) Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
 
         //Product Update
         $product = (new ProductService)->update($request->except([
@@ -201,6 +207,10 @@ class DigitalProductController extends Controller
      */
     public function destroy($id)
     {
+        $product = Product::findOrFail($id);
+        if (!in_array(Auth::user()->user_type, ['admin', 'staff']) && (int) $product->user_id !== (int) Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
        (new ProductService)->destroy($id);
 
         flash(translate('Product has been deleted successfully'))->success();

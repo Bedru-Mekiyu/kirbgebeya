@@ -299,6 +299,9 @@ class WholesaleProductController extends Controller
     public function product_edit_seller(Request $request, $id)
     {
         $product = Product::findOrFail($id);
+        if ((int) $product->user_id !== (int) Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
         if($product->digital == 1) {
             return redirect('digitalproducts/' . $id . '/edit');
         }
@@ -326,6 +329,10 @@ class WholesaleProductController extends Controller
 
     public function product_update_seller(WholesaleProductRequest $request, $id)
     {
+        $product = Product::findOrFail($id);
+        if ((int) $product->user_id !== (int) Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
         (new WholesaleService)->update($request, $id);
         flash(translate('Product has been updated successfully'))->success();
 
@@ -352,6 +359,10 @@ class WholesaleProductController extends Controller
 
     public function product_destroy_seller($id)
     {
+        $product = Product::findOrFail($id);
+        if ((int) $product->user_id !== (int) Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
         (new WholesaleService)->destroy($id);
         flash(translate('Product has been deleted successfully'))->success();
             

@@ -202,6 +202,10 @@ class AuctionProductController extends Controller
 
     public function product_destroy_seller($id)
     {
+        $product = Product::findOrFail($id);
+        if ((int) $product->user_id !== (int) Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
         (new AuctionService)->destroy($id);
         flash(translate('Product has been deleted successfully'))->success();
             
@@ -231,6 +235,9 @@ class AuctionProductController extends Controller
     public function product_edit_seller(Request $request, $id)
     {
         $product = Product::findOrFail($id);
+        if ((int) $product->user_id !== (int) Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
         $lang = $request->lang;
         $tags = json_decode($product->tags);
         $categories = Category::where('parent_id', 0)
@@ -261,6 +268,10 @@ class AuctionProductController extends Controller
 
     public function product_update_seller(ProductRequest $request, $id)
     {
+        $product = Product::findOrFail($id);
+        if ((int) $product->user_id !== (int) Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
         (new AuctionService)->update($request, $id);
         flash(translate('Product has been Updated successfully'))->success();
 

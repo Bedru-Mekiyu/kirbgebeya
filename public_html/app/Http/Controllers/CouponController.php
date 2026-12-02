@@ -76,6 +76,9 @@ class CouponController extends Controller
     public function edit($id)
     {
         $coupon = Coupon::findOrFail(decrypt($id));
+        if (!in_array(Auth::user()->user_type, ['admin', 'staff']) && (int) $coupon->user_id !== (int) Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
         return view('backend.marketing.coupons.edit', compact('coupon'));
     }
 
