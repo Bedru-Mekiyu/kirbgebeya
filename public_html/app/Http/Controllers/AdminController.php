@@ -267,8 +267,10 @@ class AdminController extends Controller
             ->where('orders.delivery_status', 'delivered')
             ->groupBy('orders.seller_id')
             ->orderBy('sale', 'desc');
-        if ($request->interval_type != 'all') {
-            $new_top_sellers_query->where('orders.created_at', '>=', DB::raw('DATE_SUB(NOW(), INTERVAL 1 ' . $request->interval_type . ')'));
+        $allowedIntervals = ['day', 'week', 'month', 'year'];
+        if ($request->interval_type != 'all' && in_array(strtolower($request->interval_type), $allowedIntervals)) {
+            $interval = strtoupper($request->interval_type);
+            $new_top_sellers_query->where('orders.created_at', '>=', DB::raw('DATE_SUB(NOW(), INTERVAL 1 ' . $interval . ')'));
         }
 
         $new_top_sellers = $new_top_sellers_query->get();
@@ -281,8 +283,9 @@ class AdminController extends Controller
                 ->where('order_details.delivery_status', 'delivered')
                 ->where('products.approved', 1)
                 ->where('products.published', 1);
-            if ($request->interval_type != 'all') {
-                $products_query->where('order_details.created_at', '>=', DB::raw('DATE_SUB(NOW(), INTERVAL 1 ' . $request->interval_type . ')'));
+            if ($request->interval_type != 'all' && in_array(strtolower($request->interval_type), $allowedIntervals)) {
+                $interval = strtoupper($request->interval_type);
+                $products_query->where('order_details.created_at', '>=', DB::raw('DATE_SUB(NOW(), INTERVAL 1 ' . $interval . ')'));
             }
             $products_query->groupBy('product_id')
                 ->orderBy('sale', 'desc')
