@@ -265,7 +265,7 @@ class HomeController extends Controller
                 abort(404);
             }
 
-            if ($detailedProduct->added_by == 'seller' && $detailedProduct->user->banned == 1) {
+            if ($detailedProduct->added_by == 'seller' && ($detailedProduct->user == null || $detailedProduct->user->banned == 1)) {
                 abort(404);
             }
 
@@ -328,7 +328,7 @@ class HomeController extends Controller
         }
         $shop  = Shop::where('slug', $slug)->first();
         if ($shop != null) {
-            if ($shop->user->banned == 1) {
+            if ($shop->user == null || $shop->user->banned == 1) {
                 abort(404);
             }
             if ($shop->verification_status != 0) {
@@ -347,7 +347,7 @@ class HomeController extends Controller
         }
         $shop  = Shop::where('slug', $slug)->first();
         if ($shop != null && $type != null) {
-            if ($shop->user->banned == 1) {
+            if ($shop->user == null || $shop->user->banned == 1) {
                 abort(404);
             }
             if ($type == 'all-products') {
@@ -457,10 +457,22 @@ class HomeController extends Controller
     public function variant_price(Request $request)
     {
         $product = Product::find($request->id);
+        if ($product == null) {
+            return response()->json([
+                'price' => single_price(0),
+                'quantity' => 0,
+                'digital' => 0,
+                'variation' => '',
+                'max_limit' => 0,
+                'in_stock' => 0,
+            ], 404);
+        }
+
         $str = '';
         $quantity = 0;
         $tax = 0;
         $max_limit = 0;
+        $reqQty = max(1, (int) $request->input('quantity', 1));
 
         if ($request->has('color')) {
             $str = $request['color'];
@@ -468,28 +480,35 @@ class HomeController extends Controller
 
         if (json_decode($product->choice_options) != null) {
             foreach (json_decode($product->choice_options) as $key => $choice) {
+                $attrVal = (string) $request->input('attribute_id_' . $choice->attribute_id, '');
                 if ($str != null) {
-                    $str .= '-' . str_replace(' ', '', $request['attribute_id_' . $choice->attribute_id]);
+                    $str .= '-' . str_replace(' ', '', $attrVal);
                 } else {
-                    $str .= str_replace(' ', '', $request['attribute_id_' . $choice->attribute_id]);
+                    $str .= str_replace(' ', '', $attrVal);
                 }
             }
         }
 
         $product_stock = $product->stocks->where('variant', $str)->first();
 
-        $price = $product_stock->price;
+        if ($product_stock != null) {
+            $price = $product_stock->price;
 
-
-        if ($product->wholesale_product) {
-            $wholesalePrice = $product_stock->wholesalePrices->where('min_qty', '<=', $request->quantity)->where('max_qty', '>=', $request->quantity)->first();
-            if ($wholesalePrice) {
-                $price = $wholesalePrice->price;
+            if ($product->wholesale_product) {
+                $wholesalePrice = $product_stock->wholesalePrices
+                    ->where('min_qty', '<=', $reqQty)
+                    ->where('max_qty', '>=', $reqQty)
+                    ->first();
+                if ($wholesalePrice) {
+                    $price = $wholesalePrice->price;
+                }
             }
-        }
 
-        $quantity = $product_stock->qty;
-        $max_limit = $product_stock->qty;
+            $quantity = (int) $product_stock->qty;
+            $max_limit = (int) $product_stock->qty;
+        } else {
+            $price = (float) $product->unit_price;
+        }
 
         if ($quantity >= 1 && $product->min_qty <= $quantity) {
             $in_stock = 1;
@@ -538,7 +557,7 @@ class HomeController extends Controller
         $price += $tax;
 
         return array(
-            'price' => single_price($price * $request->quantity),
+            'price' => single_price($price * $reqQty),
             'quantity' => $quantity,
             'digital' => $product->digital,
             'variation' => $str,

@@ -129,22 +129,23 @@
                             <!-- Seller Info -->
                             <div class="row align-items-center">
                                 <div class="col-md-4 fs-14 fw-700 mb-3">
+                                    @php $sellerShop = optional($detailedProduct->user)->shop; @endphp
                                     <div class="d-flex">
                                         <!-- Shop Logo -->
-                                        @if ($detailedProduct->added_by == 'seller' && get_setting('vendor_system_activation') == 1)
-                                        <a href="{{ route('shop.visit', $detailedProduct->user->shop->slug) }}" class="size-40px rounded-content mr-2 overflow-hidden border">
+                                        @if ($detailedProduct->added_by == 'seller' && get_setting('vendor_system_activation') == 1 && $sellerShop != null)
+                                        <a href="{{ route('shop.visit', $sellerShop->slug) }}" class="size-40px rounded-content mr-2 overflow-hidden border">
                                             <img class="lazyload img-fit h-100 mx-auto"
                                                 src="{{ static_asset('assets/img/placeholder.jpg') }}"
-                                                data-src="{{ uploaded_asset($detailedProduct->user->shop->logo) }}"
+                                                data-src="{{ uploaded_asset($sellerShop->logo) }}"
                                                 onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder.jpg') }}';">
                                         </a>
                                         @endif
                                         <!-- Shop Name -->
                                         <div>
                                             <span class="opacity-60 fw-400">{{ translate('Sold by') }}</span><br>
-                                            @if ($detailedProduct->added_by == 'seller' && get_setting('vendor_system_activation') == 1)
-                                                <a href="{{ route('shop.visit', $detailedProduct->user->shop->slug) }}"
-                                                    class="text-reset hov-text-primary">{{ $detailedProduct->user->shop->name }}</a>
+                                            @if ($detailedProduct->added_by == 'seller' && get_setting('vendor_system_activation') == 1 && $sellerShop != null)
+                                                <a href="{{ route('shop.visit', $sellerShop->slug) }}"
+                                                    class="text-reset hov-text-primary">{{ $sellerShop->name }}</a>
                                             @else
                                                 {{ translate('Inhouse product') }}
                                             @endif
@@ -356,7 +357,7 @@
                                         <div class="text-secondary fs-14 fw-400">{{ translate('Seller Guarantees')}}</div>
                                     </div>
                                     <div class="col-10">
-                                        @if ($detailedProduct->user->shop->verification_status == 1)
+                                        @if (optional(optional($detailedProduct->user)->shop)->verification_status == 1)
                                             <span class="text-success fs-14 fw-700">{{ translate('Verified seller')}}</span>
                                         @else
                                             <span class="text-danger fs-14 fw-700">{{ translate('Non verified seller')}}</span>
@@ -390,7 +391,7 @@
                 <div class="col-xl-3 order-1 order-xl-0">
 
                     <!-- Seller Info -->
-                    @if ($detailedProduct->added_by == 'seller' && $detailedProduct->user->shop != null)
+                    @if ($detailedProduct->added_by == 'seller' && optional($detailedProduct->user)->shop != null)
                         <div class="border mb-4" style="background: #fcfcfd;">
                             <div class="position-relative p-4 text-left">
                                 @if ($detailedProduct->user->shop->verification_status)

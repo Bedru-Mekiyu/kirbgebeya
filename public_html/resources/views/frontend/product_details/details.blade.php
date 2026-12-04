@@ -105,7 +105,7 @@
     <div class="d-flex flex-wrap align-items-center">
         <div class="d-flex align-items-center mr-4">
             <!-- Shop Name -->
-            @if ($detailedProduct->added_by == 'seller' && get_setting('vendor_system_activation') == 1)
+            @if ($detailedProduct->added_by == 'seller' && get_setting('vendor_system_activation') == 1 && optional($detailedProduct->user)->shop != null)
                 <span class="text-secondary fs-14 fw-400 mr-4 w-80px">{{ translate('Sold by') }}</span>
                 <a href="{{ route('shop.visit', $detailedProduct->user->shop->slug) }}"
                     class="text-reset hov-text-primary fs-14 fw-700">{{ $detailedProduct->user->shop->name }}</a>
@@ -584,7 +584,7 @@
                         <div class="text-secondary fs-14 fw-400">{{ translate('Seller Guarantees') }}</div>
                     </div>
                     <div class="col-10">
-                        @if ($detailedProduct->user->shop->verification_status == 1)
+                        @if (optional(optional($detailedProduct->user)->shop)->verification_status == 1)
                             <span class="text-success fs-14 fw-700">{{ translate('Verified seller') }}</span>
                         @else
                             <span class="text-danger fs-14 fw-700">{{ translate('Non verified seller') }}</span>

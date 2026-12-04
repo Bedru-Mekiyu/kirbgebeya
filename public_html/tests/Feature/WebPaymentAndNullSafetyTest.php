@@ -3,9 +3,12 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\CommissionController;
+use App\Models\Category;
 use App\Models\CombinedOrder;
 use App\Models\Order;
 use App\Models\OrderDetail;
+use App\Models\Product;
+use App\Models\Shop;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Http;
@@ -225,5 +228,83 @@ class WebPaymentAndNullSafetyTest extends TestCase
         ])->render();
 
         $this->assertStringContainsString($order->code, $html);
+    }
+
+    public function test_product_and_variant_price_handle_missing_user_shop_or_stock_without_500()
+    {
+        $categoryId = Category::query()->value('id') ?? 1;
+
+        $orphanSellerProduct = new Product();
+        $orphanSellerProduct->name = 'Orphan Seller Product';
+        $orphanSellerProduct->added_by = 'seller';
+        $orphanSellerProduct->user_id = 999999;
+        $orphanSellerProduct->category_id = $categoryId;
+        $orphanSellerProduct->photos = '';
+        $orphanSellerProduct->thumbnail_img = '';
+        $orphanSellerProduct->tags = 'test';
+        $orphanSellerProduct->unit_price = 120;
+        $orphanSellerProduct->purchase_price = 100;
+        $orphanSellerProduct->unit = 'pc';
+        $orphanSellerProduct->current_stock = 5;
+        $orphanSellerProduct->published = 1;
+        $orphanSellerProduct->approved = 1;
+        $orphanSellerProduct->auction_product = 0;
+        $orphanSellerProduct->slug = 'orphan-seller-' . uniqid();
+        $orphanSellerProduct->save();
+
+        $this->get('/product/' . $orphanSellerProduct->slug)->assertStatus(404);
+
+        $sellerWithoutShop = User::create([
+            'name' => 'Seller Without Shop',
+            'email' => 'noshop-' . uniqid() . '@example.com',
+            'password' => bcrypt('Secret123!'),
+            'user_type' => 'seller',
+            'banned' => 0,
+        ]);
+
+        $noShopProduct = new Product();
+        $noShopProduct->name = 'Seller Product No Shop';
+        $noShopProduct->added_by = 'seller';
+        $noShopProduct->user_id = $sellerWithoutShop->id;
+        $noShopProduct->category_id = $categoryId;
+        $noShopProduct->photos = '';
+        $noShopProduct->thumbnail_img = '';
+        $noShopProduct->tags = 'test';
+        $noShopProduct->unit_price = 150;
+        $noShopProduct->purchase_price = 120;
+        $noShopProduct->unit = 'pc';
+        $noShopProduct->current_stock = 3;
+        $noShopProduct->published = 1;
+        $noShopProduct->approved = 1;
+        $noShopProduct->auction_product = 0;
+        $noShopProduct->slug = 'no-shop-seller-' . uniqid();
+        $noShopProduct->save();
+
+        $this->get('/product/' . $noShopProduct->slug)->assertStatus(200);
+
+        $orphanShop = new Shop();
+        $orphanShop->user_id = 999998;
+        $orphanShop->name = 'Orphan Shop';
+        $orphanShop->slug = 'orphan-shop-' . uniqid();
+        $orphanShop->verification_status = 1;
+        $orphanShop->save();
+
+        $this->get('/shop/' . $orphanShop->slug)->assertStatus(404);
+
+        $this->postJson('/product/variant-price', [
+            'id' => 999999,
+            'quantity' => 1,
+        ])->assertStatus(404);
+
+        $this->postJson('/product/variant-price', [
+            'id' => $noShopProduct->id,
+            'quantity' => 1,
+            'color' => 'NonExistentColor',
+        ])->assertStatus(200)
+          ->assertJson([
+              'quantity' => 0,
+              'max_limit' => 0,
+              'in_stock' => 0,
+          ]);
     }
 }
