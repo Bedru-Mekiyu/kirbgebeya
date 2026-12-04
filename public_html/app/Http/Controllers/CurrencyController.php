@@ -14,11 +14,19 @@ class CurrencyController extends Controller
 
     public function changeCurrency(Request $request)
     {
-        $currency = Currency::where('code', $request->currency_code)->first();
-        $request->session()->put('currency_code', $request->currency_code);
-        $request->session()->put('currency_symbol', $currency->symbol);
+        $currencyCode = $request->input('currency_code');
+        $currency = is_string($currencyCode) && $currencyCode !== ''
+            ? Currency::where('code', $currencyCode)->where('status', 1)->first()
+            : null;
+        if (!$currency) {
+            abort(404);
+        }
+
+        $isoCode = currency_iso_code($currency->code);
+        $request->session()->put('currency_code', $currency->code);
+        $request->session()->put('currency_symbol', $isoCode);
         $request->session()->put('currency_exchange_rate', $currency->exchange_rate);
-    	flash(translate('Currency changed to ').$currency->name)->success();
+        flash(translate('Currency changed to ') . $isoCode)->success();
     }
 
     public function currency(Request $request)

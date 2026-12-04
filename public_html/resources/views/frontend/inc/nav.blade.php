@@ -518,19 +518,19 @@
                         @if (get_setting('show_currency_switcher') == 'on')
                             @php
                                 $system_currency = get_system_currency();
+                                $system_currency_code = $system_currency?->code;
                             @endphp
                             <li class="list-inline-item dropdown mr-0" id="currency-change">
                                 <a href="javascript:void(0)" class="dropdown-toggle fs-12 fw-700 px-2 py-3 d-inline-block text-nowrap {{ $nav_txt_color }} hov-bg-black-10"
                                     data-toggle="dropdown" data-display="static">
-                                    {{ $system_currency->name }}
+                                    {{ currency_iso_code($system_currency_code) }}
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-right">
                                     @foreach (get_all_active_currency() as $key => $currency)
                                         <li>
-                                            <a class="dropdown-item @if ($system_currency->code == $currency->code) active @endif"
+                                            <a class="dropdown-item @if ($system_currency_code == $currency->code) active @endif"
                                                 href="javascript:void(0)"
-                                                data-currency="{{ $currency->code }}">{{ $currency->name }}
-                                                ({{ $currency->symbol }})</a>
+                                                data-currency="{{ $currency->code }}">{{ currency_iso_code($currency->code) }}</a>
                                         </li>
                                     @endforeach
                                 </ul>

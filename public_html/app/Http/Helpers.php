@@ -208,17 +208,37 @@ if (!function_exists('convert_price')) {
     }
 }
 
-//gets currency symbol
+// Normalizes legacy currency codes (e.g. "Rupee") to standard ISO 4217 codes.
+if (!function_exists('currency_iso_code')) {
+    function currency_iso_code(?string $code): string
+    {
+        $normalized = strtoupper(trim((string) $code));
+        if ($normalized === '') {
+            return '';
+        }
+
+        $aliases = [
+            'RUPEE' => 'INR',
+        ];
+
+        return $aliases[$normalized] ?? $normalized;
+    }
+}
+
+//gets currency symbol (displayed as ISO code on storefront and API)
 if (!function_exists('currency_symbol')) {
     function currency_symbol()
     {
-        if (Session::has('currency_symbol')) {
-            return Session::get('currency_symbol');
+        if (Session::has('currency_code')) {
+            return currency_iso_code(Session::get('currency_code'));
         }
         if (request()->header('Currency-Code')) {
-            return request()->header('Currency-Code');
+            return currency_iso_code(request()->header('Currency-Code'));
         }
-        return get_system_default_currency()->symbol;
+        if (Session::has('currency_symbol')) {
+            return currency_iso_code(Session::get('currency_symbol'));
+        }
+        return currency_iso_code(get_system_default_currency()->code);
     }
 }
 
@@ -249,14 +269,12 @@ if (!function_exists('format_price')) {
 
         $symbol = currency_symbol();
         $symbolFormat = get_setting('symbol_format');
-        if ($symbolFormat == 1) {
-            return $symbol . $fomated_price;
-        } else if ($symbolFormat == 3) {
-            return $symbol . ' ' . $fomated_price;
-        } else if ($symbolFormat == 4) {
-            return $fomated_price . ' ' . $symbol;
+        if ($symbolFormat == 1 || $symbolFormat == 3) {
+            $separator = ($symbolFormat == 3 || preg_match('/[A-Za-z]$/', $symbol)) ? ' ' : '';
+            return $symbol . $separator . $fomated_price;
         }
-        return $fomated_price . $symbol;
+        $separator = ($symbolFormat == 4 || preg_match('/^[A-Za-z]/', $symbol)) ? ' ' : '';
+        return $fomated_price . $separator . $symbol;
     }
 }
 
@@ -1713,14 +1731,14 @@ if (!function_exists('get_session_language')) {
 if (!function_exists('get_system_currency')) {
     function get_system_currency()
     {
-        $currency_query = Currency::query();
         if (Session::has('currency_code')) {
-            $currency_query->where('code', Session::get('currency_code'));
-        } else {
-            $currency_query = $currency_query->where('id', get_setting('system_default_currency'));
+            $currency = Currency::where('code', Session::get('currency_code'))->first();
+            if ($currency) {
+                return $currency;
+            }
         }
 
-        return $currency_query->first();
+        return get_system_default_currency();
     }
 }
 
