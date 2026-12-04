@@ -1,0 +1,12 @@
+# MariaDB / InnoDB tuning for high-concurrency e-commerce workloads
+[mysqld]
+max_connections = 1000
+thread_cache_size = 128
+table_open_cache = 4096
+innodb_buffer_pool_size = 2G
+innodb_log_file_size = 512M
+innodb_flush_log_at_trx_commit = 1
+innodb_lock_wait_timeout = 15
+innodb_deadlock_detect = ON
+slow_query_log = 1
+long_query_time = 0.5

@@ -175,9 +175,16 @@ if (!function_exists('verified_sellers_id')) {
 if (!function_exists('get_system_default_currency')) {
     function get_system_default_currency()
     {
-        return Cache::remember('system_default_currency', 86400, function () {
+        if (app()->bound('kirb_default_currency')) {
+            return app('kirb_default_currency');
+        }
+        $currency = Cache::remember('system_default_currency', 86400, function () {
             return Currency::findOrFail(get_setting('system_default_currency'));
         });
+        app()->scoped('kirb_default_currency', function () use ($currency) {
+            return $currency;
+        });
+        return $currency;
     }
 }
 
@@ -185,16 +192,16 @@ if (!function_exists('get_system_default_currency')) {
 if (!function_exists('convert_price')) {
     function convert_price($price)
     {
-        if (Session::has('currency_code') && (Session::get('currency_code') != get_system_default_currency()->code)) {
-            $price = floatval($price) / floatval(get_system_default_currency()->exchange_rate);
+        $defaultCurrency = get_system_default_currency();
+        $sessionCurrency = Session::get('currency_code');
+        if ($sessionCurrency !== null && $sessionCurrency != $defaultCurrency->code) {
+            $price = floatval($price) / floatval($defaultCurrency->exchange_rate);
             $price = floatval($price) * floatval(Session::get('currency_exchange_rate'));
         }
 
-        if (
-            request()->header('Currency-Code') &&
-            request()->header('Currency-Code') != get_system_default_currency()->code
-        ) {
-            $price = floatval($price) / floatval(get_system_default_currency()->exchange_rate);
+        $headerCurrency = request()->header('Currency-Code');
+        if ($headerCurrency && $headerCurrency != $defaultCurrency->code) {
+            $price = floatval($price) / floatval($defaultCurrency->exchange_rate);
             $price = floatval($price) * floatval(request()->header('Currency-Exchange-Rate'));
         }
         return $price;
@@ -219,35 +226,37 @@ if (!function_exists('currency_symbol')) {
 if (!function_exists('format_price')) {
     function format_price($price, $isMinimize = false)
     {
+        $decimals = (int) get_setting('no_of_decimals');
         if (get_setting('decimal_separator') == 1) {
-            $fomated_price = number_format($price, get_setting('no_of_decimals'));
+            $fomated_price = number_format($price, $decimals);
         } else {
-            $fomated_price = number_format($price, get_setting('no_of_decimals'), ',', '.');
+            $fomated_price = number_format($price, $decimals, ',', '.');
         }
-
 
         // Minimize the price 
         if ($isMinimize) {
-            $temp = number_format($price / 1000000000, get_setting('no_of_decimals'), ".", "");
+            $temp = number_format($price / 1000000000, $decimals, ".", "");
 
             if ($temp >= 1) {
                 $fomated_price = $temp . "B";
             } else {
-                $temp = number_format($price / 1000000, get_setting('no_of_decimals'), ".", "");
+                $temp = number_format($price / 1000000, $decimals, ".", "");
                 if ($temp >= 1) {
                     $fomated_price = $temp . "M";
                 }
             }
         }
 
-        if (get_setting('symbol_format') == 1) {
-            return currency_symbol() . $fomated_price;
-        } else if (get_setting('symbol_format') == 3) {
-            return currency_symbol() . ' ' . $fomated_price;
-        } else if (get_setting('symbol_format') == 4) {
-            return $fomated_price . ' ' . currency_symbol();
+        $symbol = currency_symbol();
+        $symbolFormat = get_setting('symbol_format');
+        if ($symbolFormat == 1) {
+            return $symbol . $fomated_price;
+        } else if ($symbolFormat == 3) {
+            return $symbol . ' ' . $fomated_price;
+        } else if ($symbolFormat == 4) {
+            return $fomated_price . ' ' . $symbol;
         }
-        return $fomated_price . currency_symbol();
+        return $fomated_price . $symbol;
     }
 }
 
@@ -1180,7 +1189,13 @@ if (!function_exists('app_timezone')) {
 if (!function_exists('uploaded_asset')) {
     function uploaded_asset($id)
     {
-        return get_image(Upload::find($id));
+        if (empty($id)) {
+            return static_asset('assets/img/placeholder.jpg');
+        }
+        $upload = Cache::remember("upload_record_{$id}", 300, function () use ($id) {
+            return Upload::find($id);
+        });
+        return get_image($upload);
     }
 }
 
@@ -1272,23 +1287,63 @@ if (!function_exists('isUnique')) {
 if (!function_exists('get_setting')) {
     function get_setting($key, $default = null, $lang = false)
     {
-        $settings = Cache::remember('business_settings', 86400, function () {
-            return BusinessSetting::all();
-        });
+        if (app()->bound('kirb_settings_map')) {
+            $map = app('kirb_settings_map');
+        } else {
+            $map = Cache::remember('business_settings_map', 86400, function () {
+                $first = [];
+                $byLang = [];
+                foreach (BusinessSetting::select(['type', 'lang', 'value'])->get() as $row) {
+                    if (!array_key_exists($row->type, $first)) {
+                        $first[$row->type] = $row->value;
+                    }
+                    if ($row->lang !== null && $row->lang !== '') {
+                        if (!isset($byLang[$row->type][$row->lang])) {
+                            $byLang[$row->type][$row->lang] = $row->value;
+                        }
+                    }
+                }
+                return ['first' => $first, 'by_lang' => $byLang];
+            });
+            app()->scoped('kirb_settings_map', function () use ($map) {
+                return $map;
+            });
+        }
 
         if ($lang == false) {
-            $setting = $settings->where('type', $key)->first();
-        } else {
-            $setting = $settings->where('type', $key)->where('lang', $lang)->first();
-            $setting = !$setting ? $settings->where('type', $key)->first() : $setting;
+            return array_key_exists($key, $map['first']) ? $map['first'][$key] : $default;
         }
-        return $setting == null ? $default : $setting->value;
+        if (isset($map['by_lang'][$key]) && array_key_exists($lang, $map['by_lang'][$key])) {
+            return $map['by_lang'][$key][$lang];
+        }
+        return array_key_exists($key, $map['first']) ? $map['first'][$key] : $default;
     }
 }
 
 function hex2rgba($color, $opacity = false)
 {
-    return (new ColorCodeConverter())->convertHexToRgba($color, $opacity);
+    $default = 'rgb(230,46,4)';
+    if (empty($color)) {
+        return $default;
+    }
+    if ($color[0] === '#') {
+        $color = substr($color, 1);
+    }
+    if (strlen($color) === 6) {
+        $hex = [$color[0] . $color[1], $color[2] . $color[3], $color[4] . $color[5]];
+    } elseif (strlen($color) === 3) {
+        $hex = [$color[0] . $color[0], $color[1] . $color[1], $color[2] . $color[2]];
+    } else {
+        return $default;
+    }
+    $rgb = array_map('hexdec', $hex);
+    if ($opacity) {
+        if (abs($opacity) > 1) {
+            $opacity = 1.0;
+        }
+        return 'rgba(' . implode(',', $rgb) . ',' . $opacity . ')';
+    }
+    return 'rgb(' . implode(',', $rgb) . ')';
 }
 
 if (!function_exists('isAdmin')) {
@@ -1503,12 +1558,24 @@ if (!function_exists('calculateCommissionAffilationClubPoint')) {
 if (!function_exists('addon_is_activated')) {
     function addon_is_activated($identifier, $default = null)
     {
-        $addons = Cache::remember('addons', 86400, function () {
-            return Addon::all();
-        });
+        if (app()->bound('kirb_addons_map')) {
+            $map = app('kirb_addons_map');
+        } else {
+            $map = Cache::remember('addons_map_v1', 86400, function () {
+                $out = [];
+                foreach (Addon::select(['unique_identifier', 'activated'])->get() as $addon) {
+                    if ((int) $addon->activated === 1) {
+                        $out[$addon->unique_identifier] = true;
+                    }
+                }
+                return $out;
+            });
+            app()->scoped('kirb_addons_map', function () use ($map) {
+                return $map;
+            });
+        }
 
-        $activation = $addons->where('unique_identifier', $identifier)->where('activated', 1)->first();
-        return $activation == null ? false : true;
+        return isset($map[$identifier]);
     }
 }
 
@@ -1548,8 +1615,9 @@ if (!function_exists('get_url_params')) {
 if (!function_exists('get_admin')) {
     function get_admin()
     {
-        $admin_query = User::query();
-        return $admin_query->where('user_type', 'admin')->first();
+        return Cache::remember('admin_user_record', 300, function () {
+            return User::where('user_type', 'admin')->first();
+        });
     }
 }
 
@@ -1557,9 +1625,13 @@ if (!function_exists('get_admin')) {
 if (!function_exists('get_slider_images')) {
     function get_slider_images($ids)
     {
-        $slider_query = Upload::query();
-        $sliders = $slider_query->whereIn('id', $ids)->get();
-        return $sliders;
+        if (empty($ids) || !is_array($ids)) {
+            return collect();
+        }
+        $cacheKey = 'slider_uploads_' . md5(json_encode($ids));
+        return Cache::remember($cacheKey, 300, function () use ($ids) {
+            return Upload::whereIn('id', $ids)->get();
+        });
     }
 }
 
@@ -1617,10 +1689,9 @@ if (!function_exists('get_system_language')) {
 if (!function_exists('get_all_active_language')) {
     function get_all_active_language()
     {
-        $language_query = Language::query();
-        $language_query->where('status', 1);
-
-        return $language_query->get();
+        return Cache::remember('active_languages_v1', 300, function () {
+            return Language::where('status', 1)->get();
+        });
     }
 }
 
@@ -1629,9 +1700,13 @@ if (!function_exists('get_session_language')) {
     function get_session_language()
     {
         $code = Session::get('locale', Config::get('app.locale'));
-        return Language::where('code', $code)->first()
-            ?? Language::where('code', Config::get('app.locale', 'en'))->first()
-            ?? Language::first();
+        $languages = Cache::remember('all_languages_v1', 300, function () {
+            return Language::all();
+        });
+
+        return $languages->firstWhere('code', $code)
+            ?? $languages->firstWhere('code', Config::get('app.locale', 'en'))
+            ?? $languages->first();
     }
 }
 
@@ -1960,8 +2035,16 @@ if (!function_exists('get_single_category')) {
 if (!function_exists('get_level_zero_categories')) {
     function get_level_zero_categories()
     {
-        $categories_query = Category::query()->with(['coverImage', 'catIcon']);
-        return $categories_query->where('level', 0)->orderBy('order_level', 'desc')->get();
+        if (app()->bound('kirb_level_zero_categories')) {
+            return app('kirb_level_zero_categories');
+        }
+        $categories = Cache::remember('level_zero_categories_v1', 300, function () {
+            return Category::query()->with(['coverImage', 'catIcon'])->where('level', 0)->orderBy('order_level', 'desc')->get();
+        });
+        app()->scoped('kirb_level_zero_categories', function () use ($categories) {
+            return $categories;
+        });
+        return $categories;
     }
 }
 
@@ -2372,11 +2455,17 @@ if (!function_exists('get_image')) {
         if ($image->external_link != null) {
             return $image->external_link;
         }
-        if (
-            config('filesystems.default', 'local') === 'local' &&
-            (empty($image->file_name) || !file_exists(public_path($image->file_name)))
-        ) {
-            return $placeholder;
+        if (config('filesystems.default', 'local') === 'local') {
+            if (empty($image->file_name)) {
+                return $placeholder;
+            }
+            $fileName = $image->file_name;
+            $exists = Cache::remember('upload_exists_' . md5($fileName), 300, function () use ($fileName) {
+                return file_exists(public_path($fileName));
+            });
+            if (!$exists) {
+                return $placeholder;
+            }
         }
 
         return my_asset($image->file_name);

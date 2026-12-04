@@ -356,7 +356,9 @@ class RouteServiceProvider extends ServiceProvider
     protected function configureRateLimiting()
     {
         RateLimiter::for('api', function (Request $request) {
-            return Limit::perMinute(600)->by(optional($request->user())->id ?: $request->ip());
+            $maxPerMinute = (int) env('API_RATE_LIMIT_PER_MINUTE', 6000);
+            $key = optional($request->user())->id ? 'user:' . $request->user()->id : 'ip:' . $request->ip();
+            return Limit::perMinute($maxPerMinute)->by($key);
         });
     }
 

@@ -6,7 +6,9 @@ use App\Http\Resources\V2\WalletCollection;
 use App\Models\CombinedOrder;
 use App\Models\User;
 use App\Models\Wallet;
+use App\Services\CheckoutService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class WalletController extends Controller
 {
@@ -27,33 +29,50 @@ class WalletController extends Controller
 
     public function processPayment(Request $request)
     {
-        $order = new OrderController;
-        $user = User::find($request->user_id);
+        $authUserId = (int) auth()->user()->id;
+        $checkoutService = app(CheckoutService::class);
+        $orderController = new OrderController;
 
-        if ($user->balance >= $request->amount) {
-            
-            $response =  $order->store($request, true);
-            $decoded_response = $response->original;
-            if ($decoded_response['result'] == true) { // only decrease user balance with a success
-                $user->balance -= $request->amount;
-                $user->save();            
+        try {
+            $outcome = DB::transaction(function () use ($request, $authUserId, $checkoutService, $orderController) {
+                $response = $orderController->store($request, true);
+                $decoded = $response->getData(true);
+
+                if (empty($decoded['result'])) {
+                    return ['ok' => false, 'response' => $response];
+                }
+
+                $combinedOrder = CombinedOrder::with('orders')->find($decoded['combined_order_id']);
+                if (!$combinedOrder || !$checkoutService->debitWalletAtomic($authUserId, (float) $combinedOrder->grand_total)) {
+                    throw new \RuntimeException('INSUFFICIENT_WALLET_BALANCE');
+                }
+
+                return [
+                    'ok' => true,
+                    'response' => $response,
+                    'combined_order' => $combinedOrder,
+                ];
+            }, 3);
+        } catch (\RuntimeException $e) {
+            if ($e->getMessage() === 'INSUFFICIENT_WALLET_BALANCE') {
+                return response()->json([
+                    'result' => false,
+                    'combined_order_id' => 0,
+                    'message' => translate('Insufficient wallet balance')
+                ]);
             }
-
-            $combined_order = CombinedOrder::where('id', $decoded_response['combined_order_id'])->first();
-
-            foreach ($combined_order->orders as $key => $order) {
-                calculateCommissionAffilationClubPoint($order);
-            }
-            
-            return $response;
-
-        } else {
-            return response()->json([
-                'result' => false,
-                'combined_order_id' => 0,
-                'message' => translate('Insufficient wallet balance')
-            ]);
+            throw $e;
         }
+
+        if (!$outcome['ok']) {
+            return $outcome['response'];
+        }
+
+        foreach ($outcome['combined_order']->orders as $order) {
+            calculateCommissionAffilationClubPoint($order);
+        }
+
+        return $outcome['response'];
     }
 
     public function offline_recharge(Request $request)

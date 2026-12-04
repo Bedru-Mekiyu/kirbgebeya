@@ -56,12 +56,15 @@ class NotificationUtility
     }
 
     public static function sendNotification($order, $order_status)
-    {        
-        if ($order->seller_id == \App\Models\User::where('user_type', 'admin')->first()->id) {
-            $users = User::findMany([$order->user->id, $order->seller_id]);
-        } else {
-            $users = User::findMany([$order->user->id, $order->seller_id, \App\Models\User::where('user_type', 'admin')->first()->id]);
-        }
+    {
+        $admin = get_admin();
+        $adminId = $admin ? $admin->id : null;
+        $userIds = array_values(array_unique(array_filter([
+            $order->user_id,
+            $order->seller_id,
+            $adminId,
+        ])));
+        $users = empty($userIds) ? collect() : User::findMany($userIds);
 
         $order_notification = array();
         $order_notification['order_id'] = $order->id;
@@ -103,6 +106,8 @@ class NotificationUtility
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 3);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 5);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($fields));
 

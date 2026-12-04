@@ -3,11 +3,27 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use App;
 
 class Category extends Model
 {
     protected $with = ['category_translations'];
+
+    protected static function booted()
+    {
+        $flush = function () {
+            Cache::forget('level_zero_categories_v1');
+            Cache::forget('featured_categories');
+            Cache::forget('featured_categories_v2');
+            if (app()->bound('kirb_level_zero_categories')) {
+                app()->forgetInstance('kirb_level_zero_categories');
+            }
+        };
+
+        static::saved($flush);
+        static::deleted($flush);
+    }
 
     public function getTranslation($field = '', $lang = false){
         $lang = $lang == false ? App::getLocale() : $lang;

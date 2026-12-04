@@ -11,10 +11,19 @@ use App\Models\Wallet;
 use App\Models\Order;
 use Artisan;
 use Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class ClubPointController extends Controller
 {
     public function __construct() {
+        $this->middleware(function ($request, $next) {
+            if (!addon_is_activated('club_point') || !Schema::hasTable('club_points')) {
+                abort(404);
+            }
+            return $next($request);
+        });
+
         // Staff Permission Check
         $this->middleware(['permission:club_point_configurations'])->only('configure_index');
         $this->middleware(['permission:set_club_points'])->only('set_point');

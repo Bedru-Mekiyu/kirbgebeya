@@ -65,8 +65,11 @@ class CheckoutController extends Controller
         }
         // Minumum order amount check end
         
-        (new OrderController)->store($request);
-        
+        $storeResponse = (new OrderController)->store($request);
+        if ($storeResponse instanceof \Illuminate\Http\RedirectResponse) {
+            return $storeResponse;
+        }
+
         if(count($carts) > 0){
             Cart::where('user_id', $user->id)->delete();
         }

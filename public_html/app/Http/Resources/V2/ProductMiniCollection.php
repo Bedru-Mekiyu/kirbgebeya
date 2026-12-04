@@ -10,17 +10,23 @@ class ProductMiniCollection extends ResourceCollection
     {
         return [
             'data' => $this->collection->map(function ($data) {
-                $wholesale_product =
-                    ($data->wholesale_product == 1) ? true : false;
+                $wholesale_product = ($data->wholesale_product == 1);
+                $basePrice = home_base_price($data, false);
+                $discountedPrice = home_discounted_base_price($data, false);
+                $discountPct = round((($basePrice - $discountedPrice) * 100) / ($basePrice > 0 ? $basePrice : 1));
+                $thumbnailUrl = $data->relationLoaded('thumbnail')
+                    ? get_image($data->thumbnail)
+                    : uploaded_asset($data->thumbnail_img);
+
                 return [
                     'id' => $data->id,
                     'slug' => $data->slug,
                     'name' => $data->getTranslation('name'),
-                    'thumbnail_image' => uploaded_asset($data->thumbnail_img),
-                    'has_discount' => home_base_price($data, false) != home_discounted_base_price($data, false),
-                    'discount' => "-" . discount_in_percentage($data) . "%",
-                    'stroked_price' => home_base_price($data),
-                    'main_price' => home_discounted_base_price($data),
+                    'thumbnail_image' => $thumbnailUrl,
+                    'has_discount' => $basePrice != $discountedPrice,
+                    'discount' => "-" . $discountPct . "%",
+                    'stroked_price' => format_price($basePrice),
+                    'main_price' => format_price($discountedPrice),
                     'rating' => (float) $data->rating,
                     'sales' => (int) $data->num_of_sale,
                     'is_wholesale' => $wholesale_product,

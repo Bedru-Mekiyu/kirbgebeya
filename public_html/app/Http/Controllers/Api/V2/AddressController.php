@@ -249,7 +249,28 @@ class AddressController extends Controller
 
     public function getCities()
     {
-        return new CitiesCollection(City::where('status', 1)->get());
+        $json = \Cache::remember('api_v2_cities_active_json_v1', 3600, function () {
+            $rows = \DB::table('cities')
+                ->where('status', 1)
+                ->select(['id', 'state_id', 'name', 'cost'])
+                ->get()
+                ->map(function ($row) {
+                    return [
+                        'id' => (int) $row->id,
+                        'state_id' => (int) $row->state_id,
+                        'name' => $row->name,
+                        'cost' => $row->cost,
+                    ];
+                });
+
+            return json_encode([
+                'data' => $rows,
+                'success' => true,
+                'status' => 200,
+            ]);
+        });
+
+        return response($json, 200, ['Content-Type' => 'application/json']);
     }
 
     public function getStates()
