@@ -307,4 +307,16 @@ class WebPaymentAndNullSafetyTest extends TestCase
               'in_stock' => 0,
           ]);
     }
+
+    public function test_search_endpoints_parameterize_sql_and_routes_have_no_duplicate_names()
+    {
+        $payload = "e'z\"test\\";
+
+        $this->get('/search?keyword=' . urlencode($payload))->assertStatus(200);
+        $this->post('/ajax-search', ['search' => $payload])->assertStatus(200);
+        $this->get('/blog?search=' . urlencode($payload))->assertStatus(200);
+        $this->getJson('/api/v2/products/search?name=' . urlencode($payload))->assertStatus(200);
+
+        $this->assertStringEndsWith('/api/v2/razorpay/payment', route('api.razorpay.payment'));
+    }
 }
