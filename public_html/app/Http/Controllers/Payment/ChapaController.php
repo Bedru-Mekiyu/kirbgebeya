@@ -107,6 +107,7 @@ class ChapaController extends Controller
                     }
                     // Keep every reference ever issued for this order, so a payment made on an
                     // older checkout link can still be matched (and a second payment detected).
+                    $order->tx_ref = $tx_ref;
                     $order->payment_details = json_encode([
                         'payment_method' => 'chapa',
                         'tx_ref'         => $tx_ref,
@@ -314,6 +315,8 @@ class ChapaController extends Controller
                 'verified_via'   => $source,
             ]));
 
+            Order::where('combined_order_id', $combined_order->id)->update(['tx_ref' => $tx_ref]);
+
             Log::info('CHAPA SETTLE: order marked paid after server-side verification.', $ctx + ['reference' => $data['reference'] ?? null]);
             return 'paid';
         });
@@ -321,18 +324,43 @@ class ChapaController extends Controller
 
     private function ordersForTxRef(string $tx_ref)
     {
-        return Order::where('payment_type', 'chapa')
+        $direct = Order::where('payment_type', 'chapa')
+            ->where('tx_ref', $tx_ref)
+            ->get();
+        if ($direct->isNotEmpty()) {
+            return $direct->values();
+        }
+
+        if (preg_match('/^kirbgebeya-(\d+)-/', $tx_ref, $matches)) {
+            $byCombined = Order::where('payment_type', 'chapa')
+                ->where('combined_order_id', (int) $matches[1])
+                ->get();
+            $matched = $this->filterOrdersMatchingTxRef($byCombined, $tx_ref);
+            if ($matched->isNotEmpty()) {
+                return $matched;
+            }
+        }
+
+        $legacy = Order::where('payment_type', 'chapa')
             ->where('payment_details', 'like', '%' . $tx_ref . '%')
-            ->get()
-            ->filter(function ($order) use ($tx_ref) {
-                $d = json_decode((string) $order->payment_details, true);
-                if (!is_array($d)) {
-                    return false;
-                }
-                $refs = (isset($d['tx_refs']) && is_array($d['tx_refs'])) ? $d['tx_refs'] : [];
-                return ($d['tx_ref'] ?? null) === $tx_ref || in_array($tx_ref, $refs, true);
-            })
-            ->values();
+            ->get();
+
+        return $this->filterOrdersMatchingTxRef($legacy, $tx_ref);
+    }
+
+    private function filterOrdersMatchingTxRef($orders, string $tx_ref)
+    {
+        return $orders->filter(function ($order) use ($tx_ref) {
+            if (($order->tx_ref ?? null) === $tx_ref) {
+                return true;
+            }
+            $d = json_decode((string) $order->payment_details, true);
+            if (!is_array($d)) {
+                return false;
+            }
+            $refs = (isset($d['tx_refs']) && is_array($d['tx_refs'])) ? $d['tx_refs'] : [];
+            return ($d['tx_ref'] ?? null) === $tx_ref || in_array($tx_ref, $refs, true);
+        })->values();
     }
 
     private function allPaid($combined_order_id): bool

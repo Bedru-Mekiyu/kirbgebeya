@@ -1,2 +1,11 @@
 User-agent: *
-Disallow:
+Disallow: /admin
+Disallow: /seller
+Disallow: /cart
+Disallow: /checkout
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /purchase_history
+Disallow: /wallet
+Disallow: /wishlists
+Sitemap: https://kirbgebeya.com/sitemap.xml

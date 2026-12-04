@@ -156,8 +156,10 @@ class ChapaPaymentTest extends TestCase
                 && !array_key_exists('email', $d); // example.com address is omitted
         });
 
-        $details = json_decode(Order::find($order->id)->payment_details, true);
+        $updated = Order::find($order->id);
+        $details = json_decode($updated->payment_details, true);
         $this->assertStringStartsWith('kirbgebeya-' . $combined->id . '-', $details['tx_ref']);
+        $this->assertSame($details['tx_ref'], $updated->tx_ref, 'Indexed tx_ref column must be populated');
         $this->assertSame('unpaid', $this->status($order), 'Starting a payment must not mark the order paid');
     }
 
@@ -370,5 +372,18 @@ class ChapaPaymentTest extends TestCase
         Http::fake();
         $this->get('/chapa/callback?trx_ref=' . urlencode('../../banks'))->assertOk();
         Http::assertNothingSent();
+    }
+
+    public function test_callback_settles_legacy_order_with_null_tx_ref_column_and_backfills_it()
+    {
+        [, $order, $txRef] = $this->makeOrder(10.00);
+        // Simulate pre-migration row where tx_ref column is still null
+        Order::where('id', $order->id)->update(['tx_ref' => null]);
+        Http::fake(['api.chapa.co/v1/transaction/verify/*' => $this->verifyResponse($txRef)]);
+
+        $this->get('/chapa/callback?trx_ref=' . $txRef)->assertOk();
+        $settled = Order::find($order->id);
+        $this->assertSame('paid', $settled->payment_status);
+        $this->assertSame($txRef, $settled->tx_ref);
     }
 }
