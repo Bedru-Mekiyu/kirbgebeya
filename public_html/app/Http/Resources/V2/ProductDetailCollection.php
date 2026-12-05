@@ -59,23 +59,36 @@ class ProductDetailCollection extends ResourceCollection
                     ];
                 }
 
+                $firstStock = $data->stocks->first();
                 $whole_sale = [];
-                if (addon_is_activated('wholesale')) {
-                    $whole_sale =  ProductWholesaleResource::collection($data->stocks->first()->wholesalePrices);
+                if (addon_is_activated('wholesale') && $firstStock != null) {
+                    $whole_sale = ProductWholesaleResource::collection($firstStock->wholesalePrices);
                 }
+
+                $shop = optional($data->user)->shop;
+                $discountedRange = (string) home_discounted_price($data, false);
+                $rangeParts = array_map('trim', explode('-', $discountedRange));
+                $baseParts = array_map('trim', explode('-', (string) home_discounted_base_price($data, false)));
+                $lowDiscounted = (float) ($rangeParts[0] ?? 0);
+                $highDiscounted = (float) ($rangeParts[1] ?? $lowDiscounted);
+                $lowBase = (float) ($baseParts[0] ?? 0);
+                $priceHighLow = ($lowBase == $highDiscounted || count($rangeParts) < 2)
+                    ? format_price($lowDiscounted)
+                    : "From " . format_price($lowDiscounted) . " to " . format_price($highDiscounted);
+
                 return [
                     'id' => (int)$data->id,
                     'name' => $data->getTranslation('name'),
                     'added_by' => $data->added_by,
-                    'seller_id' => $data->user->id,
-                    'shop_id' => $data->added_by == 'admin' ? 0 : $data->user->shop->id,
-                    'shop_slug' => $data->added_by == 'admin' ? '' : $data->user->shop->slug,
-                    'shop_name' => $data->added_by == 'admin' ? translate('In House Product') : $data->user->shop->name,
-                    'shop_logo' => $data->added_by == 'admin' ? uploaded_asset(get_setting('header_logo')) : uploaded_asset($data->user->shop->logo) ?? "",
+                    'seller_id' => (int) ($data->user_id ?? optional($data->user)->id ?? 0),
+                    'shop_id' => $data->added_by == 'admin' ? 0 : (int) (optional($shop)->id ?? 0),
+                    'shop_slug' => $data->added_by == 'admin' ? '' : (optional($shop)->slug ?? ''),
+                    'shop_name' => $data->added_by == 'admin' ? translate('In House Product') : (optional($shop)->name ?? ''),
+                    'shop_logo' => $data->added_by == 'admin' ? uploaded_asset(get_setting('header_logo')) : (optional($shop)->logo ? uploaded_asset($shop->logo) : ""),
                     'photos' => $photos,
                     'thumbnail_image' => uploaded_asset($data->thumbnail_img),
                     'tags' => explode(',', $data->tags),
-                    'price_high_low' => (float)explode('-', home_discounted_base_price($data, false))[0] == (float)explode('-', home_discounted_price($data, false))[1] ? format_price((float)explode('-', home_discounted_price($data, false))[0]) : "From " . format_price((float)explode('-', home_discounted_price($data, false))[0]) . " to " . format_price((float)explode('-', home_discounted_price($data, false))[1]),
+                    'price_high_low' => $priceHighLow,
                     'choice_options' => $this->convertToChoiceOptions(json_decode($data->choice_options)),
                     'colors' => json_decode($data->colors) ?? [],
                     'has_discount' => home_base_price($data, false) != home_discounted_base_price($data, false),
@@ -84,7 +97,7 @@ class ProductDetailCollection extends ResourceCollection
                     'main_price' => home_discounted_base_price($data),
                     'calculable_price' => $calculable_price,
                     'currency_symbol' => currency_symbol(),
-                    'current_stock' => (int)$data->stocks->first()->qty,
+                    'current_stock' => (int) ($firstStock ? $firstStock->qty : ($data->current_stock ?? 0)),
                     'unit' => $data->unit ?? "",
                     'rating' => (float)$data->rating,
                     'rating_count' => (int)Review::where(['product_id' => $data->id])->count(),
@@ -115,8 +128,9 @@ class ProductDetailCollection extends ResourceCollection
         $result = array();
         if ($data) {
             foreach ($data as $key => $choice) {
+                $attribute = Attribute::find($choice->attribute_id);
                 $item['name'] = $choice->attribute_id;
-                $item['title'] = Attribute::find($choice->attribute_id)->getTranslation('name');
+                $item['title'] = $attribute ? $attribute->getTranslation('name') : '';
                 $item['options'] = $choice->values;
                 array_push($result, $item);
             }

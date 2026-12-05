@@ -92,7 +92,14 @@ Route::group(['middleware' => ['auth']], function () {
 });
 
 Route::group(['middleware' => ['prevent-back-history','handle-demo-login']], function () {
-    Auth::routes(['verify' => true]);
+    Auth::routes(['verify' => false, 'reset' => false]);
+    Route::get('password/reset', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
+    Route::post('password/email', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
+    Route::get('password/reset/{token}', [\App\Http\Controllers\Auth\ResetPasswordController::class, 'showResetForm'])->name('password.reset');
+    Route::post('password/reset', [\App\Http\Controllers\Auth\ResetPasswordController::class, 'reset'])->name('password.reset.submit');
+    Route::get('email/verify', [VerificationController::class, 'show'])->name('verification.notice');
+    Route::get('email/verify/{id}/{hash}', [VerificationController::class, 'verify'])->name('verification.verify');
+    Route::post('email/resend', [VerificationController::class, 'resend'])->name('verification.resend.post');
 });
 
 // Login
@@ -245,7 +252,7 @@ Route::controller(CompareController::class)->group(function () {
 });
 
 // Subscribe
-Route::resource('subscribers', SubscriberController::class);
+Route::resource('subscribers', SubscriberController::class)->only(['store']);
 
 Route::group(['middleware' => ['user', 'verified', 'unbanned']], function () {
 
@@ -281,7 +288,7 @@ Route::group(['prefix' => 'checkout'], function () {
 Route::group(['middleware' => ['customer', 'verified', 'unbanned']], function () {
 
     // Purchase History
-    Route::resource('purchase_history', PurchaseHistoryController::class);
+    Route::resource('purchase_history', PurchaseHistoryController::class)->except(['destroy']);
     Route::controller(PurchaseHistoryController::class)->group(function () {
         Route::get('/purchase_history/details/{id}', 'purchase_history_details')->name('purchase_history.details');
         Route::get('/purchase_history/destroy/{id}', 'order_cancel')->name('purchase_history.destroy');
@@ -316,7 +323,7 @@ Route::group(['middleware' => ['customer', 'verified', 'unbanned']], function ()
     Route::post('/customer-packages/purchase', [CustomerPackageController::class, 'purchase_package'])->name('customer_packages.purchase');
 
     // Customer Product
-    Route::resource('customer_products', CustomerProductController::class);
+    Route::resource('customer_products', CustomerProductController::class)->except(['edit', 'destroy']);
     Route::controller(CustomerProductController::class)->group(function () {
         Route::get('/customer_products/{id}/edit', 'edit')->name('customer_products.edit');
         Route::post('/customer_products/published', 'updatePublished')->name('customer_products.published');
@@ -341,10 +348,10 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('invoice/{order_id}', [InvoiceController::class, 'invoice_download'])->name('invoice.download');
 
     // Reviews
-    Route::resource('/reviews', ReviewController::class);
+    Route::resource('/reviews', ReviewController::class)->only(['store']);
 
     // Product Conversation
-    Route::resource('conversations', ConversationController::class);
+    Route::resource('conversations', ConversationController::class)->except(['destroy']);
     Route::controller(ConversationController::class)->group(function () {
         Route::get('/conversations/destroy/{id}', 'destroy')->name('conversations.destroy');
         Route::post('conversations/refresh', 'refresh')->name('conversations.refresh');
@@ -356,7 +363,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::resource('messages', MessageController::class);
 
     //Address
-    Route::resource('addresses', AddressController::class);
+    Route::resource('addresses', AddressController::class)->except(['update', 'destroy']);
     Route::controller(AddressController::class)->group(function () {
         // Route::post('/get-states', 'getStates')->name('get-state');
         // Route::post('/get-cities', 'getCities')->name('get-city');
@@ -388,7 +395,7 @@ Route::any('/iyzico/payment/callback/{payment_type}/{amount?}/{payment_method?}/
 //payhere below
 Route::controller(PayhereController::class)->group(function () {
     Route::get('/payhere/checkout/testing', 'checkout_testing')->name('payhere.checkout.testing');
-    Route::get('/payhere/wallet/testing', 'wallet_testing')->name('payhere.checkout.testing');
+    Route::get('/payhere/wallet/testing', 'wallet_testing')->name('payhere.wallet.testing');
     Route::get('/payhere/customer_package/testing', 'customer_package_testing')->name('payhere.customer_package.testing');
 
     Route::any('/payhere/checkout/notify', 'checkout_notify')->name('payhere.checkout.notify');
