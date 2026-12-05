@@ -28,9 +28,24 @@ class ProductController extends Controller
         return new ProductMiniCollection(Product::latest()->paginate(10));
     }
 
+    private function findProductByIdOrSlug($identifier): ?Product
+    {
+        if ($identifier === null || $identifier === '') {
+            return null;
+        }
+
+        return Product::where('slug', $identifier)->first()
+            ?? (is_numeric($identifier) ? Product::find((int) $identifier) : null);
+    }
+
     public function show($slug)
     {
-        return new ProductDetailCollection(Product::where('slug', $slug)->get());
+        $product = $this->findProductByIdOrSlug($slug);
+        if (!$product) {
+            return response()->json(['data' => [], 'success' => false, 'status' => 404], 404);
+        }
+
+        return new ProductDetailCollection(collect([$product]));
         // if (Product::findOrFail($id)->digital==0) {
         //     return new ProductDetailCollection(Product::where('id', $id)->get());
         // }elseif (Product::findOrFail($id)->digital==1) {
@@ -45,19 +60,24 @@ class ProductController extends Controller
 
     public function getPrice(Request $request)
     {
-        $product = Product::where("slug", $request->slug)->first();
+        $product = $this->findProductByIdOrSlug($request->slug ?? $request->id);
+        if (!$product) {
+            return response()->json(['result' => false, 'message' => translate('Product not found')], 404);
+        }
+
         $str = '';
         $tax = 0;
         $quantity = 1;
-
-
 
         if ($request->has('quantity') && $request->quantity != null) {
             $quantity = $request->quantity;
         }
 
         if ($request->has('color') && $request->color != null) {
-            $str = Color::where('code', '#' . $request->color)->first()->name;
+            $color = Color::where('code', '#' . $request->color)->first();
+            if ($color) {
+                $str = $color->name;
+            }
         }
 
         $var_str = str_replace(',', '-', $request->variants);
@@ -68,7 +88,10 @@ class ProductController extends Controller
             $str .= $temp_str;
         }
 
-        $product_stock = $product->stocks->where('variant', $str)->first();
+        $product_stock = $product->stocks->where('variant', $str)->first() ?? $product->stocks->first();
+        if (!$product_stock) {
+            return response()->json(['result' => false, 'message' => translate('Product variant not found')], 404);
+        }
         $price = $product_stock->price;
 
 
@@ -162,9 +185,11 @@ class ProductController extends Controller
 
     public function category($id, Request $request)
     {
-
-
-        $category = Category::where('slug', $id)->first();
+        $category = Category::where('slug', $id)->first()
+            ?? (is_numeric($id) ? Category::find((int) $id) : null);
+        if (!$category) {
+            return response()->json(['data' => [], 'success' => false, 'status' => 404, 'message' => translate('Category not found')], 404);
+        }
 
         $category_ids = CategoryUtility::children_ids($category->id);
         $category_ids[] = $category->id;
@@ -181,7 +206,12 @@ class ProductController extends Controller
 
     public function brand($slug, Request $request)
     {
-        $brand = Brand::where('slug', $slug)->first();
+        $brand = Brand::where('slug', $slug)->first()
+            ?? (is_numeric($slug) ? Brand::find((int) $slug) : null);
+        if (!$brand) {
+            return response()->json(['data' => [], 'success' => false, 'status' => 404, 'message' => translate('Brand not found')], 404);
+        }
+
         $products = Product::where('brand_id', $brand->id)->physical();
         if ($request->name != "" || $request->name != null) {
             $products = $products->where('name', 'like', '%' . $request->name . '%');
@@ -241,8 +271,11 @@ class ProductController extends Controller
     public function related($slug)
     {
         // return Cache::remember("app.related_products-$id", 86400, function () use ($id) {
-        $product = Product::where("slug", $slug)->first();
-        $products = Product::where('category_id', $product->category_id)->where('id', '!=', $slug)->physical();
+        $product = $this->findProductByIdOrSlug($slug);
+        if (!$product) {
+            return response()->json(['data' => [], 'success' => false, 'status' => 404, 'message' => translate('Product not found')], 404);
+        }
+        $products = Product::where('category_id', $product->category_id)->where('id', '!=', $product->id)->physical();
         return new ProductMiniCollection(filter_products($products)->limit(10)->get());
 
         // });
@@ -251,7 +284,10 @@ class ProductController extends Controller
     public function topFromSeller($slug)
     {
         // return Cache::remember("app.top_from_this_seller_products-$id", 86400, function () use ($id) {
-        $product = Product::where("slug", $slug)->first();
+        $product = $this->findProductByIdOrSlug($slug);
+        if (!$product) {
+            return response()->json(['data' => [], 'success' => false, 'status' => 404, 'message' => translate('Product not found')], 404);
+        }
         $products = Product::where('user_id', $product->user_id)->orderBy('num_of_sale', 'desc')->physical();
         return new ProductMiniCollection(filter_products($products)->limit(10)->get());
         // });

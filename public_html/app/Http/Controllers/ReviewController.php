@@ -24,8 +24,12 @@ class ReviewController extends Controller
     public function index(Request $request)
     {
         $reviews = Review::query();
-        if ($request->rating) {
-            $reviews->orderBy('rating', explode(",", $request->rating)[1]);
+        if ($request->filled('rating') && str_contains((string) $request->rating, ',')) {
+            $parts = explode(',', (string) $request->rating, 2);
+            $direction = strtolower(trim($parts[1] ?? ''));
+            if (in_array($direction, ['asc', 'desc'], true)) {
+                $reviews->orderBy('rating', $direction);
+            }
         }
         $reviews = $reviews->orderBy('created_at', 'desc')->paginate(15);
         return view('backend.product.reviews.index', compact('reviews'));
@@ -70,7 +74,7 @@ class ReviewController extends Controller
         }
         $product->save();
 
-        if ($product->added_by == 'seller') {
+        if ($product->added_by == 'seller' && $product->user && $product->user->shop) {
             $seller = $product->user->shop;
             $seller->rating = (($seller->rating * $seller->num_of_reviews) + $review->rating) / ($seller->num_of_reviews + 1);
             $seller->num_of_reviews += 1;

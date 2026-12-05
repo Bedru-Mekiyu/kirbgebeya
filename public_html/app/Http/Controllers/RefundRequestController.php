@@ -12,6 +12,8 @@ use App\Models\Wallet;
 use App\Models\User;
 use Artisan;
 use Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class RefundRequestController extends Controller
 {
@@ -205,54 +207,63 @@ class RefundRequestController extends Controller
      */
     public function refund_pay(Request $request)
     {
-        $refund = RefundRequest::findOrFail($request->refund_id);
-        if ($refund->seller_approval == 1) {
-            $seller = Shop::where('user_id', $refund->seller_id)->first();
-            if ($seller != null) {
-                $seller->admin_to_pay -= $refund->refund_amount;
+        return DB::transaction(function () use ($request) {
+            $refund = RefundRequest::where('id', $request->refund_id)->lockForUpdate()->firstOrFail();
+
+            if ((int) $refund->refund_status === 1) {
+                flash(translate('Refund has already been processed.'))->warning();
+                return back();
             }
-            $seller->save();
-        }
 
-        $refund_amount = $refund->refund_amount;
-
-        // Club Point conversion check
-        if (addon_is_activated('club_point')) {
-            $club_point = ClubPoint::where('order_id', $refund->order_id)->first();
-            if($club_point != null){
-                $club_point_details = $club_point->club_point_details->where('product_id',$refund->orderDetail->product->id)->first();
-                
-                if($club_point->convert_status == 1 ){
-                    $refund_amount -= $club_point_details->converted_amount;  
-                }
-                else{
-                    $club_point_details->refunded = 1;
-                    $club_point_details->save();
+            if ($refund->seller_approval == 1) {
+                $seller = Shop::where('user_id', $refund->seller_id)->lockForUpdate()->first();
+                if ($seller != null) {
+                    $seller->admin_to_pay -= $refund->refund_amount;
+                    $seller->save();
                 }
             }
-        }
 
-        $wallet = new Wallet;
-        $wallet->user_id = $refund->user_id;
-        $wallet->amount = $refund_amount;
-        $wallet->payment_method = 'Refund';
-        $wallet->payment_details = 'Product Money Refund';
-        $wallet->save();
-        $user = User::findOrFail($refund->user_id);
-        $user->balance += $refund_amount;
-        $user->save();
-        if (Auth::user()->user_type == 'admin' || Auth::user()->user_type == 'staff') {
-            $refund->admin_approval = 1;
-            $refund->refund_status = 1;
-        }
+            $refund_amount = $refund->refund_amount;
 
-        if ($refund->save()) {
-            flash(translate('Refund has been sent successfully.'))->success();
-        }
-        else {
-            flash(translate('Something went wrong.'))->error();
-        }
-        return back();
+            // Club Point conversion check
+            if (addon_is_activated('club_point') && Schema::hasTable('club_points')) {
+                $club_point = ClubPoint::where('order_id', $refund->order_id)->first();
+                $productId = optional(optional($refund->orderDetail)->product)->id;
+                if ($club_point != null && $productId != null) {
+                    $club_point_details = $club_point->club_point_details->where('product_id', $productId)->first();
+
+                    if ($club_point_details != null) {
+                        if ($club_point->convert_status == 1) {
+                            $refund_amount = max(0, $refund_amount - (float) $club_point_details->converted_amount);
+                        } else {
+                            $club_point_details->refunded = 1;
+                            $club_point_details->save();
+                        }
+                    }
+                }
+            }
+
+            $wallet = new Wallet;
+            $wallet->user_id = $refund->user_id;
+            $wallet->amount = $refund_amount;
+            $wallet->payment_method = 'Refund';
+            $wallet->payment_details = 'Product Money Refund';
+            $wallet->save();
+            $user = User::where('id', $refund->user_id)->lockForUpdate()->firstOrFail();
+            $user->balance += $refund_amount;
+            $user->save();
+            if (Auth::user()->user_type == 'admin' || Auth::user()->user_type == 'staff') {
+                $refund->admin_approval = 1;
+                $refund->refund_status = 1;
+            }
+
+            if ($refund->save()) {
+                flash(translate('Refund has been sent successfully.'))->success();
+            } else {
+                flash(translate('Something went wrong.'))->error();
+            }
+            return back();
+        });
     }
 
     public function reject_refund_request(Request $request){
