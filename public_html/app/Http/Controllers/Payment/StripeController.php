@@ -12,6 +12,7 @@ use App\Models\CombinedOrder;
 use App\Models\CustomerPackage;
 use App\Models\SellerPackage;
 use App\Models\User;
+use App\Utility\PaymentVerificationUtility;
 use Session;
 
 
@@ -49,7 +50,7 @@ class StripeController extends Controller
             }
         }
 
-        \Stripe\Stripe::setApiKey(env('STRIPE_SECRET'));
+        \Stripe\Stripe::setApiKey(config('services.stripe.secret') ?: env('STRIPE_SECRET'));
 
         $session = \Stripe\Checkout\Session::create([
             'payment_method_types' => ['card'],
@@ -78,30 +79,43 @@ class StripeController extends Controller
 
     public function success(Request $request)
     {
-        $stripe = new \Stripe\StripeClient(env('STRIPE_SECRET'));
-        
-        try {
-            $session = $stripe->checkout->sessions->retrieve($request->session_id);
-            $payment = ["status" => "Success"];
-            $payment_type = Session::get('payment_type');
+        $stripe = new \Stripe\StripeClient(config('services.stripe.secret') ?: env('STRIPE_SECRET'));
 
-            if($session->status == 'complete') {
+        try {
+            $session = $stripe->checkout->sessions->retrieve((string) $request->session_id);
+            $payment = ["status" => "Success", "id" => $session->id];
+            $payment_type = (string) Session::get('payment_type');
+            $paymentData = Session::get('payment_data');
+            $combinedOrderId = session()->get('combined_order_id');
+            $verifiedAmount = ((float) ($session->amount_total ?? 0)) / 100;
+
+            if (($session->status ?? null) === 'complete' && ($session->payment_status ?? null) === 'paid') {
+                $verifier = app(PaymentVerificationUtility::class);
+                if (!$verifier->claimAndVerifyWebTransaction(
+                    'web_stripe:' . $session->id,
+                    $payment_type,
+                    $verifiedAmount,
+                    $combinedOrderId,
+                    is_array($paymentData) ? $paymentData : null
+                )) {
+                    flash(translate('Payment verification failed'))->error();
+                    return redirect()->route('home');
+                }
+
                 if ($payment_type == 'cart_payment') {
-                    return (new CheckoutController)->checkout_done(session()->get('combined_order_id'), json_encode($payment));
+                    return (new CheckoutController)->checkout_done($combinedOrderId, json_encode($payment));
+                } elseif ($payment_type == 'wallet_payment') {
+                    $paymentData['amount'] = $verifiedAmount;
+                    return (new WalletController)->wallet_payment_done($paymentData, json_encode($payment));
+                } elseif ($payment_type == 'customer_package_payment') {
+                    return (new CustomerPackageController)->purchase_payment_done($paymentData, json_encode($payment));
+                } elseif ($payment_type == 'seller_package_payment') {
+                    return (new SellerPackageController)->purchase_payment_done($paymentData, json_encode($payment));
                 }
-                else if ($payment_type == 'wallet_payment') {
-                    return (new WalletController)->wallet_payment_done(session()->get('payment_data'), json_encode($payment));
-                }
-                else if ($payment_type == 'customer_package_payment') {
-                    return (new CustomerPackageController)->purchase_payment_done(session()->get('payment_data'), json_encode($payment));
-                }
-                else if ($payment_type == 'seller_package_payment') {
-                    return (new SellerPackageController)->purchase_payment_done(session()->get('payment_data'), json_encode($payment));
-                }
-            } else {
-                flash(translate('Payment failed'))->error();
-                return redirect()->route('home');
             }
+
+            flash(translate('Payment failed'))->error();
+            return redirect()->route('home');
         } catch (\Exception $e) {
             flash(translate('Payment failed'))->error();
             return redirect()->route('home');

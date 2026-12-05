@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Api\V2;
 
 use App\Models\CombinedOrder;
+use App\Models\CustomerPackage;
+use App\Models\SellerPackage;
 use App\Models\User;
+use App\Utility\PaymentVerificationUtility;
 use Exception;
 use Rave as Flutterwave;
 use Illuminate\Http\Request;
@@ -24,15 +27,16 @@ class FlutterwaveController extends Controller
 
 
         if ($payment_type == 'cart_payment') {
-            $combined_order = CombinedOrder::find($combined_order_id);
+            $combined_order = CombinedOrder::findOrFail($combined_order_id);
             return $this->initialize($payment_type, $combined_order_id, $combined_order->grand_total, $user_id);
         } elseif ($payment_type == 'wallet_payment') {
             return $this->initialize($payment_type, $combined_order_id, $amount, $user_id);
-        } elseif (
-            $payment_type == 'seller_package_payment' ||
-            $payment_type == 'customer_package_payment'
-        ) {
-            return $this->initialize($payment_type, $combined_order_id, $amount, $user_id, $package_id);
+        } elseif ($payment_type == 'seller_package_payment') {
+            $package = SellerPackage::findOrFail($package_id ?? 0);
+            return $this->initialize($payment_type, $combined_order_id, $package->amount, $user_id, $package->id);
+        } elseif ($payment_type == 'customer_package_payment') {
+            $package = CustomerPackage::findOrFail($package_id ?? 0);
+            return $this->initialize($payment_type, $combined_order_id, $package->amount, $user_id, $package->id);
         }
     }
 
@@ -42,23 +46,22 @@ class FlutterwaveController extends Controller
         //This generates a payment reference
         $reference = Flutterwave::generateReference();
 
+        $verifier = app(PaymentVerificationUtility::class);
+        $ctxToken = $verifier->encodeSignedContext([
+            'payment_type' => $payment_type,
+            'combined_order_id' => $combined_order_id,
+            'user_id' => $user_id,
+            'package_id' => $package_id,
+        ]);
+
         // Enter the details of the payment
         $data = [
             'payment_options' => 'card,banktransfer',
             'amount' => $amount,
             'email' => $user->email,
             'tx_ref' => $reference,
-            'currency' => env('FLW_PAYMENT_CURRENCY_CODE'),
-            'redirect_url' => route(
-                'api.flutterwave.callback',
-                [
-                    "payment_type" => $payment_type,
-                    "combined_order_id" => $combined_order_id,
-                    "amount" => $amount,
-                    "user_id" => $user_id,
-                    'package_id' => $package_id
-                ]
-            ),
+            'currency' => config('services.flutterwave.currency_code') ?: env('FLW_PAYMENT_CURRENCY_CODE'),
+            'redirect_url' => route('api.flutterwave.callback', ['ctx' => $ctxToken]),
             'customer' => [
                 'email' => $user->email,
                 "phone_number" => $user->phone,
@@ -85,41 +88,47 @@ class FlutterwaveController extends Controller
 
     public function callback(Request $request)
     {
+        $verifier = app(PaymentVerificationUtility::class);
+        $ctx = $verifier->decodeSignedContext($request->query('ctx'));
+        if ($ctx === null) {
+            return response()->json(['result' => false, 'message' => translate('Invalid or expired callback signature')], 403);
+        }
+
         $status = $request->status;
 
         //if payment is successful
-        if ($status ==  'successful') {
+        if ($status == 'successful') {
             $transactionID = Flutterwave::getTransactionIDFromCallback();
             $data = Flutterwave::verifyTransaction($transactionID);
 
             try {
-                $payment = $data['data'];
+                $payment = $data['data'] ?? null;
 
-                if ($payment['status'] == "successful") {
-                    if ($request->payment_type == 'cart_payment') {
-                        checkout_done($request->combined_order_id, json_encode($payment));
-                    }
+                if (is_array($payment) && ($payment['status'] ?? null) === 'successful') {
+                    $txId = (string) ($payment['id'] ?? $transactionID);
+                    $verifiedAmount = (float) ($payment['amount'] ?? 0);
 
-                    if ($request->payment_type == 'wallet_payment') {
-                        wallet_payment_done($request->user_id, $request->amount, 'Flutterwave', json_encode($payment));
-                    }
-
-                    if ($request->payment_type == 'seller_package_payment') {
-                        seller_purchase_payment_done($request->user_id, $request->package_id, $request->amount, 'Flutterwave', json_encode($payment));
-                    }
-                    if ($request->payment_type == 'customer_package_payment') {
-                        customer_purchase_payment_done($request->user_id, $request->package_id);
-                    }
-
-                    return response()->json(['result' => true, 'message' => translate("Payment is successful")]);
+                    return $verifier->settleVerifiedApiPayment(
+                        'Flutterwave',
+                        'flutterwave:' . $txId,
+                        $txId,
+                        (string) ($ctx['payment_type'] ?? ''),
+                        isset($ctx['user_id']) ? (int) $ctx['user_id'] : null,
+                        $verifiedAmount,
+                        $ctx['combined_order_id'] ?? null,
+                        $ctx['package_id'] ?? null,
+                        json_encode($payment)
+                    );
                 } else {
-                    return response()->json(['result' => false, 'message' => translate("Payment is unsuccessful")]);
+                    return response()->json(['result' => false, 'message' => translate("Payment is unsuccessful")], 400);
                 }
             } catch (Exception $e) {
-                return response()->json(['result' => false, 'message' => translate("Unsuccessful")]);
+                return response()->json(['result' => false, 'message' => translate("Unsuccessful")], 500);
             }
-        } elseif ($status ==  'cancelled') {
+        } elseif ($status == 'cancelled') {
             return response()->json(['result' => false, 'message' => translate("Payment Cancelled")]);
         }
+
+        return response()->json(['result' => false, 'message' => translate("Payment is unsuccessful")], 400);
     }
 }

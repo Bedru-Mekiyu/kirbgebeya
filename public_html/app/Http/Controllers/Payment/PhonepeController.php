@@ -11,6 +11,7 @@ use App\Models\CombinedOrder;
 use App\Models\CustomerPackage;
 use App\Models\SellerPackage;
 use App\Models\User;
+use App\Utility\PaymentVerificationUtility;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
 use Session;
@@ -116,8 +117,8 @@ class PhonepeController extends Controller
     {
         $response = (string) $request->input('response', '');
         $xVerify = (string) $request->header('X-VERIFY', '');
-        $saltKey = (string) env('PHONEPE_SALT_KEY', '');
-        $saltIndex = (string) env('PHONEPE_SALT_INDEX', '');
+        $saltKey = (string) (config('services.phonepe.salt_key') ?: env('PHONEPE_SALT_KEY', ''));
+        $saltIndex = (string) (config('services.phonepe.salt_index') ?: env('PHONEPE_SALT_INDEX', ''));
 
         if ($response === '' || $xVerify === '' || $saltKey === '' || $saltIndex === '') {
             return null;
@@ -138,7 +139,7 @@ class PhonepeController extends Controller
             return null;
         }
 
-        $configuredMerchant = (string) env('PHONEPE_MERCHANT_ID', '');
+        $configuredMerchant = (string) (config('services.phonepe.merchant_id') ?: env('PHONEPE_MERCHANT_ID', ''));
         if ($configuredMerchant !== '' && isset($decoded->data->merchantId) && (string) $decoded->data->merchantId !== $configuredMerchant) {
             return null;
         }
@@ -153,36 +154,46 @@ class PhonepeController extends Controller
             return response()->json(['result' => false, 'message' => 'Invalid signature or payload'], 401);
         }
 
-        $payment_type = explode("-", (string) $decodded_response->data->merchantTransactionId);
+        $merchantTxId = (string) $decodded_response->data->merchantTransactionId;
+        $payment_type = explode("-", $merchantTxId);
         if (count($payment_type) < 3) {
             return response()->json(['result' => false, 'message' => 'Invalid transaction reference'], 400);
         }
 
         if (($decodded_response->code ?? null) === 'PAYMENT_SUCCESS') {
+            $verifiedAmount = ((float) ($decodded_response->data->amount ?? 0)) / 100;
+            $type = (string) $payment_type[0];
+            $refId = $payment_type[1];
+            $packageData = [
+                'customer_package_id' => $type === 'customer_package_payment' ? $refId : null,
+                'seller_package_id' => $type === 'seller_package_payment' ? $refId : null,
+                'payment_method' => 'phonepe',
+                'amount' => $verifiedAmount,
+            ];
+
+            if (!app(PaymentVerificationUtility::class)->claimAndVerifyWebTransaction(
+                'web_phonepe:' . $merchantTxId,
+                $type,
+                $verifiedAmount,
+                $type === 'cart_payment' ? $refId : null,
+                $packageData
+            )) {
+                return response()->json(['result' => false, 'message' => 'Payment already processed or amount mismatch'], 409);
+            }
+
             $userId = (int) $payment_type[2];
             if ($userId > 0) {
                 auth()->onceUsingId($userId);
             }
 
-            if ($payment_type[0] === 'cart_payment') {
-                return (new CheckoutController)->checkout_done($payment_type[1], json_encode($decodded_response->data));
-            } elseif ($payment_type[0] === 'wallet_payment') {
-                $payment_data = [
-                    'amount' => ($decodded_response->data->amount ?? 0) / 100,
-                    'payment_method' => 'phonepe',
-                ];
-                return (new WalletController)->wallet_payment_done($payment_data, json_encode($decodded_response->data));
-            } elseif ($payment_type[0] === 'customer_package_payment') {
-                $payment_data = [
-                    'customer_package_id' => $payment_type[1],
-                ];
-                return (new CustomerPackageController)->purchase_payment_done($payment_data, json_encode($decodded_response->data));
-            } elseif ($payment_type[0] === 'seller_package_payment') {
-                $payment_data = [
-                    'seller_package_id' => $payment_type[1],
-                    'payment_method' => 'phonepe',
-                ];
-                return (new SellerPackageController)->purchase_payment_done($payment_data, json_encode($decodded_response->data));
+            if ($type === 'cart_payment') {
+                return (new CheckoutController)->checkout_done($refId, json_encode($decodded_response->data));
+            } elseif ($type === 'wallet_payment') {
+                return (new WalletController)->wallet_payment_done($packageData, json_encode($decodded_response->data));
+            } elseif ($type === 'customer_package_payment') {
+                return (new CustomerPackageController)->purchase_payment_done($packageData, json_encode($decodded_response->data));
+            } elseif ($type === 'seller_package_payment') {
+                return (new SellerPackageController)->purchase_payment_done($packageData, json_encode($decodded_response->data));
             }
         }
 

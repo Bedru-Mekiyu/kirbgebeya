@@ -131,6 +131,10 @@ return [
     'cipher' => 'AES-256-CBC',
 
     'system_key' => env('SYSTEM_KEY'),
+    'default_language' => env('DEFAULT_LANGUAGE', 'en'),
+    'force_https' => env('FORCE_HTTPS', 'Off'),
+    'demo_mode' => env('DEMO_MODE', 'Off'),
+    'api_rate_limit_per_minute' => (int) env('API_RATE_LIMIT_PER_MINUTE', 6000),
 
     /*
     |--------------------------------------------------------------------------

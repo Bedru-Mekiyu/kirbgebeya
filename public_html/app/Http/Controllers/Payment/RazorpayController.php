@@ -10,6 +10,7 @@ use App\Http\Controllers\CustomerPackageController;
 use App\Http\Controllers\WalletController;
 use App\Http\Controllers\SellerPackageController;
 use App\Models\User;
+use App\Utility\PaymentVerificationUtility;
 use Illuminate\Support\Facades\Auth;
 use Razorpay\Api\Api;
 use Session;
@@ -50,65 +51,81 @@ class RazorpayController extends Controller
 
     public function payment(Request $request)
     {
-
-        //Input items of form
         $input = $request->all();
-        //get API Configuration
-        $api = new Api(env('RAZOR_KEY'), env('RAZOR_SECRET'));
+        if (empty($input['razorpay_payment_id']) || empty($input['razorpay_order_id']) || empty($input['razorpay_signature'])) {
+            \Session::put('error', translate('Payment verification failed'));
+            return redirect()->route('home');
+        }
 
-        //Fetch payment information by razorpay_payment_id
-        $payment = $api->payment->fetch($input['razorpay_payment_id']);
-        $response =  $payment;
-        
-        if ($payment->notes['user_id']) {
+        $api = new Api(
+            config('services.razorpay.key') ?: env('RAZOR_KEY'),
+            config('services.razorpay.secret') ?: env('RAZOR_SECRET')
+        );
+
+        try {
+            $attributes = array(
+                'razorpay_order_id' => $input['razorpay_order_id'],
+                'razorpay_payment_id' => $input['razorpay_payment_id'],
+                'razorpay_signature' => $input['razorpay_signature']
+            );
+            $api->utility->verifyPaymentSignature($attributes);
+
+            $payment = $api->payment->fetch($input['razorpay_payment_id']);
+            $response = $payment;
+
+            if (($payment['status'] ?? null) !== 'captured') {
+                $response = $payment->capture(array('amount' => $payment['amount']));
+            }
+        } catch (\Exception $e) {
+            \Session::put('error', $e->getMessage());
+            return redirect()->route('home');
+        }
+
+        if (!Auth::check() && !empty($payment->notes['user_id'])) {
             $user = User::find((int) $payment->notes['user_id']);
-            Auth::login($user);
-        }
-
-        if (count($input)  && !empty($input['razorpay_payment_id'])) {
-            $payment_detalis = null;
-            
-            if($payment['status'] != 'captured') {
-               try {
-                    // Verify Payment Signature
-                    $attributes = array(
-                        'razorpay_order_id' => $input['razorpay_order_id'],
-                        'razorpay_payment_id' => $input['razorpay_payment_id'],
-                        'razorpay_signature' => $input['razorpay_signature']
-                    );
-                    $api->utility->verifyPaymentSignature($attributes);
-                    //End of  Verify Payment Signature
-                    $response = $api->payment->fetch($input['razorpay_payment_id'])->capture(array('amount' => $payment['amount']));
-                    
-                } catch (\Exception $e) {
-                    return  $e->getMessage();
-                    \Session::put('error', $e->getMessage());
-                    return redirect()->route('home');
-                } 
-            }
-            
-            $payment_detalis = json_encode(
-                array(
-                        'id' => $response['id'], 
-                        'method' => $response['method'], 
-                        'amount' => $response['amount'], 
-                        'currency' => $response['currency']
-                    )
-                );
-            
-
-            // Do something here for store payment details in database...
-            if (Session::has('payment_type')) {
-                if (Session::get('payment_type') == 'cart_payment') {
-                    return (new CheckoutController)->checkout_done(Session::get('combined_order_id'), $payment_detalis);
-                } elseif (Session::get('payment_type') == 'wallet_payment') {
-                    return (new WalletController)->wallet_payment_done(Session::get('payment_data'), $payment_detalis);
-                } elseif (Session::get('payment_type') == 'customer_package_payment') {
-                    return (new CustomerPackageController)->purchase_payment_done(Session::get('payment_data'), $payment_detalis);
-                } elseif (Session::get('payment_type') == 'seller_package_payment') {
-                    return (new SellerPackageController)->purchase_payment_done(Session::get('payment_data'), $payment_detalis);
-                }
+            if ($user) {
+                Auth::login($user);
             }
         }
+
+        $paymentId = (string) ($response['id'] ?? $input['razorpay_payment_id']);
+        $verifiedAmount = ((float) ($response['amount'] ?? 0)) / 100;
+        $payment_detalis = json_encode(array(
+            'id' => $paymentId,
+            'method' => $response['method'] ?? null,
+            'amount' => $response['amount'] ?? 0,
+            'currency' => $response['currency'] ?? null,
+        ));
+
+        if (Session::has('payment_type')) {
+            $paymentType = (string) Session::get('payment_type');
+            $paymentData = Session::get('payment_data');
+            $combinedOrderId = Session::get('combined_order_id');
+            $verifier = app(PaymentVerificationUtility::class);
+
+            if (!$verifier->claimAndVerifyWebTransaction(
+                'web_razorpay:' . $paymentId,
+                $paymentType,
+                $verifiedAmount,
+                $combinedOrderId,
+                is_array($paymentData) ? $paymentData : null
+            )) {
+                \Session::put('error', translate('Payment verification failed'));
+                return redirect()->route('home');
+            }
+
+            if ($paymentType == 'cart_payment') {
+                return (new CheckoutController)->checkout_done($combinedOrderId, $payment_detalis);
+            } elseif ($paymentType == 'wallet_payment') {
+                $paymentData['amount'] = $verifiedAmount;
+                return (new WalletController)->wallet_payment_done($paymentData, $payment_detalis);
+            } elseif ($paymentType == 'customer_package_payment') {
+                return (new CustomerPackageController)->purchase_payment_done($paymentData, $payment_detalis);
+            } elseif ($paymentType == 'seller_package_payment') {
+                return (new SellerPackageController)->purchase_payment_done($paymentData, $payment_detalis);
+            }
+        }
+
+        return redirect()->route('home');
     }
 }

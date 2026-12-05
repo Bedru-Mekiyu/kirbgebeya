@@ -80,6 +80,15 @@ Route::get('/refresh-csrf', function () {
     return csrf_token();
 });
 
+Route::get('/health', function () {
+    try {
+        \Illuminate\Support\Facades\DB::select('SELECT 1');
+        return response()->json(['status' => 'ok', 'database' => 'ok'], 200);
+    } catch (\Throwable $e) {
+        return response()->json(['status' => 'degraded', 'database' => 'error'], 503);
+    }
+})->name('health');
+
 // AIZ Uploader
 Route::group(['middleware' => ['auth']], function () {
     Route::controller(AizUploadController::class)->group(function () {

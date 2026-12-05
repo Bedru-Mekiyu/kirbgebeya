@@ -163,7 +163,10 @@ class ManualPaymentMethodController extends Controller
     public function show_payment_modal(Request $request)
     {
         $order = Order::find($request->order_id);
-        if($order != null){
+        if ($order != null) {
+            if (!auth()->check() || (int) $order->user_id !== (int) auth()->id()) {
+                abort(403, 'Unauthorized action.');
+            }
             return view('frontend.user.payment_modal', compact('order'));
         }
     }
@@ -177,7 +180,14 @@ class ManualPaymentMethodController extends Controller
      */
     public function submit_offline_payment(Request $request)
     {
+        if (!auth()->check()) {
+            abort(403, 'Unauthorized action.');
+        }
+
         $order = Order::findOrFail($request->order_id);
+        if ((int) $order->user_id !== (int) auth()->id()) {
+            abort(403, 'Unauthorized action.');
+        }
 
         if($request->name != null && $request->amount != null && $request->trx_id != null){
             $data['name']   = $request->name;

@@ -69,4 +69,49 @@ return [
         'webhook_secret' => env('CHAPA_WEBHOOK_SECRET'),
         ],
 
+    'aamarpay' => [
+        'store_id' => env('AAMARPAY_STORE_ID'),
+        'signature_key' => env('AAMARPAY_SIGNATURE_KEY'),
+    ],
+
+    'paystack' => [
+        'secret_key' => env('PAYSTACK_SECRET_KEY'),
+        'currency_code' => env('PAYSTACK_CURRENCY_CODE', 'NGN'),
+    ],
+
+    'razorpay' => [
+        'key' => env('RAZOR_KEY'),
+        'secret' => env('RAZOR_SECRET'),
+    ],
+
+    'iyzico' => [
+        'api_key' => env('IYZICO_API_KEY'),
+        'secret_key' => env('IYZICO_SECRET_KEY'),
+        'currency_code' => env('IYZICO_CURRENCY_CODE', 'TRY'),
+    ],
+
+    'phonepe' => [
+        'merchant_id' => env('PHONEPE_MERCHANT_ID'),
+        'salt_key' => env('PHONEPE_SALT_KEY'),
+        'salt_index' => env('PHONEPE_SALT_INDEX'),
+    ],
+
+    'paypal' => [
+        'client_id' => env('PAYPAL_CLIENT_ID'),
+        'client_secret' => env('PAYPAL_CLIENT_SECRET'),
+    ],
+
+    'flutterwave' => [
+        'currency_code' => env('FLW_PAYMENT_CURRENCY_CODE'),
+    ],
+
+    'khalti' => [
+        'secret_key' => env('KHALTI_SECRET_KEY'),
+    ],
+
+    'myfatoorah' => [
+        'token' => env('MYFATOORAH_TOKEN'),
+        'country_iso' => env('MYFATOORAH_COUNTRY_ISO'),
+    ],
+
 ];

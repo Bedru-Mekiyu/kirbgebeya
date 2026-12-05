@@ -66,7 +66,7 @@ class CustomerPackageController extends Controller
 
         $customer_package->save();
 
-        $customer_package_translation = CustomerPackageTranslation::firstOrNew(['lang' => env('DEFAULT_LANGUAGE'), 'customer_package_id' => $customer_package->id]);
+        $customer_package_translation = CustomerPackageTranslation::firstOrNew(['lang' => config('app.default_language', 'en'), 'customer_package_id' => $customer_package->id]);
         $customer_package_translation->name = $request->name;
         $customer_package_translation->save();
 
@@ -116,7 +116,7 @@ class CustomerPackageController extends Controller
             flash(translate('You cannot Add more than one Free package'))->error();
             return back();
         }
-        if ($request->lang == env("DEFAULT_LANGUAGE")) {
+        if ($request->lang == config('app.default_language', 'en')) {
             $customer_package->name = $request->name;
         }
         $customer_package->amount = $request->amount;

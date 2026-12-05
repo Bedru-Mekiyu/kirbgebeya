@@ -55,6 +55,94 @@ class PaymentVerificationUtility
         }
     }
 
+    public function claimTransaction(string $txRef): bool
+    {
+        if ($txRef === '' || $this->hasProcessedTransaction($txRef)) {
+            return false;
+        }
+
+        return Cache::add('api_pay_tx_' . hash('sha256', $txRef), true, now()->addDays(7));
+    }
+
+    public function encodeSignedContext(array $payload, int $ttlSeconds = 7200): string
+    {
+        $payload['exp'] = time() + $ttlSeconds;
+        $json = json_encode($payload, JSON_UNESCAPED_SLASHES);
+        $encoded = rtrim(strtr(base64_encode((string) $json), '+/', '-_'), '=');
+        $secret = (string) (config('app.key') ?: env('APP_KEY', 'kirbgebeya-fallback-key'));
+        $sig = hash_hmac('sha256', $encoded, $secret);
+
+        return $encoded . '.' . $sig;
+    }
+
+    public function decodeSignedContext(?string $token): ?array
+    {
+        if (!is_string($token) || strpos($token, '.') === false) {
+            return null;
+        }
+
+        [$encoded, $sig] = explode('.', $token, 2);
+        if ($encoded === '' || $sig === '') {
+            return null;
+        }
+
+        $secret = (string) (config('app.key') ?: env('APP_KEY', 'kirbgebeya-fallback-key'));
+        $expected = hash_hmac('sha256', $encoded, $secret);
+        if (!hash_equals($expected, $sig)) {
+            return null;
+        }
+
+        $padded = strtr($encoded, '-_', '+/') . str_repeat('=', (4 - strlen($encoded) % 4) % 4);
+        $decoded = json_decode((string) base64_decode($padded, true), true);
+        if (!is_array($decoded) || !isset($decoded['exp']) || (int) $decoded['exp'] < time()) {
+            return null;
+        }
+
+        return $decoded;
+    }
+
+    public function verifyExpectedAmount(string $paymentType, float $verifiedAmount, $combinedOrderId = null, $packageId = null): bool
+    {
+        if ($paymentType === 'cart_payment') {
+            $combinedOrder = $combinedOrderId ? CombinedOrder::find($combinedOrderId) : null;
+            return $combinedOrder !== null && $verifiedAmount + 0.01 >= (float) $combinedOrder->grand_total;
+        }
+
+        if ($paymentType === 'wallet_payment') {
+            return $verifiedAmount > 0;
+        }
+
+        if ($paymentType === 'customer_package_payment') {
+            $package = $packageId ? CustomerPackage::find($packageId) : null;
+            return $package !== null && $verifiedAmount + 0.01 >= (float) $package->amount;
+        }
+
+        if ($paymentType === 'seller_package_payment') {
+            $package = $packageId ? SellerPackage::find($packageId) : null;
+            return $package !== null && $verifiedAmount + 0.01 >= (float) $package->amount;
+        }
+
+        return false;
+    }
+
+    public function claimAndVerifyWebTransaction(
+        string $txKey,
+        string $paymentType,
+        float $verifiedAmount,
+        $combinedOrderId = null,
+        ?array $paymentData = null
+    ): bool {
+        $packageId = $paymentType === 'customer_package_payment'
+            ? ($paymentData['customer_package_id'] ?? null)
+            : ($paymentData['seller_package_id'] ?? null);
+
+        if (!$this->verifyExpectedAmount($paymentType, $verifiedAmount, $combinedOrderId, $packageId)) {
+            return false;
+        }
+
+        return $this->claimTransaction($txKey);
+    }
+
     /**
      * Settle an API payment after gateway-side verification has produced authoritative
      * transaction reference, status, and paid amount.
@@ -138,8 +226,8 @@ class PaymentVerificationUtility
 
     public function verifyAamarpay(string $merTxnid): ?array
     {
-        $storeId = trim((string) env('AAMARPAY_STORE_ID', ''));
-        $signatureKey = trim((string) env('AAMARPAY_SIGNATURE_KEY', ''));
+        $storeId = trim((string) (config('services.aamarpay.store_id') ?: env('AAMARPAY_STORE_ID', '')));
+        $signatureKey = trim((string) (config('services.aamarpay.signature_key') ?: env('AAMARPAY_SIGNATURE_KEY', '')));
 
         if ($storeId === '' || $signatureKey === '' || $merTxnid === '') {
             return null;
@@ -175,7 +263,7 @@ class PaymentVerificationUtility
 
     public function verifyPaystack(string $reference): ?array
     {
-        $secretKey = trim((string) env('PAYSTACK_SECRET_KEY', ''));
+        $secretKey = trim((string) (config('services.paystack.secret_key') ?: env('PAYSTACK_SECRET_KEY', '')));
         if ($secretKey === '' || $reference === '') {
             return null;
         }
@@ -205,8 +293,8 @@ class PaymentVerificationUtility
 
     public function verifyRazorpay(string $paymentId): ?array
     {
-        $key = trim((string) env('RAZOR_KEY', ''));
-        $secret = trim((string) env('RAZOR_SECRET', ''));
+        $key = trim((string) (config('services.razorpay.key') ?: env('RAZOR_KEY', '')));
+        $secret = trim((string) (config('services.razorpay.secret') ?: env('RAZOR_SECRET', '')));
         if ($key === '' || $secret === '' || $paymentId === '') {
             return null;
         }
@@ -235,8 +323,8 @@ class PaymentVerificationUtility
 
     public function verifyIyzico(string $token): ?array
     {
-        $apiKey = trim((string) env('IYZICO_API_KEY', ''));
-        $secretKey = trim((string) env('IYZICO_SECRET_KEY', ''));
+        $apiKey = trim((string) (config('services.iyzico.api_key') ?: env('IYZICO_API_KEY', '')));
+        $secretKey = trim((string) (config('services.iyzico.secret_key') ?: env('IYZICO_SECRET_KEY', '')));
         if ($apiKey === '' || $secretKey === '' || $token === '') {
             return null;
         }

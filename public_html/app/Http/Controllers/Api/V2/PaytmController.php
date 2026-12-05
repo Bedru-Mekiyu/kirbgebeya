@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api\V2;
 
 use App\Models\CombinedOrder;
+use App\Models\SellerPackage;
 use App\Models\User;
+use App\Utility\PaymentVerificationUtility;
 use Illuminate\Http\Request;
 use PaytmWallet;
 
@@ -23,97 +25,68 @@ class PaytmController extends Controller
         }
 
 
-        $user = User::find($request->user_id);
+        $user = User::findOrFail($request->user_id);
+        $verifier = app(PaymentVerificationUtility::class);
+        $ctxToken = $verifier->encodeSignedContext([
+            'payment_type' => $payment_type,
+            'combined_order_id' => $combined_order_id,
+            'user_id' => $user_id,
+            'package_id' => $package_id,
+        ]);
 
         if ($payment_type == 'cart_payment') {
-            $combined_order = CombinedOrder::find($combined_order_id);
+            $combined_order = CombinedOrder::findOrFail($combined_order_id);
             $amount = floatval($combined_order->grand_total);
-
-            $payment = PaytmWallet::with('receive');
-            $payment->prepare([
-                'order' => rand(10000, 99999),
-                'user' => $user->id,
-                'mobile_number' => $user->phone,
-                'email' => $user->email,
-                'amount' => $amount,
-                'callback_url' => route(
-                    'api.paytm.callback',
-                    [
-                        "payment_type" => $payment_type,
-                        "combined_order_id" => $combined_order_id,
-                        "amount" => $amount,
-                        "user_id" => $user_id
-                    ]
-                )
-
-            ]);
-
-            return $payment->receive();
         } elseif ($payment_type == 'wallet_payment') {
-            $amount = $amount;
-            $payment = PaytmWallet::with('receive');
-            $payment->prepare([
-                'order' => rand(10000, 99999),
-                'user' => $user->id,
-                'mobile_number' => $user->phone,
-                'email' => $user->email,
-                'amount' => $amount,
-                'callback_url' => route(
-                    'api.paytm.callback',
-                    [
-                        "payment_type" => $payment_type,
-                        "combined_order_id" => $combined_order_id,
-                        "amount" => $amount,
-                        "user_id" => $user_id
-                    ]
-                )
-            ]);
-            return $payment->receive();
+            $amount = floatval($amount);
         } elseif ($payment_type == 'seller_package_payment') {
-            $amount = $amount;
-            $payment = PaytmWallet::with('receive');
-            $payment->prepare([
-                'order' => rand(10000, 99999),
-                'user' => $user->id,
-                'mobile_number' => $user->phone,
-                'email' => $user->email,
-                'amount' => $amount,
-                'callback_url' => route(
-                    'api.paytm.callback',
-                    [
-                        "payment_type" => $payment_type,
-                        "combined_order_id" => $combined_order_id,
-                        "amount" => $amount,
-                        "user_id" => $user_id,
-                        "package_id" => $package_id,
-                    ]
-                )
-            ]);
-            return $payment->receive();
+            $package = SellerPackage::findOrFail($package_id);
+            $amount = floatval($package->amount);
+        } else {
+            return response()->json(['result' => false, 'message' => translate('Invalid payment type')], 400);
         }
+
+        $payment = PaytmWallet::with('receive');
+        $payment->prepare([
+            'order' => rand(10000, 99999),
+            'user' => $user->id,
+            'mobile_number' => $user->phone,
+            'email' => $user->email,
+            'amount' => $amount,
+            'callback_url' => route('api.paytm.callback', ['ctx' => $ctxToken]),
+        ]);
+
+        return $payment->receive();
     }
 
     public function callback(Request $request)
     {
-        $transaction = PaytmWallet::with('receive');
+        $verifier = app(PaymentVerificationUtility::class);
+        $ctx = $verifier->decodeSignedContext($request->query('ctx'));
+        if ($ctx === null) {
+            return response()->json(['result' => false, 'message' => translate('Invalid or expired callback signature')], 403);
+        }
 
-        $response = $transaction->response(); // To get raw response as array
-        //Check out response parameters sent by paytm here -> http://paywithpaytm.com/developer/paytm_api_doc?target=interpreting-response-sent-by-paytm
+        $transaction = PaytmWallet::with('receive');
+        $response = $transaction->response();
 
         if ($transaction->isSuccessful()) {
+            $txId = (string) ($response['TXNID'] ?? $response['ORDERID'] ?? '');
+            $verifiedAmount = (float) ($response['TXNAMOUNT'] ?? 0);
 
-            if ($request->payment_type == 'cart_payment') {
-                checkout_done($request->combined_order_id, json_encode($response));
-            }
-
-            if ($request->payment_type == 'wallet_payment') {
-                wallet_payment_done($request->user_id, $request->amount, 'Paytm', json_encode($response));
-            }
-            if ($request->payment_type == 'seller_package_payment') {
-                seller_purchase_payment_done($request->user_id, $request->package_id, $request->amount, 'Paytm', json_encode($response));
-            }
-
-            return response()->json(['result' => true, 'message' => translate("Payment is successful")]);
+            return $verifier->settleVerifiedApiPayment(
+                'Paytm',
+                'paytm:' . $txId,
+                $txId,
+                (string) ($ctx['payment_type'] ?? ''),
+                isset($ctx['user_id']) ? (int) $ctx['user_id'] : null,
+                $verifiedAmount,
+                $ctx['combined_order_id'] ?? null,
+                $ctx['package_id'] ?? null,
+                json_encode($response)
+            );
         }
+
+        return response()->json(['result' => false, 'message' => translate("Payment failed")], 400);
     }
 }

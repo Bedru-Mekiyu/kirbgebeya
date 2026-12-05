@@ -22,7 +22,19 @@ class RefundRequestController extends Controller
 
     public function send(Request $request)
     {
-        $order_detail = OrderDetail::where('id', $request->id)->first();
+        $order_detail = OrderDetail::with('order')->where('id', $request->id)->first();
+        if (!$order_detail || !$order_detail->order) {
+            return response()->json([
+                'success' => false,
+                'message' => translate('Order detail not found')
+            ], 404);
+        }
+        if ((int) $order_detail->order->user_id !== (int) auth()->id()) {
+            return response()->json([
+                'success' => false,
+                'message' => translate('Unauthorized')
+            ], 403);
+        }
         $refund = new RefundRequest;
         $refund->user_id = auth()->user()->id;
         $refund->order_id = $order_detail->order_id;

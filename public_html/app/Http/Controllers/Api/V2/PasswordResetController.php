@@ -64,10 +64,18 @@ class PasswordResetController extends Controller
             ], 422);
         }
 
-        $user = User::whereNotNull('verification_code')
+        $query = User::whereNotNull('verification_code')
             ->where('verification_code', '!=', '')
-            ->where('verification_code', $code)
-            ->first();
+            ->where('verification_code', $code);
+
+        if ($request->filled('email_or_phone')) {
+            $identifier = trim((string) $request->email_or_phone);
+            $query->where(function ($q) use ($identifier) {
+                $q->where('email', $identifier)->orWhere('phone', $identifier);
+            });
+        }
+
+        $user = $query->first();
 
         if ($user != null && hash_equals((string) $user->verification_code, $code)) {
             $user->verification_code = null;

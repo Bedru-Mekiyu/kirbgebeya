@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Api\V2;
 
 use App\Models\CustomerPackage;
+use App\Models\SellerPackage;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CustomerPackageController;
 use App\Http\Controllers\WalletController;
 use App\Models\CombinedOrder;
+use App\Utility\PaymentVerificationUtility;
 use Illuminate\Http\Request;
 use PayPalCheckoutSdk\Core\PayPalHttpClient;
 use PayPalCheckoutSdk\Core\ProductionEnvironment;
@@ -21,8 +23,8 @@ class PaypalController extends Controller
     {
         // Creating an environment
 
-        $clientId = env('PAYPAL_CLIENT_ID');
-        $clientSecret = env('PAYPAL_CLIENT_SECRET');
+        $clientId = config('services.paypal.client_id') ?: env('PAYPAL_CLIENT_ID');
+        $clientSecret = config('services.paypal.client_secret') ?: env('PAYPAL_CLIENT_SECRET');
 
         if (get_setting('paypal_sandbox') == 1) {
             $environment = new SandboxEnvironment($clientId, $clientSecret);
@@ -31,28 +33,29 @@ class PaypalController extends Controller
         }
         $client = new PayPalHttpClient($environment);
 
+        $packageId = isset($request->package_id) ? $request->package_id : 0;
         if ($request->payment_type == 'cart_payment') {
-            $combined_order = CombinedOrder::find($request->combined_order_id);
+            $combined_order = CombinedOrder::findOrFail($request->combined_order_id);
             $amount = $combined_order->grand_total;
         } elseif ($request->payment_type == 'wallet_payment') {
             $amount = $request->amount;
-        }
-        elseif ($request->payment_type == 'seller_package_payment') {
-            $amount = $request->amount;
-        }
-        elseif ($request->payment_type == 'customer_package_payment') {
-            $amount = $request->amount;
+        } elseif ($request->payment_type == 'seller_package_payment') {
+            $package = SellerPackage::findOrFail($packageId);
+            $amount = $package->amount;
+        } elseif ($request->payment_type == 'customer_package_payment') {
+            $package = CustomerPackage::findOrFail($packageId);
+            $amount = $package->amount;
+        } else {
+            return response()->json(['result' => false, 'url' => '', 'message' => translate('Invalid payment type')], 400);
         }
 
-        $data = array();
-        $data['payment_type'] = $request->payment_type;
-        $data['combined_order_id'] = $request->combined_order_id;
-        $data['amount'] = $request->amount;
-        $data['user_id'] = $request->user_id;
-        $data['package_id'] = 0;
-        if(isset($request->package_id)) {
-            $data['package_id'] = $request->package_id;
-        }
+        $verifier = app(PaymentVerificationUtility::class);
+        $ctxToken = $verifier->encodeSignedContext([
+            'payment_type' => $request->payment_type,
+            'combined_order_id' => $request->combined_order_id,
+            'user_id' => $request->user_id,
+            'package_id' => $packageId,
+        ]);
 
         $order_create_request = new OrdersCreateRequest();
         $order_create_request->prefer('return=representation');
@@ -67,7 +70,7 @@ class PaypalController extends Controller
             ]],
             "application_context" => [
                 "cancel_url" => route('api.paypal.cancel'),
-                "return_url" => route('api.paypal.done', $data),
+                "return_url" => route('api.paypal.done', ['ctx' => $ctxToken]),
             ]
         ];
 
@@ -90,10 +93,14 @@ class PaypalController extends Controller
 
     public function getDone(Request $request)
     {
-        //dd($request->all());
-        // Creating an environment
-        $clientId = env('PAYPAL_CLIENT_ID');
-        $clientSecret = env('PAYPAL_CLIENT_SECRET');
+        $verifier = app(PaymentVerificationUtility::class);
+        $ctx = $verifier->decodeSignedContext($request->query('ctx'));
+        if ($ctx === null) {
+            return response()->json(['result' => false, 'message' => translate('Invalid or expired callback signature')], 403);
+        }
+
+        $clientId = config('services.paypal.client_id') ?: env('PAYPAL_CLIENT_ID');
+        $clientSecret = config('services.paypal.client_secret') ?: env('PAYPAL_CLIENT_SECRET');
 
         if (get_setting('paypal_sandbox') == 1) {
             $environment = new SandboxEnvironment($clientId, $clientSecret);
@@ -102,37 +109,33 @@ class PaypalController extends Controller
         }
         $client = new PayPalHttpClient($environment);
 
-        // $response->result->id gives the orderId of the order created above
-
         $ordersCaptureRequest = new OrdersCaptureRequest($request->token);
         $ordersCaptureRequest->prefer('return=representation');
         try {
-            // Call API with your client and get a response for your call
             $response = $client->execute($ordersCaptureRequest);
-
-            // If call returns body in response, you can get the deserialized version from the result attribute of the response
-
-            if ($request->payment_type == 'cart_payment') {
-
-                checkout_done($request->combined_order_id, json_encode($response));
+            $result = $response->result ?? null;
+            if (!$result || strtoupper((string) ($result->status ?? '')) !== 'COMPLETED') {
+                return response()->json(['result' => false, 'message' => translate("Payment failed")], 400);
             }
 
-            if ($request->payment_type == 'wallet_payment') {
+            $orderId = (string) ($result->id ?? $request->token);
+            $captureAmount = $result->purchase_units[0]->payments->captures[0]->amount->value
+                ?? ($result->purchase_units[0]->amount->value ?? 0);
+            $verifiedAmount = (float) $captureAmount;
 
-                wallet_payment_done($request->user_id, $request->amount, 'Paypal', json_encode($response));
-            }
-
-            if ($request->payment_type == 'seller_package_payment') {
-                seller_purchase_payment_done($request->user_id, $request->package_id, $request->amount, 'Paypal', json_encode($response));
-            }
-
-            if ($request->payment_type == 'customer_package_payment') {
-                customer_purchase_payment_done($request->user_id, $request->package_id);
-            }
-
-            return response()->json(['result' => true, 'message' => translate("Payment is successful")]);
+            return $verifier->settleVerifiedApiPayment(
+                'Paypal',
+                'paypal:' . $orderId,
+                $orderId,
+                (string) ($ctx['payment_type'] ?? ''),
+                isset($ctx['user_id']) ? (int) $ctx['user_id'] : null,
+                $verifiedAmount,
+                $ctx['combined_order_id'] ?? null,
+                $ctx['package_id'] ?? null,
+                json_encode($response)
+            );
         } catch (\Exception $ex) {
-            return response()->json(['result' => false, 'message' => translate("Payment failed")]);
+            return response()->json(['result' => false, 'message' => translate("Payment failed")], 400);
         }
     }
 

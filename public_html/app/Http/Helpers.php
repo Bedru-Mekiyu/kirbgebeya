@@ -88,7 +88,7 @@ if (!function_exists('areActiveRoutesHome')) {
 if (!function_exists('default_language')) {
     function default_language()
     {
-        return env("DEFAULT_LANGUAGE");
+        return config('app.default_language', 'en');
     }
 }
 
@@ -855,7 +855,7 @@ function translate($key, $lang = null, $addslashes = false)
     }
 
     // return default lang if session lang not found
-    $default_lang = env('DEFAULT_LANGUAGE', 'en');
+    $default_lang = config('app.default_language', 'en');
     if (!isset($cached_translations[$default_lang])) {
         $cached_translations[$default_lang] = Cache::rememberForever("translations-{$default_lang}", function () use ($default_lang) {
             return Translation::where('lang', $default_lang)->pluck('lang_value', 'lang_key')->toArray();
@@ -1273,8 +1273,10 @@ if (!function_exists('getBaseURL')) {
 if (!function_exists('getFileBaseURL')) {
     function getFileBaseURL()
     {
-        if (env('FILESYSTEM_DRIVER') != 'local') {
-            return env(Str::upper(env('FILESYSTEM_DRIVER')) . '_URL') . '/';
+        $driver = (string) config('filesystems.default', 'local');
+        if ($driver !== 'local') {
+            $url = config("filesystems.disks.{$driver}.url") ?: env(Str::upper($driver) . '_URL');
+            return rtrim((string) $url, '/') . '/';
         }
 
         return getBaseURL() . 'public/';

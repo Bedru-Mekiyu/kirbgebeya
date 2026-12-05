@@ -15,6 +15,7 @@ use App\Http\Controllers\WalletController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\SellerPackageController;
 use App\Http\Controllers\CustomerPackageController;
+use App\Utility\PaymentVerificationUtility;
 
 class PaystackController extends Controller
 {
@@ -92,49 +93,53 @@ class PaystackController extends Controller
         $payment = Paystack::getPaymentData();
 
         if ($payment['data']['metadata'] && $payment['data']['metadata']['custom_fields']) {
-            $payment_type = $payment['data']['metadata']['custom_fields']['payment_type'];
-            if ($payment_type == 'cart_payment') {
-                $payment_detalis = json_encode($payment);
-                if (!empty($payment['data']) && $payment['data']['status'] == 'success') {
-                    Auth::login(User::where('email', $payment['data']['customer']['email'])->first());
-                    return (new CheckoutController)->checkout_done($payment['data']['metadata']['custom_fields']['combined_order_id'], $payment_detalis);
+            $payment_type = (string) $payment['data']['metadata']['custom_fields']['payment_type'];
+            $reference = (string) ($payment['data']['reference'] ?? '');
+            $verifiedAmount = ((float) ($payment['data']['amount'] ?? 0)) / 100;
+            $payment_detalis = json_encode($payment);
+            $verifier = app(PaymentVerificationUtility::class);
+
+            if (!empty($payment['data']) && ($payment['data']['status'] ?? null) === 'success') {
+                $customFields = $payment['data']['metadata']['custom_fields'];
+                $combinedOrderId = $customFields['combined_order_id'] ?? null;
+                $packageData = [
+                    'customer_package_id' => $customFields['customer_package_id'] ?? null,
+                    'seller_package_id' => $customFields['seller_package_id'] ?? null,
+                    'payment_method' => $customFields['payment_method'] ?? 'paystack',
+                    'amount' => $verifiedAmount,
+                ];
+
+                if (!$verifier->claimAndVerifyWebTransaction(
+                    'web_paystack:' . $reference,
+                    $payment_type,
+                    $verifiedAmount,
+                    $combinedOrderId,
+                    $packageData
+                )) {
+                    flash(translate('Payment verification failed'))->error();
+                    return redirect()->route('home');
                 }
-                Session::forget('combined_order_id');
-                flash(translate('Payment cancelled'))->success();
-                return redirect()->route('home');
-            } elseif ($payment_type == 'wallet_payment') {
-                $payment_detalis = json_encode($payment);
-                if (!empty($payment['data']) && $payment['data']['status'] == 'success') {
-                    $payment_data['amount'] = $payment['data']['amount'] / 100;
-                    $payment_data['payment_method'] = $payment['data']['metadata']['custom_fields']['payment_method'];
-                    Auth::login(User::where('email', $payment['data']['customer']['email'])->first());
-                    return (new WalletController)->wallet_payment_done($payment_data, $payment_detalis);
+
+                $user = User::where('email', $payment['data']['customer']['email'] ?? '')->first();
+                if ($user) {
+                    Auth::login($user);
                 }
-                Session::forget('payment_data');
-                flash(translate('Payment cancelled'))->success();
-                return redirect()->route('home');
-            } elseif ($payment_type == 'customer_package_payment') {
-                $payment_detalis = json_encode($payment);
-                if (!empty($payment['data']) && $payment['data']['status'] == 'success') {
-                    $payment_data['customer_package_id'] = $payment['data']['metadata']['custom_fields']['customer_package_id'];
-                    Auth::login(User::where('email', $payment['data']['customer']['email'])->first());
-                    return (new CustomerPackageController)->purchase_payment_done($payment_data, $payment);
+
+                if ($payment_type == 'cart_payment') {
+                    return (new CheckoutController)->checkout_done($combinedOrderId, $payment_detalis);
+                } elseif ($payment_type == 'wallet_payment') {
+                    return (new WalletController)->wallet_payment_done($packageData, $payment_detalis);
+                } elseif ($payment_type == 'customer_package_payment') {
+                    return (new CustomerPackageController)->purchase_payment_done($packageData, $payment);
+                } elseif ($payment_type == 'seller_package_payment') {
+                    return (new SellerPackageController)->purchase_payment_done($packageData, $payment_detalis);
                 }
-                Session::forget('payment_data');
-                flash(translate('Payment cancelled'))->success();
-                return redirect()->route('home');
-            } elseif ($payment_type == 'seller_package_payment') {
-                $payment_detalis = json_encode($payment);
-                if (!empty($payment['data']) && $payment['data']['status'] == 'success') {
-                    $payment_data['seller_package_id'] = $payment['data']['metadata']['custom_fields']['seller_package_id'];
-                    $payment_data['payment_method'] = $payment['data']['metadata']['custom_fields']['payment_method'];
-                    Auth::login(User::where('email', $payment['data']['customer']['email'])->first());
-                    return (new SellerPackageController)->purchase_payment_done($payment_data, $payment_detalis);
-                }
-                Session::forget('payment_data');
-                flash(translate('Payment cancelled'))->success();
-                return redirect()->route('home');
             }
+
+            Session::forget('combined_order_id');
+            Session::forget('payment_data');
+            flash(translate('Payment cancelled'))->success();
+            return redirect()->route('home');
         }
         // for mobile app
         else {

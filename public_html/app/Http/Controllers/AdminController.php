@@ -19,6 +19,25 @@ use DB;
 class AdminController extends Controller
 {
     /**
+     * Map user-supplied interval_type strictly to an allowlisted SQL interval keyword.
+     */
+    private function resolveAllowedInterval($intervalType): ?string
+    {
+        if (!is_string($intervalType)) {
+            return null;
+        }
+
+        $map = [
+            'day' => 'DAY',
+            'week' => 'WEEK',
+            'month' => 'MONTH',
+            'year' => 'YEAR',
+        ];
+
+        return $map[strtolower(trim($intervalType))] ?? null;
+    }
+
+    /**
      * Show the admin dashboard.
      *
      * @return \Illuminate\Http\Response
@@ -156,6 +175,9 @@ class AdminController extends Controller
 
     public function top_category_products_section(Request $request)
     {
+        $interval = $this->resolveAllowedInterval($request->interval_type);
+        $intervalClause = $interval ? "created_at >= DATE_SUB(NOW(), INTERVAL 1 {$interval}) AND " : '';
+
         $top_categories_products = DB::table(DB::raw('(SELECT products.id product_id, products.name product_name, products.slug product_slug, products.auction_product, products.category_id,
                                                         `products`.`thumbnail_img` as `product_thumbnail_img`, od.sales, od.total, od.created_at order_detail_created, 
                                                         categories.name AS category_name,
@@ -165,8 +187,7 @@ class AdminController extends Controller
                                                 INNER JOIN (
                                                 SELECT product_id, SUM(quantity) sales, SUM(price + tax) AS total, created_at
                                                 FROM order_details
-                                                WHERE ' . ($request->interval_type == 'all' ?: 'created_at >= DATE_SUB(NOW(), INTERVAL 1 ' . $request->interval_type . ')') . '
-                                                AND order_details.delivery_status = "delivered"
+                                                WHERE ' . $intervalClause . 'order_details.delivery_status = "delivered"
                                                 GROUP BY product_id
                                                 )  od ON od.product_id = products.id
                                                 LEFT JOIN categories ON products.category_id = categories.id
@@ -198,9 +219,7 @@ class AdminController extends Controller
             ->leftJoin('categories', 'products.category_id', '=', 'categories.id')
             ->where('orders.delivery_status', '=', 'delivered')
             ->whereRaw('products.added_by = "admin"');
-        $allowedIntervals = ['day', 'week', 'month', 'year'];
-        if ($request->interval_type != 'all' && in_array(strtolower($request->interval_type), $allowedIntervals)) {
-            $interval = strtoupper($request->interval_type);
+        if ($interval = $this->resolveAllowedInterval($request->interval_type)) {
             $inhouse_top_category_query->where('orders.created_at', '>=', DB::raw('DATE_SUB(NOW(), INTERVAL 1 ' . $interval . ')'));
         }
         $inhouse_top_categories = $inhouse_top_category_query->groupBy('categories.name')
@@ -221,9 +240,7 @@ class AdminController extends Controller
             ->where('orders.delivery_status', '=', 'delivered')
             ->where('products.brand_id', '!=', null)
             ->whereRaw('products.added_by = "admin"');
-        $allowedIntervals = ['day', 'week', 'month', 'year'];
-        if ($request->interval_type != 'all' && in_array(strtolower($request->interval_type), $allowedIntervals)) {
-            $interval = strtoupper($request->interval_type);
+        if ($interval = $this->resolveAllowedInterval($request->interval_type)) {
             $inhouse_top_brand_query->where('orders.created_at', '>=', DB::raw('DATE_SUB(NOW(), INTERVAL 1 ' . $interval . ')'));
         }
         $inhouse_top_brands = $inhouse_top_brand_query->groupBy('brands.name')
@@ -267,9 +284,8 @@ class AdminController extends Controller
             ->where('orders.delivery_status', 'delivered')
             ->groupBy('orders.seller_id')
             ->orderBy('sale', 'desc');
-        $allowedIntervals = ['day', 'week', 'month', 'year'];
-        if ($request->interval_type != 'all' && in_array(strtolower($request->interval_type), $allowedIntervals)) {
-            $interval = strtoupper($request->interval_type);
+        $interval = $this->resolveAllowedInterval($request->interval_type);
+        if ($interval) {
             $new_top_sellers_query->where('orders.created_at', '>=', DB::raw('DATE_SUB(NOW(), INTERVAL 1 ' . $interval . ')'));
         }
 
@@ -283,8 +299,7 @@ class AdminController extends Controller
                 ->where('order_details.delivery_status', 'delivered')
                 ->where('products.approved', 1)
                 ->where('products.published', 1);
-            if ($request->interval_type != 'all' && in_array(strtolower($request->interval_type), $allowedIntervals)) {
-                $interval = strtoupper($request->interval_type);
+            if ($interval) {
                 $products_query->where('order_details.created_at', '>=', DB::raw('DATE_SUB(NOW(), INTERVAL 1 ' . $interval . ')'));
             }
             $products_query->groupBy('product_id')
@@ -306,6 +321,9 @@ class AdminController extends Controller
 
     public function top_brands_products_section(Request $request)
     {
+        $interval = $this->resolveAllowedInterval($request->interval_type);
+        $intervalClause = $interval ? "created_at >= DATE_SUB(NOW(), INTERVAL 1 {$interval}) AND " : '';
+
         $top_brands_products = DB::table(DB::raw('(SELECT products.id product_id, products.name product_name, products.slug product_slug, products.auction_product, products.brand_id,
                                                         `products`.`thumbnail_img` as `product_thumbnail_img`, od.sales, od.total, brands.name AS brand_name,
                                                         `brands`.`logo`,
@@ -314,8 +332,7 @@ class AdminController extends Controller
                                             INNER JOIN (
                                                 SELECT product_id, SUM(quantity) sales, SUM(price + tax) AS total, created_at
                                                 FROM order_details
-                                                WHERE ' . ($request->interval_type == 'all' ?: 'created_at >= DATE_SUB(NOW(), INTERVAL 1 ' . $request->interval_type . ')') . '
-                                                AND order_details.delivery_status = "delivered"
+                                                WHERE ' . $intervalClause . 'order_details.delivery_status = "delivered"
                                                 GROUP BY product_id
                                             )  od ON od.product_id = products.id
                                             LEFT JOIN brands ON products.brand_id = brands.id

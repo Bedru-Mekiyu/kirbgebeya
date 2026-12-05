@@ -11,6 +11,19 @@ class OfflinePaymentController extends Controller
     public function submit(Request $request)
     {
         $order = Order::find($request->order_id);
+        if (!$order) {
+            return response()->json([
+                'result' => false,
+                'message' => translate('Order not found')
+            ], 404);
+        }
+
+        if ((int) $order->user_id !== (int) auth()->id()) {
+            return response()->json([
+                'result' => false,
+                'message' => translate('Unauthorized')
+            ], 403);
+        }
 
         if($request->name != null && $request->amount != null && $request->trx_id != null){
             $data['name']   = $request->name;

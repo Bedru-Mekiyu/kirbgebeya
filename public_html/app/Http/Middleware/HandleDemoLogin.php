@@ -16,7 +16,8 @@ class HandleDemoLogin
      */
     public function handle(Request $request, Closure $next)
     {
-        if (env("DEMO_MODE") == "On" &&  (explode("/",$_SERVER["PHP_SELF"])[1] != "ecommerce")){
+        $phpSelfParts = explode("/", (string) ($_SERVER["PHP_SELF"] ?? ''));
+        if (config('app.demo_mode') == "On" && (($phpSelfParts[1] ?? '') != "ecommerce")) {
             return redirect()->route('handleDemoLogin');
         }
 

@@ -10,6 +10,7 @@ use App\Http\Controllers\CustomerPackageController;
 use App\Http\Controllers\SellerPackageController;
 use App\Http\Controllers\WalletController;
 use App\Models\CombinedOrder;
+use App\Utility\PaymentVerificationUtility;
 use Session;
 use Auth;
 use Exception;
@@ -89,33 +90,46 @@ class FlutterwaveController extends Controller
             $transactionID = Flutterwave::getTransactionIDFromCallback();
             $data = Flutterwave::verifyTransaction($transactionID);
 
-            try{
-                $payment = $data['data'];
-                $payment_type = Session::get('payment_type');
+            try {
+                $payment = $data['data'] ?? null;
+                $payment_type = (string) Session::get('payment_type');
+                $paymentData = Session::get('payment_data');
+                $combinedOrderId = session()->get('combined_order_id');
 
-                if($payment['status'] == "successful"){
+                if (is_array($payment) && ($payment['status'] ?? null) === 'successful') {
+                    $txId = (string) ($payment['id'] ?? $transactionID);
+                    $verifiedAmount = (float) ($payment['amount'] ?? 0);
+                    $verifier = app(PaymentVerificationUtility::class);
+
+                    if (!$verifier->claimAndVerifyWebTransaction(
+                        'web_flutterwave:' . $txId,
+                        $payment_type,
+                        $verifiedAmount,
+                        $combinedOrderId,
+                        is_array($paymentData) ? $paymentData : null
+                    )) {
+                        flash(translate('Payment verification failed'))->error();
+                        return redirect()->route('home');
+                    }
+
                     if ($payment_type == 'cart_payment') {
-                        $checkoutController = new CheckoutController;
-                        return $checkoutController->checkout_done(session()->get('combined_order_id'), json_encode($payment));
+                        return (new CheckoutController)->checkout_done($combinedOrderId, json_encode($payment));
                     }
 
                     if ($payment_type == 'wallet_payment') {
-                        $walletController = new WalletController;
-                        return $walletController->wallet_payment_done(session()->get('payment_data'), json_encode($payment));
+                        $paymentData['amount'] = $verifiedAmount;
+                        return (new WalletController)->wallet_payment_done($paymentData, json_encode($payment));
                     }
 
                     if ($payment_type == 'customer_package_payment') {
-                        $customer_package_controller = new CustomerPackageController;
-                        return $customer_package_controller->purchase_payment_done(session()->get('payment_data'), json_encode($payment));
+                        return (new CustomerPackageController)->purchase_payment_done($paymentData, json_encode($payment));
                     }
 
                     if ($payment_type == 'seller_package_payment') {
-                        $seller_package_controller = new SellerPackageController;
-                        return $seller_package_controller->purchase_payment_done(session()->get('payment_data'), json_encode($payment));
+                        return (new SellerPackageController)->purchase_payment_done($paymentData, json_encode($payment));
                     }
                 }
-            }
-            catch(Exception $e){
+            } catch (Exception $e) {
                 //dd($e);
             }
         }

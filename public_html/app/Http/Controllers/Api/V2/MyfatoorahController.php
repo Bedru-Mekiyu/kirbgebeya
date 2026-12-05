@@ -12,6 +12,7 @@ use App\Models\CombinedOrder;
 use App\Models\CustomerPackage;
 use App\Models\SellerPackage;
 use App\Models\User;
+use App\Utility\PaymentVerificationUtility;
 use Illuminate\Http\Request;
 use Session;
 use Redirect;
@@ -102,25 +103,33 @@ class MyfatoorahController extends Controller
         $this->ensureMfObj();
         try {
             $response = $this->mfObj->getPaymentStatus(request('paymentId'), 'PaymentId');
-            if ($response->InvoiceStatus == 'Paid') {
-                $customerReference = explode("-", $response->CustomerReference);
-                $payment_type = $customerReference[0];
+            if ($response && ($response->InvoiceStatus ?? null) === 'Paid') {
+                $customerReference = explode("-", (string) ($response->CustomerReference ?? ''));
+                $payment_type = (string) ($customerReference[0] ?? '');
+                $invoiceId = (string) ($response->InvoiceId ?? request('paymentId') ?? '');
+                $verifiedAmount = isset($response->InvoiceValue)
+                    ? (float) $response->InvoiceValue
+                    : (float) preg_replace('/[^0-9.]/', '', (string) ($response->InvoiceDisplayValue ?? '0'));
 
-                if ($payment_type == 'cart_payment') {
-                    checkout_done($customerReference[1], json_encode($response));
-                } elseif ($payment_type == 'wallet_payment') {
+                $combinedOrderId = $payment_type === 'cart_payment' ? ($customerReference[1] ?? null) : null;
+                $packageId = in_array($payment_type, ['customer_package_payment', 'seller_package_payment'], true)
+                    ? ($customerReference[1] ?? null)
+                    : null;
+                $userId = isset($customerReference[2]) ? (int) $customerReference[2] : null;
 
-                    wallet_payment_done($customerReference[2], $customerReference[1], 'My Fatoorah', json_encode($response));
-                } elseif ($payment_type == 'customer_package_payment') {
-                    customer_purchase_payment_done($customerReference[2], $customerReference[1]);
-                } elseif ($payment_type == 'seller_package_payment') {
-
-                    seller_purchase_payment_done($customerReference[2], $customerReference[1], $response->InvoiceDisplayValue, 'My Fatoorah', json_encode($response));
-                }
-
-                return response()->json(['result' => true, 'message' => translate("Payment is successful")]);
+                return app(PaymentVerificationUtility::class)->settleVerifiedApiPayment(
+                    'My Fatoorah',
+                    'myfatoorah:' . $invoiceId,
+                    $invoiceId,
+                    $payment_type,
+                    $userId,
+                    $verifiedAmount,
+                    $combinedOrderId,
+                    $packageId,
+                    json_encode($response)
+                );
             } else {
-                return response()->json(['result' => false, 'message' => translate("Payment failed or got cancelled")]);
+                return response()->json(['result' => false, 'message' => translate("Payment failed or got cancelled")], 400);
             }
         } catch (\Exception $e) {
             return response()->json(['result' => false, 'message' => translate("Payment failed or got cancelled")]);

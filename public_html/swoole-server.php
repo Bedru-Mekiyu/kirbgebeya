@@ -149,12 +149,18 @@ $server->on('Request', function (SwooleRequest $swReq, SwooleResponse $swRes) us
         $sessionStore->setId('');
         $sessionStore->replace([]);
     }
+    if ($app->resolved('cookie')) {
+        $app['cookie']->flushQueuedCookies();
+    }
     if ($app->resolved('view')) {
         $app['view']->share('errors', new ViewErrorBag());
     }
 
-    // Reconnect MySQL/MariaDB if an idle worker connection dropped.
+    // Reconnect MySQL/MariaDB if an idle worker connection dropped, and clean up any dangling tx.
     try {
+        while (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
         DB::connection()->getPdo();
     } catch (\Throwable $e) {
         DB::purge();
@@ -201,6 +207,12 @@ $server->on('Request', function (SwooleRequest $swReq, SwooleResponse $swRes) us
     }
 
     $kernel->terminate($illuminateRequest, $illuminateResponse);
+    if ($app->resolved('cookie')) {
+        $app['cookie']->flushQueuedCookies();
+    }
+    while (DB::transactionLevel() > 0) {
+        DB::rollBack();
+    }
     $app->forgetScopedInstances();
 });
 

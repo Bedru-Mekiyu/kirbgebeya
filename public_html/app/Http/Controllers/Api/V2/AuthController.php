@@ -274,44 +274,51 @@ class AuthController extends Controller
             $social_user_details = $social_user->userFromToken($request->access_token);
         }
 
-        if ($social_user_details == null) {
+        if ($social_user_details == null || empty($social_user_details->id)) {
             return response()->json(['result' => false, 'message' => translate('No social account matches'), 'user' => null]);
         }
 
-        $existingUserByProviderId = User::where('provider_id', $request->provider)->first();
+        $socialId = (string) $social_user_details->id;
+        $existingUserByProviderId = User::where('provider_id', $socialId)->first();
 
         if ($existingUserByProviderId) {
-            $existingUserByProviderId->access_token = $social_user_details->token;
+            if ($existingUserByProviderId->banned) {
+                return response()->json(['result' => false, 'message' => translate('User is banned'), 'user' => null], 401);
+            }
+            $existingUserByProviderId->access_token = $social_user_details->token ?? null;
             if ($request->social_provider == 'apple') {
-                $existingUserByProviderId->refresh_token = $social_user_details->refreshToken;
-                if (!isset($social_user->user['is_private_email'])) {
+                $existingUserByProviderId->refresh_token = $social_user_details->refreshToken ?? null;
+                if (!isset($social_user->user['is_private_email']) && !empty($social_user_details->email)) {
                     $existingUserByProviderId->email = $social_user_details->email;
                 }
             }
             $existingUserByProviderId->save();
             return $this->loginSuccess($existingUserByProviderId);
         } else {
-            $existing_or_new_user = User::firstOrNew(
-                [['email', '!=', null], 'email' => $social_user_details->email]
-            );
+            $socialEmail = !empty($social_user_details->email) ? trim((string) $social_user_details->email) : null;
+            $existing_or_new_user = $socialEmail
+                ? User::firstOrNew(['email' => $socialEmail])
+                : new User();
 
-            $existing_or_new_user->user_type = 'customer';
-            $existing_or_new_user->provider_id = $social_user_details->id;
-
-            if (!$existing_or_new_user->exists) {
-                if ($request->social_provider == 'apple') {
-                    if ($request->name) {
-                        $existing_or_new_user->name = $request->name;
-                    } else {
-                        $existing_or_new_user->name = 'Apple User';
-                    }
-                } else {
-                    $existing_or_new_user->name = $social_user_details->name;
+            if ($existing_or_new_user->exists) {
+                if ($existing_or_new_user->banned) {
+                    return response()->json(['result' => false, 'message' => translate('User is banned'), 'user' => null], 401);
                 }
-                $existing_or_new_user->email = $social_user_details->email;
-                $existing_or_new_user->email_verified_at = date('Y-m-d H:m:s');
+                if (in_array($existing_or_new_user->user_type, ['admin', 'staff'], true)) {
+                    return response()->json(['result' => false, 'message' => translate('Unauthorized'), 'user' => null], 403);
+                }
+            } else {
+                $existing_or_new_user->user_type = 'customer';
+                if ($request->social_provider == 'apple') {
+                    $existing_or_new_user->name = $request->name ?: 'Apple User';
+                } else {
+                    $existing_or_new_user->name = $social_user_details->name ?: 'User';
+                }
+                $existing_or_new_user->email = $socialEmail;
+                $existing_or_new_user->email_verified_at = date('Y-m-d H:i:s');
             }
 
+            $existing_or_new_user->provider_id = $socialId;
             $existing_or_new_user->save();
 
             return $this->loginSuccess($existing_or_new_user);

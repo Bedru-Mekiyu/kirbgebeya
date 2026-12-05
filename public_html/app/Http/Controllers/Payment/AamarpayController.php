@@ -12,6 +12,7 @@ use App\Http\Controllers\CustomerPackageController;
 use App\Http\Controllers\SellerPackageController;
 use App\Http\Controllers\WalletController;
 use App\Http\Controllers\CheckoutController;
+use App\Utility\PaymentVerificationUtility;
 use Session;
 use Auth;
 
@@ -134,12 +135,18 @@ class AamarpayController extends Controller
 
     public function success(Request $request)
     {
-        $storeId = (string) env('AAMARPAY_STORE_ID', '');
-        $signatureKey = (string) env('AAMARPAY_SIGNATURE_KEY', '');
+        $storeId = (string) (config('services.aamarpay.store_id') ?: env('AAMARPAY_STORE_ID', ''));
+        $signatureKey = (string) (config('services.aamarpay.signature_key') ?: env('AAMARPAY_SIGNATURE_KEY', ''));
         $merTxnid = trim((string) $request->input('mer_txnid', $request->input('tran_id', '')));
 
         if ($storeId === '' || $signatureKey === '' || $merTxnid === '') {
             flash(translate('Payment verification failed'))->error();
+            return redirect()->route('home');
+        }
+
+        $verifier = app(PaymentVerificationUtility::class);
+        if ($verifier->hasProcessedTransaction('web_aamarpay:' . $merTxnid)) {
+            flash(translate('Payment already processed'))->warning();
             return redirect()->route('home');
         }
 
@@ -170,22 +177,28 @@ class AamarpayController extends Controller
             return redirect()->route('home');
         }
 
-        $payment_type = $verified['opt_a'] ?? $request->opt_a;
+        $payment_type = (string) ($verified['opt_a'] ?? $request->opt_a);
         $combined_order_id = $verified['opt_b'] ?? $request->opt_b;
         $payment_data = json_decode((string) ($verified['opt_c'] ?? $request->opt_c), true);
+        $verifiedAmount = round((float) ($verified['amount'] ?? 0), 2);
+
+        if (!$verifier->claimAndVerifyWebTransaction(
+            'web_aamarpay:' . $merTxnid,
+            $payment_type,
+            $verifiedAmount,
+            $combined_order_id,
+            is_array($payment_data) ? $payment_data : null
+        )) {
+            flash(translate('Payment verification failed'))->error();
+            return redirect()->route('home');
+        }
 
         if ($payment_type == 'cart_payment' && $combined_order_id) {
-            $combined_order = CombinedOrder::findOrFail($combined_order_id);
-            $verifiedAmount = round((float) ($verified['amount'] ?? 0), 2);
-            if ($verifiedAmount < round((float) $combined_order->grand_total, 2)) {
-                flash(translate('Payment amount mismatch'))->error();
-                return redirect()->route('home');
-            }
             return (new CheckoutController)->checkout_done($combined_order_id, json_encode($verified));
         }
 
         if ($payment_type == 'wallet_payment' && Auth::check() && is_array($payment_data)) {
-            $payment_data['amount'] = (float) ($verified['amount'] ?? $payment_data['amount'] ?? 0);
+            $payment_data['amount'] = $verifiedAmount;
             return (new WalletController)->wallet_payment_done($payment_data, json_encode($verified));
         }
 
