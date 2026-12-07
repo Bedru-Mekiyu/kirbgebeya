@@ -55,26 +55,32 @@
                 <!-- Sliders (category list moved to the "All" button in the menu bar) -->
                 <div class="home-slider slider-full kg-hero-frame">
                     @if (get_setting('home_slider_images', null, $lang) != null)
-                        <div class="aiz-carousel dots-inside-bottom" data-autoplay="true" data-infinite="true" data-autoplay-speed="5000">
-                            @php
-                                $decoded_slider_images = json_decode(get_setting('home_slider_images', null, $lang), true);
-                                $sliders = get_slider_images($decoded_slider_images);
-                                $home_slider_links = get_setting('home_slider_links', null, $lang);
-                            @endphp
-                            @foreach ($sliders as $key => $slider)
-                                @php $slide_src = get_image($slider); @endphp
-                                <div class="carousel-box">
-                                    <a href="{{ isset(json_decode($home_slider_links, true)[$key]) ? json_decode($home_slider_links, true)[$key] : '' }}"
-                                        class="kg-hero-slide" style="--kg-bg: url('{{ $slide_src }}')">
-                                        <!-- Image -->
-                                        <img class="kg-hero-img"
-                                            src="{{ $slide_src }}"
-                                            alt="{{ config('app.name') }} promo"
-                                            onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder-rect.jpg') }}';">
-                                    </a>
-                                </div>
-                            @endforeach
-                        </div>
+                        @php
+                            $decoded_slider_images = json_decode(get_setting('home_slider_images', null, $lang), true);
+                            $sliders = get_slider_images($decoded_slider_images);
+                            $home_slider_links = json_decode(get_setting('home_slider_links', null, $lang), true) ?? [];
+                            $placeholder_img = static_asset('assets/img/placeholder.jpg');
+                            $valid_sliders = $sliders->filter(function ($slider) use ($placeholder_img) {
+                                return get_image($slider) !== $placeholder_img;
+                            });
+                        @endphp
+                        @if ($valid_sliders->isNotEmpty())
+                            <div class="aiz-carousel dots-inside-bottom" data-autoplay="true" data-infinite="true" data-autoplay-speed="5000">
+                                @foreach ($valid_sliders as $key => $slider)
+                                    @php $slide_src = get_image($slider); @endphp
+                                    <div class="carousel-box">
+                                        <a href="{{ $home_slider_links[$key] ?? '' }}"
+                                            class="kg-hero-slide" style="--kg-bg: url('{{ $slide_src }}')">
+                                            <!-- Image -->
+                                            <img class="kg-hero-img"
+                                                src="{{ $slide_src }}"
+                                                alt="{{ config('app.name') }} promo"
+                                                onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder-rect.jpg') }}';">
+                                        </a>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
                     @endif
                 </div>
             </div>
@@ -181,27 +187,30 @@
     @endif
     
     <!-- Banner section 1 -->
-    @php $homeBanner1Images = get_setting('home_banner1_images', null, $lang);   @endphp
-    @if ($homeBanner1Images != null)
+    @php
+        $banner_1_items = get_valid_home_banners(
+            get_setting('home_banner1_images', null, $lang),
+            get_setting('home_banner1_links', null, $lang)
+        );
+    @endphp
+    @if (count($banner_1_items) > 0)
         <div class="mb-2 mb-md-3 mt-2 mt-md-3">
             <div class="container">
                 @php
-                    $banner_1_imags = json_decode($homeBanner1Images);
-                    $data_md = count($banner_1_imags) >= 2 ? 2 : 1;
-                    $home_banner1_links = get_setting('home_banner1_links', null, $lang);
+                    $data_md = count($banner_1_items) >= 2 ? 2 : 1;
                 @endphp
                 <div class="w-100">
                     <div class="aiz-carousel gutters-16 overflow-hidden arrow-inactive-none arrow-dark arrow-x-15"
-                        data-items="{{ count($banner_1_imags) }}" data-xxl-items="{{ count($banner_1_imags) }}"
-                        data-xl-items="{{ count($banner_1_imags) }}" data-lg-items="{{ $data_md }}"
+                        data-items="{{ count($banner_1_items) }}" data-xxl-items="{{ count($banner_1_items) }}"
+                        data-xl-items="{{ count($banner_1_items) }}" data-lg-items="{{ $data_md }}"
                         data-md-items="{{ $data_md }}" data-sm-items="1" data-xs-items="1" data-arrows="true"
                         data-dots="false">
-                        @foreach ($banner_1_imags as $key => $value)
+                        @foreach ($banner_1_items as $banner_item)
                             <div class="carousel-box overflow-hidden hov-scale-img">
-                                <a href="{{ isset(json_decode($home_banner1_links, true)[$key]) ? json_decode($home_banner1_links, true)[$key] : '' }}"
-                                    class="d-block text-reset overflow-hidden kg-banner-frame" style="--kg-bg: url('{{ uploaded_asset($value) }}')">
+                                <a href="{{ $banner_item['link'] }}"
+                                    class="d-block text-reset overflow-hidden kg-banner-frame" style="--kg-bg: url('{{ $banner_item['src'] }}')">
                                     <img src="{{ static_asset('assets/img/placeholder-rect.jpg') }}"
-                                        data-src="{{ uploaded_asset($value) }}" alt="{{ config('app.name') }} promo"
+                                        data-src="{{ $banner_item['src'] }}" alt="{{ config('app.name') }} promo"
                                         class="img-fluid lazyload w-100 has-transition"
                                         onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder-rect.jpg') }}';">
                                 </a>
@@ -277,26 +286,29 @@
     </div>
 
     <!-- Banner Section 2 -->
-    @php $homeBanner2Images = get_setting('home_banner2_images', null, $lang);   @endphp
-    @if ($homeBanner2Images != null)
+    @php
+        $banner_2_items = get_valid_home_banners(
+            get_setting('home_banner2_images', null, $lang),
+            get_setting('home_banner2_links', null, $lang)
+        );
+    @endphp
+    @if (count($banner_2_items) > 0)
         <div class="mb-2 mb-md-3 mt-2 mt-md-3">
             <div class="container">
                 @php
-                    $banner_2_imags = json_decode($homeBanner2Images);
-                    $data_md = count($banner_2_imags) >= 2 ? 2 : 1;
-                    $home_banner2_links = get_setting('home_banner2_links', null, $lang);
+                    $data_md = count($banner_2_items) >= 2 ? 2 : 1;
                 @endphp
                 <div class="aiz-carousel gutters-16 overflow-hidden arrow-inactive-none arrow-dark arrow-x-15"
-                    data-items="{{ count($banner_2_imags) }}" data-xxl-items="{{ count($banner_2_imags) }}"
-                    data-xl-items="{{ count($banner_2_imags) }}" data-lg-items="{{ $data_md }}"
+                    data-items="{{ count($banner_2_items) }}" data-xxl-items="{{ count($banner_2_items) }}"
+                    data-xl-items="{{ count($banner_2_items) }}" data-lg-items="{{ $data_md }}"
                     data-md-items="{{ $data_md }}" data-sm-items="1" data-xs-items="1" data-arrows="true"
                     data-dots="false">
-                    @foreach ($banner_2_imags as $key => $value)
+                    @foreach ($banner_2_items as $banner_item)
                         <div class="carousel-box overflow-hidden hov-scale-img">
-                            <a href="{{ isset(json_decode($home_banner2_links, true)[$key]) ? json_decode($home_banner2_links, true)[$key] : '' }}"
-                                class="d-block text-reset overflow-hidden kg-banner-frame" style="--kg-bg: url('{{ uploaded_asset($value) }}')">
+                            <a href="{{ $banner_item['link'] }}"
+                                class="d-block text-reset overflow-hidden kg-banner-frame" style="--kg-bg: url('{{ $banner_item['src'] }}')">
                                 <img src="{{ static_asset('assets/img/placeholder-rect.jpg') }}"
-                                    data-src="{{ uploaded_asset($value) }}" alt="{{ config('app.name') }} promo"
+                                    data-src="{{ $banner_item['src'] }}" alt="{{ config('app.name') }} promo"
                                     class="img-fluid lazyload w-100 has-transition"
                                     onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder-rect.jpg') }}';">
                             </a>
@@ -318,26 +330,29 @@
     </div>
 
     <!-- Banner Section 3 -->
-    @php $homeBanner3Images = get_setting('home_banner3_images', null, $lang);   @endphp
-    @if ($homeBanner3Images != null)
+    @php
+        $banner_3_items = get_valid_home_banners(
+            get_setting('home_banner3_images', null, $lang),
+            get_setting('home_banner3_links', null, $lang)
+        );
+    @endphp
+    @if (count($banner_3_items) > 0)
         <div class="mb-2 mb-md-3 mt-2 mt-md-3">
             <div class="container">
                 @php
-                    $banner_3_imags = json_decode($homeBanner3Images);
-                    $data_md = count($banner_3_imags) >= 2 ? 2 : 1;
-                    $home_banner3_links = get_setting('home_banner3_links', null, $lang);
+                    $data_md = count($banner_3_items) >= 2 ? 2 : 1;
                 @endphp
                 <div class="aiz-carousel gutters-16 overflow-hidden arrow-inactive-none arrow-dark arrow-x-15"
-                    data-items="{{ count($banner_3_imags) }}" data-xxl-items="{{ count($banner_3_imags) }}"
-                    data-xl-items="{{ count($banner_3_imags) }}" data-lg-items="{{ $data_md }}"
+                    data-items="{{ count($banner_3_items) }}" data-xxl-items="{{ count($banner_3_items) }}"
+                    data-xl-items="{{ count($banner_3_items) }}" data-lg-items="{{ $data_md }}"
                     data-md-items="{{ $data_md }}" data-sm-items="1" data-xs-items="1" data-arrows="true"
                     data-dots="false">
-                    @foreach ($banner_3_imags as $key => $value)
+                    @foreach ($banner_3_items as $banner_item)
                         <div class="carousel-box overflow-hidden hov-scale-img">
-                            <a href="{{ isset(json_decode($home_banner3_links, true)[$key]) ? json_decode($home_banner3_links, true)[$key] : '' }}"
-                                class="d-block text-reset overflow-hidden kg-banner-frame" style="--kg-bg: url('{{ uploaded_asset($value) }}')">
+                            <a href="{{ $banner_item['link'] }}"
+                                class="d-block text-reset overflow-hidden kg-banner-frame" style="--kg-bg: url('{{ $banner_item['src'] }}')">
                                 <img src="{{ static_asset('assets/img/placeholder-rect.jpg') }}"
-                                    data-src="{{ uploaded_asset($value) }}" alt="{{ config('app.name') }} promo"
+                                    data-src="{{ $banner_item['src'] }}" alt="{{ config('app.name') }} promo"
                                     class="img-fluid lazyload w-100 has-transition"
                                     onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder-rect.jpg') }}';">
                             </a>

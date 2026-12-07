@@ -128,7 +128,7 @@ class ChapaPaymentTest extends TestCase
         $default = Currency::findOrFail(get_setting('system_default_currency'));
         $this->assertSame('ETB', $default->code);
         $this->assertEquals(1.0, (float) $default->exchange_rate);
-        $this->assertSame(0, Currency::where('status', 1)->where('code', '<>', 'ETB')->count(), 'Only ETB should be active');
+        $this->assertGreaterThan(0, Currency::where('status', 1)->where('code', 'USD')->count(), 'USD should also be active in the storefront currency switcher');
         $this->assertSame('ETB 10.00', format_price(convert_price(10)), 'A 10.00 price must stay 10.00 (no conversion)');
         $this->assertSame('ETB 187,200.00', format_price(convert_price(187200)));
     }

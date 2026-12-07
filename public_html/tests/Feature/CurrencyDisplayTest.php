@@ -71,4 +71,17 @@ class CurrencyDisplayTest extends TestCase
 
         $this->post(route('currency.change'), ['currency_code' => 'INVALID_XYZ'])->assertStatus(404);
     }
+
+    public function test_public_navbar_currency_switcher_lists_etb_usd_and_other_currencies_by_default()
+    {
+        $response = $this->get('/');
+        $response->assertOk();
+
+        $html = $response->getContent();
+        $this->assertMatchesRegularExpression('/id="currency-change"[\s\S]*?>\s*ETB\s*<\/a>/', $html);
+        $this->assertStringContainsString('data-currency="USD">USD</a>', $html);
+        $this->assertStringContainsString('data-currency="EUR">EUR</a>', $html);
+        $this->assertStringContainsString('data-currency="GBP">GBP</a>', $html);
+        $this->assertStringContainsString('data-currency="ETB">ETB</a>', $html);
+    }
 }

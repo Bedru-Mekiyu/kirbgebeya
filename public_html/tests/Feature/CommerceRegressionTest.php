@@ -74,10 +74,15 @@ class CommerceRegressionTest extends TestCase
         $response = $this->get('/');
         $response->assertStatus(200);
         $response->assertDontSee('demo.activeitzone.com');
+        $response->assertDontSee('kirbgebeya_hero_banner');
         $response->assertSee('#00674F');
         $response->assertSee('#FFE600');
         $response->assertSee('AFFORDABLE ETHIOPIAN ONLINE SHOPPING');
         $response->assertSee('skylinkictet@gmail.com');
+
+        $html = $response->getContent();
+        $this->assertDoesNotMatchRegularExpression('/class="kg-hero-img"[^>]*src="[^"]*placeholder\.jpg"/', $html);
+        $this->assertDoesNotMatchRegularExpression('/class="kg-banner-frame"[\s\S]*?data-src="[^"]*placeholder\.jpg"/', $html);
     }
 
     /**
@@ -149,6 +154,14 @@ class CommerceRegressionTest extends TestCase
             $this->assertSame($expectedPlaceholder, uploaded_asset($missing->id));
             $this->assertSame($expectedPlaceholder, get_image($missing));
             $this->assertSame('https://example.com/test.jpg', uploaded_asset($external->id));
+
+            $banners = get_valid_home_banners(
+                json_encode([$missing->id, $external->id]),
+                json_encode(['/missing', '/valid'])
+            );
+            $this->assertCount(1, $banners);
+            $this->assertSame('https://example.com/test.jpg', $banners[0]['src']);
+            $this->assertSame('/valid', $banners[0]['link']);
         } finally {
             $missing->forceDelete();
             $external->forceDelete();

@@ -1659,6 +1659,36 @@ if (!function_exists('get_slider_images')) {
     }
 }
 
+if (!function_exists('get_valid_home_banners')) {
+    /**
+     * Decode home banner image IDs and links, skipping entries whose upload resolves to the placeholder.
+     */
+    function get_valid_home_banners(?string $imagesJson, ?string $linksJson): array
+    {
+        $imageIds = json_decode((string) $imagesJson, true);
+        if (!is_array($imageIds) || empty($imageIds)) {
+            return [];
+        }
+
+        $links = json_decode((string) $linksJson, true);
+        $links = is_array($links) ? $links : [];
+        $placeholder = static_asset('assets/img/placeholder.jpg');
+        $items = [];
+
+        foreach ($imageIds as $key => $uploadId) {
+            $src = uploaded_asset($uploadId);
+            if ($src !== $placeholder) {
+                $items[] = [
+                    'src' => $src,
+                    'link' => $links[$key] ?? '',
+                ];
+            }
+        }
+
+        return $items;
+    }
+}
+
 if (!function_exists('get_featured_flash_deal')) {
     function get_featured_flash_deal()
     {

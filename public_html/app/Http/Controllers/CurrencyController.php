@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use App\Models\Currency;
 
 class CurrencyController extends Controller
@@ -43,6 +44,12 @@ class CurrencyController extends Controller
         return view('backend.setup_configurations.currencies.index', compact('currencies', 'active_currencies','sort_search'));
     }
 
+    private function clearCurrencyCache(): void
+    {
+        Cache::forget('active_currencies_by_code_v1');
+        Cache::forget('system_default_currency');
+    }
+
     public function updateYourCurrency(Request $request)
     {
         if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
@@ -55,6 +62,7 @@ class CurrencyController extends Controller
         $currency->exchange_rate = $request->exchange_rate;
         $currency->status = $currency->status;
         if($currency->save()){
+            $this->clearCurrencyCache();
             flash(translate('Currency updated successfully'))->success();
             return redirect()->route('currency.index');
         }
@@ -87,6 +95,7 @@ class CurrencyController extends Controller
         $currency->exchange_rate = $request->exchange_rate;
         $currency->status = '0';
         if($currency->save()){
+            $this->clearCurrencyCache();
             flash(translate('Currency updated successfully'))->success();
             return redirect()->route('currency.index');
         }
@@ -109,6 +118,7 @@ class CurrencyController extends Controller
         }
         $currency->status = $request->status;
         $currency->save();
+        $this->clearCurrencyCache();
         return 1;
     }
 }
