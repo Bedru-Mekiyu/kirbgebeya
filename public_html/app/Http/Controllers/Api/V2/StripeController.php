@@ -57,7 +57,7 @@ class StripeController extends Controller
         $data['user_id'] = $request->user_id;
         $data['package_id'] = $request->package_id;
 
-        \Stripe\Stripe::setApiKey(config('services.stripe.secret') ?: env('STRIPE_SECRET'));
+        \Stripe\Stripe::setApiKey(config('services.stripe.secret'));
 
         $session = \Stripe\Checkout\Session::create([
             'payment_method_types' => ['card'],
@@ -76,7 +76,7 @@ class StripeController extends Controller
             'mode' => 'payment',
             'client_reference_id' => json_encode($data),
             // 'success_url' => route('api.stripe.success', $data),
-            'success_url' => env('APP_URL') . "/api/v2/stripe/success?session_id={CHECKOUT_SESSION_ID}",
+            'success_url' => config('app.url') . "/api/v2/stripe/success?session_id={CHECKOUT_SESSION_ID}",
             'cancel_url' => route('api.stripe.cancel'),
         ]);
 
@@ -85,7 +85,7 @@ class StripeController extends Controller
 
     public function payment_success(Request $request)
     {
-        $stripe = new \Stripe\StripeClient(config('services.stripe.secret') ?: env('STRIPE_SECRET'));
+        $stripe = new \Stripe\StripeClient(config('services.stripe.secret'));
 
         try {
             $session = $stripe->checkout->sessions->retrieve((string) $request->session_id);

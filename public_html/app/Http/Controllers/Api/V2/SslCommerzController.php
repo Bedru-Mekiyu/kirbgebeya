@@ -38,8 +38,8 @@ class SslCommerzController extends Controller
             $this->setSSLCommerzMode(false);
         }
 
-        $this->store_id = (string) env('SSLCZ_STORE_ID', '');
-        $this->store_pass = (string) env('SSLCZ_STORE_PASSWD', '');
+        $this->store_id = (string) config('services.sslcommerz.store_id', '');
+        $this->store_pass = (string) config('services.sslcommerz.store_pass', '');
 
         $this->sslc_submit_url = "https://" . $this->sslc_mode . ".sslcommerz.com/gwprocess/v3/api.php";
         $this->sslc_validation_url = "https://" . $this->sslc_mode . ".sslcommerz.com/validator/api/validationserverAPI.php";

@@ -23,8 +23,8 @@ class PaypalController extends Controller
     {
         // Creating an environment
 
-        $clientId = config('services.paypal.client_id') ?: env('PAYPAL_CLIENT_ID');
-        $clientSecret = config('services.paypal.client_secret') ?: env('PAYPAL_CLIENT_SECRET');
+        $clientId = config('services.paypal.client_id');
+        $clientSecret = config('services.paypal.client_secret');
 
         if (get_setting('paypal_sandbox') == 1) {
             $environment = new SandboxEnvironment($clientId, $clientSecret);
@@ -99,8 +99,8 @@ class PaypalController extends Controller
             return response()->json(['result' => false, 'message' => translate('Invalid or expired callback signature')], 403);
         }
 
-        $clientId = config('services.paypal.client_id') ?: env('PAYPAL_CLIENT_ID');
-        $clientSecret = config('services.paypal.client_secret') ?: env('PAYPAL_CLIENT_SECRET');
+        $clientId = config('services.paypal.client_id');
+        $clientSecret = config('services.paypal.client_secret');
 
         if (get_setting('paypal_sandbox') == 1) {
             $environment = new SandboxEnvironment($clientId, $clientSecret);

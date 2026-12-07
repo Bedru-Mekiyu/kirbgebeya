@@ -48,14 +48,14 @@
     <meta property="og:description" content="{{ $detailedProduct->meta_description }}" />
     <meta property="og:site_name" content="{{ get_setting('meta_title') }}" />
     <meta property="og:price:amount" content="{{ single_price($detailedProduct->unit_price) }}" />
-    <meta property="product:brand" content="{{ $detailedProduct->brand ? $detailedProduct->brand->name : env('APP_NAME') }}">
+    <meta property="product:brand" content="{{ $detailedProduct->brand ? $detailedProduct->brand->name : config('app.name') }}">
     <meta property="product:availability" content="{{ $availability }}">
     <meta property="product:condition" content="new">
     <meta property="product:price:amount" content="{{ number_format($detailedProduct->unit_price, 2) }}">
     <meta property="product:retailer_item_id" content="{{ $detailedProduct->slug }}">
     <meta property="product:price:currency"
         content="{{ get_system_default_currency()->code }}" />
-    <meta property="fb:app_id" content="{{ env('FACEBOOK_PIXEL_ID') }}">
+    <meta property="fb:app_id" content="{{ config('services.facebook_pixel.id') }}">
 @endsection
 
 @section('content')

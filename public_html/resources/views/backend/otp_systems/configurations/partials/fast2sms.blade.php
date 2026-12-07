@@ -14,7 +14,7 @@
                     </div>
                     <div class="col-lg-6">
                         <input type="text" class="form-control" name="AUTH_KEY"
-                            value="{{ env('AUTH_KEY') }}" placeholder="AUTH KEY" required>
+                            value="{{ config('otp.fast2sms.auth_key') }}" placeholder="AUTH KEY" required>
                     </div>
                 </div>
                 <div class="form-group row">
@@ -24,7 +24,7 @@
                     </div>
                     <div class="col-lg-6">
                         <input type="text" class="form-control" name="ENTITY_ID"
-                            value="{{ env('ENTITY_ID') }}" placeholder="{{ translate('Entity ID') }}">
+                            value="{{ config('otp.fast2sms.entity_id') }}" placeholder="{{ translate('Entity ID') }}">
                     </div>
                 </div>
                 <div class="form-group row">
@@ -34,11 +34,11 @@
                     </div>
                     <div class="col-lg-6">
                         <select class="form-control aiz-selectpicker" name="ROUTE" required>
-                            <option value="dlt_manual" @if (env('ROUTE') == 'dlt_manual') selected @endif>
+                            <option value="dlt_manual" @if (config('otp.fast2sms.route') == 'dlt_manual') selected @endif>
                                 {{ translate('DLT Manual') }}</option>
-                            <option value="p" @if (env('ROUTE') == 'p') selected @endif>
+                            <option value="p" @if (config('otp.fast2sms.route') == 'p') selected @endif>
                                 {{ translate('Promotional Use') }}</option>
-                            <option value="t" @if (env('ROUTE') == 't') selected @endif>
+                            <option value="t" @if (config('otp.fast2sms.route') == 't') selected @endif>
                                 {{ translate('Transactional Use') }}</option>
                         </select>
                     </div>
@@ -50,9 +50,9 @@
                     </div>
                     <div class="col-lg-6">
                         <select class="form-control aiz-selectpicker" name="LANGUAGE" required>
-                            <option value="english" @if (env('LANGUAGE') == 'english') selected @endif>English
+                            <option value="english" @if (config('otp.fast2sms.language') == 'english') selected @endif>English
                             </option>
-                            <option value="unicode" @if (env('LANGUAGE') == 'unicode') selected @endif>Unicode
+                            <option value="unicode" @if (config('otp.fast2sms.language') == 'unicode') selected @endif>Unicode
                             </option>
                         </select>
                     </div>
@@ -64,7 +64,7 @@
                     </div>
                     <div class="col-lg-6">
                         <input type="text" class="form-control" name="SENDER_ID"
-                            value="{{ env('SENDER_ID') }}" placeholder="6 digit SENDER ID">
+                            value="{{ config('otp.fast2sms.sender_id') }}" placeholder="6 digit SENDER ID">
                     </div>
                 </div>
                 <div class="form-group mb-0 text-right">

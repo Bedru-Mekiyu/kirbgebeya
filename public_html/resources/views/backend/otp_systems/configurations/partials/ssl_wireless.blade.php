@@ -14,7 +14,7 @@
                     </div>
                     <div class="col-lg-6">
                         <input type="text" class="form-control" name="SSL_SMS_API_TOKEN"
-                            value="{{ env('SSL_SMS_API_TOKEN') }}" placeholder="SSL SMS API TOKEN" required>
+                            value="{{ config('otp.ssl_wireless.api_token') }}" placeholder="SSL SMS API TOKEN" required>
                     </div>
                 </div>
                 <div class="form-group row">
@@ -24,7 +24,7 @@
                     </div>
                     <div class="col-lg-6">
                         <input type="text" class="form-control" name="SSL_SMS_SID"
-                            value="{{ env('SSL_SMS_SID') }}" placeholder="SSL SMS SID" required>
+                            value="{{ config('otp.ssl_wireless.sid') }}" placeholder="SSL SMS SID" required>
                     </div>
                 </div>
                 <div class="form-group row">
@@ -34,7 +34,7 @@
                     </div>
                     <div class="col-lg-6">
                         <input type="text" class="form-control" name="SSL_SMS_URL"
-                            value="{{ env('SSL_SMS_URL') }}" placeholder="SSL SMS URL">
+                            value="{{ config('otp.ssl_wireless.url') }}" placeholder="SSL SMS URL">
                     </div>
                 </div>
                 <div class="form-group mb-0 text-right">

@@ -14,7 +14,7 @@
                     </div>
                     <div class="col-lg-6">
                         <input type="text" class="form-control" name="MIMO_USERNAME"
-                            value="{{ env('MIMO_USERNAME') }}" placeholder="MIMO_USERNAME" required>
+                            value="{{ config('services.mimo.username') }}" placeholder="MIMO_USERNAME" required>
                     </div>
                 </div>
                 <div class="form-group row">
@@ -24,7 +24,7 @@
                     </div>
                     <div class="col-lg-6">
                         <input type="text" class="form-control" name="MIMO_PASSWORD"
-                            value="{{ env('MIMO_PASSWORD') }}" placeholder="MIMO_PASSWORD" required>
+                            value="{{ config('services.mimo.password') }}" placeholder="MIMO_PASSWORD" required>
                     </div>
                 </div>
                 <div class="form-group row">
@@ -34,7 +34,7 @@
                     </div>
                     <div class="col-lg-6">
                         <input type="text" class="form-control" name="MIMO_SENDER_ID"
-                            value="{{ env('MIMO_SENDER_ID') }}" placeholder="MIMO_SENDER_ID" required>
+                            value="{{ config('services.mimo.sender_id') }}" placeholder="MIMO_SENDER_ID" required>
                     </div>
                 </div>
                 <div class="form-group mb-0 text-right">

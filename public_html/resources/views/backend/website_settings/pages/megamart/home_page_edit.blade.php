@@ -98,7 +98,7 @@
 						<a class="nav-link" id="auction-tab" href="#auction"
 							data-toggle="tab" data-target="#auction" type="button" role="tab" aria-controls="auction" aria-selected="false">
 							{{ translate('Auction Products') }} 
-							@if (env("DEMO_MODE") == "On")
+							@if (config('app.demo_mode') == "On")
 							<span class="badge badge-pill badge-secondary ml-1">{{ translate('Addon') }}</span>
 							@endif
 						</a>

@@ -52,7 +52,7 @@ class FlutterwaveController extends Controller
             'amount' => $amount,
             'email' => Auth::user()->email,
             'tx_ref' => $reference,
-            'currency' => env('FLW_PAYMENT_CURRENCY_CODE'),
+            'currency' => config('services.flutterwave.currency_code'),
             'redirect_url' => route('flutterwave.callback'),
             'customer' => [
                 'email' => Auth::user()->email,

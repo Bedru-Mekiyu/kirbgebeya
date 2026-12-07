@@ -53,14 +53,14 @@ class PaymobController extends Controller
             return redirect()->route('cart');
         }
         return \Redirect::away(
-            "https://pakistan.paymob.com/api/acceptance/iframes/".env('PAYMOB_IFRAME_ID')."?payment_token=".$paymentToken
+            "https://pakistan.paymob.com/api/acceptance/iframes/".config('services.paymob.iframe_id')."?payment_token=".$paymentToken
         );
     }
 
     public function getToken()
     {
         $response = $this->cURL("https://pakistan.paymob.com/api/auth/tokens", [
-            "api_key" => env('PAYMOB_API_KEY'),
+            "api_key" => config('services.paymob.api_key'),
         ]);
 
         return $response->token;
@@ -108,7 +108,7 @@ class PaymobController extends Controller
             "order_id" => $order->id,
             "billing_data" => $billingData,
             "currency" => "PKR",
-            "integration_id" => env('PAYMOB_INTEGRATION_ID'),
+            "integration_id" => config('services.paymob.integration_id'),
         ];
 
         $response = $this->cURL(
@@ -175,7 +175,7 @@ class PaymobController extends Controller
                 $connectedString .= $element;
             }
         }
-        $secret = env('PAYMOB_HMAC');
+        $secret = config('services.paymob.hmac');
         $hased  = hash_hmac("sha512", $connectedString, $secret);
 
 

@@ -103,7 +103,7 @@ class SecureUploadUtility
         $size = File::size($newFullPath);
         $newPath = 'uploads/all/' . $newFileName;
 
-        if (env('FILESYSTEM_DRIVER') == 's3') {
+        if (config('filesystems.default') == 's3') {
             $options = $extension === 'svg'
                 ? ['visibility' => 'public', 'ContentType' => 'image/svg+xml']
                 : ['visibility' => 'public'];

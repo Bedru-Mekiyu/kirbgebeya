@@ -27,7 +27,7 @@ class PaystackController extends Controller
         $user = User::find($user_id);
         $request->email = $user->email;
         $request->amount = round($amount * 100);
-        $request->currency = env('PAYSTACK_CURRENCY_CODE', 'NGN');
+        $request->currency = config('services.paystack.currency_code', 'NGN');
         $request->reference = Paystack::genTranxRef();
         return Paystack::getAuthorizationUrl()->redirectNow();
     }

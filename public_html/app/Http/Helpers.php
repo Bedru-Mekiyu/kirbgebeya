@@ -1283,7 +1283,7 @@ if (!function_exists('getFileBaseURL')) {
     {
         $driver = (string) config('filesystems.default', 'local');
         if ($driver !== 'local') {
-            $url = config("filesystems.disks.{$driver}.url") ?: env(Str::upper($driver) . '_URL');
+            $url = config("filesystems.disks.{$driver}.url");
             return rtrim((string) $url, '/') . '/';
         }
 
@@ -2720,5 +2720,44 @@ if (!function_exists('schema_has_table_cached')) {
         }
 
         return (bool) app($key);
+    }
+}
+
+if (!function_exists('kirb_overwrite_env_file')) {
+    /**
+     * Safely update or append an environment key in .env without relying on runtime env().
+     */
+    function kirb_overwrite_env_file(string $type, $val, ?string $envPath = null): void
+    {
+        $key = preg_replace('/[^A-Z0-9_]/', '', strtoupper(trim($type)));
+        if ($key === '') {
+            return;
+        }
+
+        $path = $envPath ?? base_path('.env');
+        if (!file_exists($path)) {
+            return;
+        }
+
+        $cleanVal = str_replace(["\r", "\n"], '', trim((string) $val));
+        $escapedVal = '"' . addcslashes($cleanVal, '"\\') . '"';
+        $contents = (string) file_get_contents($path);
+        $pattern = '/^' . preg_quote($key, '/') . '=.*$/m';
+
+        if (preg_match($pattern, $contents) === 1) {
+            $updated = preg_replace_callback($pattern, static function () use ($key, $escapedVal) {
+                return $key . '=' . $escapedVal;
+            }, $contents, 1);
+            if ($updated !== null) {
+                file_put_contents($path, $updated);
+            }
+        } else {
+            $separator = ($contents === '' || str_ends_with($contents, "\n")) ? '' : "\n";
+            file_put_contents($path, $contents . $separator . $key . '=' . $escapedVal . "\n");
+        }
+
+        if (app()->configurationIsCached()) {
+            \Illuminate\Support\Facades\Artisan::call('config:clear');
+        }
     }
 }

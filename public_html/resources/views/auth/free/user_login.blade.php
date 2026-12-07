@@ -97,7 +97,7 @@
                                         </form>
 
                                         <!-- DEMO MODE -->
-                                        @if (env("DEMO_MODE") == "On")
+                                        @if (config('app.demo_mode') == "On")
                                             <div class="mb-4">
                                                 <table class="table table-bordered mb-0">
                                                     <tbody>

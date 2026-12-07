@@ -147,7 +147,7 @@
                         <a href="#" class="aiz-side-nav-link">
                             <i class="las la-tasks aiz-side-nav-icon"></i>
                             <span class="aiz-side-nav-text">{{ translate('POS System') }}</span>
-                            @if (env('DEMO_MODE') == 'On')
+                            @if (config('app.demo_mode') == 'On')
                                 <span class="badge badge-inline badge-danger">Addon</span>
                             @endif
                             <span class="aiz-side-nav-arrow"></span>

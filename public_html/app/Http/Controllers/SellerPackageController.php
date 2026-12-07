@@ -62,7 +62,7 @@ class SellerPackageController extends Controller
         $seller_package->logo = $request->logo;
         if ($seller_package->save()) {
 
-            $seller_package_translation = SellerPackageTranslation::firstOrNew(['lang' => env('DEFAULT_LANGUAGE'), 'seller_package_id' => $seller_package->id]);
+            $seller_package_translation = SellerPackageTranslation::firstOrNew(['lang' => config('app.default_language'), 'seller_package_id' => $seller_package->id]);
             $seller_package_translation->name = $request->name;
             $seller_package_translation->save();
 
@@ -111,7 +111,7 @@ class SellerPackageController extends Controller
             abort(403, 'Unauthorized action.');
         }
         $seller_package = SellerPackage::findOrFail($id);
-        if ($request->lang == env("DEFAULT_LANGUAGE")) {
+        if ($request->lang == config('app.default_language')) {
             $seller_package->name = $request->name;
         }
         $seller_package->amount = $request->amount;

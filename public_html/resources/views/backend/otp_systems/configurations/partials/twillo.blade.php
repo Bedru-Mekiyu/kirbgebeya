@@ -13,7 +13,7 @@
                         <label class="col-from-label">{{ translate('TWILIO SID') }}</label>
                     </div>
                     <div class="col-lg-6">
-                        <input type="text" class="form-control" name="TWILIO_SID" value="{{ env('TWILIO_SID') }}"
+                        <input type="text" class="form-control" name="TWILIO_SID" value="{{ config('otp.twilio.sid') }}"
                             placeholder="TWILIO SID" required>
                     </div>
                 </div>
@@ -24,7 +24,7 @@
                     </div>
                     <div class="col-lg-6">
                         <input type="text" class="form-control" name="TWILIO_AUTH_TOKEN"
-                            value="{{ env('TWILIO_AUTH_TOKEN') }}" placeholder="TWILIO AUTH TOKEN" required>
+                            value="{{ config('otp.twilio.auth_token') }}" placeholder="TWILIO AUTH TOKEN" required>
                     </div>
                 </div>
                 <div class="form-group row">
@@ -34,7 +34,7 @@
                     </div>
                     <div class="col-lg-6">
                         <input type="text" class="form-control" name="VALID_TWILLO_NUMBER"
-                            value="{{ env('VALID_TWILLO_NUMBER') }}" placeholder="VALID TWILLO NUMBER">
+                            value="{{ config('otp.twilio.valid_number') }}" placeholder="VALID TWILLO NUMBER">
                     </div>
                 </div>
                 <div class="form-group row">
@@ -44,8 +44,8 @@
                     </div>
                     <div class="col-lg-6">
                         <select class="form-control" name="TWILLO_TYPE">
-                        <option value="1" {{ env('TWILLO_TYPE') < 2 ? 'selected' : false }}>SMS</option>
-                        <option value="2" {{ env('TWILLO_TYPE') > 1 ? 'selected' : false }}>WhatsApp</option>
+                        <option value="1" {{ config('otp.twilio.type') < 2 ? 'selected' : false }}>SMS</option>
+                        <option value="2" {{ config('otp.twilio.type') > 1 ? 'selected' : false }}>WhatsApp</option>
                     </select>
                     </div>
                    

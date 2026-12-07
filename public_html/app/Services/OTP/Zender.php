@@ -7,8 +7,8 @@ use App\Contracts\SendSms;
 class Zender implements SendSms {
     public function send($to, $from, $text, $template_id)
     {
-        if (empty(env('ZENDER_SERVICE')) || env('ZENDER_SERVICE') < 2) {
-            if (!empty(env('ZENDER_DEVICE'))) {
+        if (empty(config('otp.zender.service')) || config('otp.zender.service') < 2) {
+            if (!empty(config('otp.zender.device'))) {
                 $mode = "devices";
             } else {
                 $mode = "credits";
@@ -16,34 +16,34 @@ class Zender implements SendSms {
 
             if ($mode == "devices") {
                 $params = [
-                    "secret" => env('ZENDER_APIKEY'),
+                    "secret" => config('otp.zender.api_key'),
                     "mode" => "devices",
-                    "device" => env('ZENDER_DEVICE'),
+                    "device" => config('otp.zender.device'),
                     "phone" => $to,
                     "message" => $text,
-                    "sim" => env('ZENDER_SIM') < 2 ? 1 : 2
+                    "sim" => config('otp.zender.sim') < 2 ? 1 : 2
                 ];
             } else {
                 $params = [
-                    "secret" => env('ZENDER_APIKEY'),
+                    "secret" => config('otp.zender.api_key'),
                     "mode" => "credits",
-                    "gateway" => env('ZENDER_GATEWAY'),
+                    "gateway" => config('otp.zender.gateway'),
                     "phone" => $to,
                     "message" => $text
                 ];
             }
 
-            $apiurl = env('ZENDER_SITEURL') . "/api/send/sms";
+            $apiurl = config('otp.zender.site_url') . "/api/send/sms";
         } else {
             $params = [
-                "secret" => env('ZENDER_APIKEY'),
-                "account" => env('ZENDER_WHATSAPP'),
+                "secret" => config('otp.zender.api_key'),
+                "account" => config('otp.zender.whatsapp'),
                 "type" => "text",
                 "recipient" => $to,
                 "message" => $text
             ];
 
-            $apiurl = env('ZENDER_SITEURL') . "/api/send/whatsapp";
+            $apiurl = config('otp.zender.site_url') . "/api/send/whatsapp";
         }
 
         $args = http_build_query($params);

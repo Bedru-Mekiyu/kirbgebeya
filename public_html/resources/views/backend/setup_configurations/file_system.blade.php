@@ -17,7 +17,7 @@
                                 <label class="control-label">{{translate('AWS_ACCESS_KEY_ID')}}</label>
                             </div>
                             <div class="col-lg-8">
-                                <input type="text" class="form-control" name="AWS_ACCESS_KEY_ID" value="{{  env('AWS_ACCESS_KEY_ID') }}" placeholder="{{ translate('AWS_ACCESS_KEY_ID') }}" required>
+                                <input type="text" class="form-control" name="AWS_ACCESS_KEY_ID" value="{{  config('filesystems.disks.aws.key') }}" placeholder="{{ translate('AWS_ACCESS_KEY_ID') }}" required>
                             </div>
                         </div>
                         <div class="form-group row">
@@ -26,7 +26,7 @@
                                 <label class="control-label">{{translate('AWS_SECRET_ACCESS_KEY')}}</label>
                             </div>
                             <div class="col-lg-8">
-                                <input type="text" class="form-control" name="AWS_SECRET_ACCESS_KEY" value="{{  env('AWS_SECRET_ACCESS_KEY') }}" placeholder="{{ translate('AWS_SECRET_ACCESS_KEY') }}" required>
+                                <input type="text" class="form-control" name="AWS_SECRET_ACCESS_KEY" value="{{  config('filesystems.disks.aws.secret') }}" placeholder="{{ translate('AWS_SECRET_ACCESS_KEY') }}" required>
                             </div>
                         </div>
                         <div class="form-group row">
@@ -35,7 +35,7 @@
                                 <label class="control-label">{{translate('AWS_DEFAULT_REGION')}}</label>
                             </div>
                             <div class="col-lg-8">
-                                <input type="text" class="form-control" name="AWS_DEFAULT_REGION" value="{{  env('AWS_DEFAULT_REGION') }}" placeholder="{{ translate('AWS_DEFAULT_REGION') }}" required>
+                                <input type="text" class="form-control" name="AWS_DEFAULT_REGION" value="{{  config('filesystems.disks.aws.region') }}" placeholder="{{ translate('AWS_DEFAULT_REGION') }}" required>
                             </div>
                         </div>
                         <div class="form-group row">
@@ -44,7 +44,7 @@
                                 <label class="control-label">{{translate('AWS_BUCKET')}}</label>
                             </div>
                             <div class="col-lg-8">
-                                <input type="text" class="form-control" name="AWS_BUCKET" value="{{  env('AWS_BUCKET') }}" placeholder="{{ translate('AWS_BUCKET') }}" required>
+                                <input type="text" class="form-control" name="AWS_BUCKET" value="{{  config('filesystems.disks.aws.bucket') }}" placeholder="{{ translate('AWS_BUCKET') }}" required>
                             </div>
                         </div>
                         <div class="form-group row">
@@ -53,7 +53,7 @@
                                 <label class="control-label">{{translate('AWS_URL')}}</label>
                             </div>
                             <div class="col-lg-8">
-                                <input type="text" class="form-control" name="AWS_URL" value="{{  env('AWS_URL') }}" placeholder="{{ translate('AWS_URL') }}" required>
+                                <input type="text" class="form-control" name="AWS_URL" value="{{  config('filesystems.disks.aws.url') }}" placeholder="{{ translate('AWS_URL') }}" required>
                             </div>
                         </div>
                         <div class="form-group row">
@@ -78,7 +78,7 @@
                                 <label class="control-label">{{translate('BACKBLAZE_ACCESS_KEY_ID')}}</label>
                             </div>
                             <div class="col-lg-8">
-                                <input type="text" class="form-control" name="BACKBLAZE_ACCESS_KEY_ID" value="{{  env('BACKBLAZE_ACCESS_KEY_ID') }}" placeholder="{{ translate('BACKBLAZE_ACCESS_KEY_ID') }}" required>
+                                <input type="text" class="form-control" name="BACKBLAZE_ACCESS_KEY_ID" value="{{  config('filesystems.disks.backblaze.key') }}" placeholder="{{ translate('BACKBLAZE_ACCESS_KEY_ID') }}" required>
                             </div>
                         </div>
                         <div class="form-group row">
@@ -87,7 +87,7 @@
                                 <label class="control-label">{{translate('BACKBLAZE_SECRET_ACCESS_KEY')}}</label>
                             </div>
                             <div class="col-lg-8">
-                                <input type="text" class="form-control" name="BACKBLAZE_SECRET_ACCESS_KEY" value="{{  env('BACKBLAZE_SECRET_ACCESS_KEY') }}" placeholder="{{ translate('BACKBLAZE_SECRET_ACCESS_KEY') }}" required>
+                                <input type="text" class="form-control" name="BACKBLAZE_SECRET_ACCESS_KEY" value="{{  config('filesystems.disks.backblaze.secret') }}" placeholder="{{ translate('BACKBLAZE_SECRET_ACCESS_KEY') }}" required>
                             </div>
                         </div>
                         <div class="form-group row">
@@ -96,7 +96,7 @@
                                 <label class="control-label">{{translate('BACKBLAZE_DEFAULT_REGION')}}</label>
                             </div>
                             <div class="col-lg-8">
-                                <input type="text" class="form-control" name="BACKBLAZE_DEFAULT_REGION" value="{{  env('BACKBLAZE_DEFAULT_REGION') }}" placeholder="{{ translate('BACKBLAZE_DEFAULT_REGION') }}" required>
+                                <input type="text" class="form-control" name="BACKBLAZE_DEFAULT_REGION" value="{{  config('filesystems.disks.backblaze.region') }}" placeholder="{{ translate('BACKBLAZE_DEFAULT_REGION') }}" required>
                             </div>
                         </div>
                         <div class="form-group row">
@@ -105,7 +105,7 @@
                                 <label class="control-label">{{translate('BACKBLAZE_BUCKET')}}</label>
                             </div>
                             <div class="col-lg-8">
-                                <input type="text" class="form-control" name="BACKBLAZE_BUCKET" value="{{  env('BACKBLAZE_BUCKET') }}" placeholder="{{ translate('BACKBLAZE_BUCKET') }}" required>
+                                <input type="text" class="form-control" name="BACKBLAZE_BUCKET" value="{{  config('filesystems.disks.backblaze.bucket') }}" placeholder="{{ translate('BACKBLAZE_BUCKET') }}" required>
                             </div>
                         </div>
                         <div class="form-group row">
@@ -114,7 +114,7 @@
                                 <label class="control-label">{{translate('BACKBLAZE_ENDPOINT')}}</label>
                             </div>
                             <div class="col-lg-8">
-                                <input type="text" class="form-control" name="BACKBLAZE_ENDPOINT" value="{{  env('BACKBLAZE_ENDPOINT') }}" placeholder="{{ translate('BACKBLAZE_ENDPOINT') }}" required>
+                                <input type="text" class="form-control" name="BACKBLAZE_ENDPOINT" value="{{  config('filesystems.disks.backblaze.endpoint') }}" placeholder="{{ translate('BACKBLAZE_ENDPOINT') }}" required>
                             </div>
                         </div>
                         <div class="form-group row">
@@ -123,7 +123,7 @@
                                 <label class="control-label">{{translate('BACKBLAZE_URL')}}</label>
                             </div>
                             <div class="col-lg-8">
-                                <input type="text" class="form-control" name="BACKBLAZE_URL" value="{{  env('BACKBLAZE_URL') }}" placeholder="{{ translate('BACKBLAZE_URL') }}" required>
+                                <input type="text" class="form-control" name="BACKBLAZE_URL" value="{{  config('filesystems.disks.backblaze.url') }}" placeholder="{{ translate('BACKBLAZE_URL') }}" required>
                             </div>
                         </div>
                         <div class="form-group row">
@@ -142,7 +142,7 @@
                 </div>
                 <div class="card-body">
                     <label class="aiz-switch mb-0">
-                        <input type="radio" name="FILESYSTEM_DRIVER" onchange="updateSettings(this, 'FILESYSTEM_DRIVER', 'aws')" <?php if(env('FILESYSTEM_DRIVER') == 'aws') echo "checked";?>>
+                        <input type="radio" name="FILESYSTEM_DRIVER" onchange="updateSettings(this, 'FILESYSTEM_DRIVER', 'aws')" <?php if(config('filesystems.default') == 'aws') echo "checked";?>>
                         <span></span>
                     </label>
                 </div>
@@ -154,7 +154,7 @@
                 </div>
                 <div class="card-body">
                     <label class="aiz-switch mb-0">
-                        <input type="radio" name="FILESYSTEM_DRIVER" onchange="updateSettings(this, 'FILESYSTEM_DRIVER', 'backblaze')" <?php if(env('FILESYSTEM_DRIVER') == 'backblaze') echo "checked";?>>
+                        <input type="radio" name="FILESYSTEM_DRIVER" onchange="updateSettings(this, 'FILESYSTEM_DRIVER', 'backblaze')" <?php if(config('filesystems.default') == 'backblaze') echo "checked";?>>
                         <span></span>
                     </label>
                 </div>
@@ -166,7 +166,7 @@
                 </div>
                 <div class="card-body">
                     <label class="aiz-switch mb-0">
-                        <input type="radio" name="FILESYSTEM_DRIVER" onchange="updateSettings(this, 'FILESYSTEM_DRIVER', 'local')" <?php if(env('FILESYSTEM_DRIVER') == 'local') echo "checked";?>>
+                        <input type="radio" name="FILESYSTEM_DRIVER" onchange="updateSettings(this, 'FILESYSTEM_DRIVER', 'local')" <?php if(config('filesystems.default') == 'local') echo "checked";?>>
                         <span></span>
                     </label>
                 </div>
@@ -191,8 +191,8 @@
                             </div>
                             <div class="col-lg-8">
                                 <select class="form-control aiz-selectpicker mb-2 mb-md-0" name="CACHE_DRIVER">
-                                    <option value="file" @if (env('CACHE_DRIVER') == "file") selected @endif>{{ translate('file') }}</option>
-                                    <option value="redis" @if (env('CACHE_DRIVER') == "redis") selected @endif>{{ translate('redis') }}</option>
+                                    <option value="file" @if (config('cache.default') == "file") selected @endif>{{ translate('file') }}</option>
+                                    <option value="redis" @if (config('cache.default') == "redis") selected @endif>{{ translate('redis') }}</option>
                                 </select>
                             </div>
                         </div>
@@ -203,8 +203,8 @@
                             </div>
                             <div class="col-lg-8">
                                 <select class="form-control aiz-selectpicker mb-2 mb-md-0" name="SESSION_DRIVER">
-                                    <option value="file" @if (env('SESSION_DRIVER') == "file") selected @endif>{{ translate('file') }}</option>
-                                    <option value="redis" @if (env('SESSION_DRIVER') == "redis") selected @endif>{{ translate('redis') }}</option>
+                                    <option value="file" @if (config('session.driver') == "file") selected @endif>{{ translate('file') }}</option>
+                                    <option value="redis" @if (config('session.driver') == "redis") selected @endif>{{ translate('redis') }}</option>
                                 </select>
                             </div>
                         </div>
@@ -232,7 +232,7 @@
                                 <label class="control-label">{{translate('REDIS_HOST')}}</label>
                             </div>
                             <div class="col-lg-8">
-                                <input type="text" class="form-control" name="REDIS_HOST" value="{{  env('REDIS_HOST') }}" placeholder="{{ translate('REDIS_HOST') }}" required>
+                                <input type="text" class="form-control" name="REDIS_HOST" value="{{  config('database.redis.default.host') }}" placeholder="{{ translate('REDIS_HOST') }}" required>
                             </div>
                         </div>
                         <div class="form-group row">
@@ -241,7 +241,7 @@
                                 <label class="control-label">{{translate('REDIS_PASSWORD')}}</label>
                             </div>
                             <div class="col-lg-8">
-                                <input type="text" class="form-control" name="REDIS_PASSWORD" value="{{  env('REDIS_PASSWORD') }}" placeholder="{{ translate('REDIS_PASSWORD') }}">
+                                <input type="text" class="form-control" name="REDIS_PASSWORD" value="{{  config('database.redis.default.password') }}" placeholder="{{ translate('REDIS_PASSWORD') }}">
                             </div>
                         </div>
                         <div class="form-group row">
@@ -250,7 +250,7 @@
                                 <label class="control-label">{{translate('REDIS_PORT')}}</label>
                             </div>
                             <div class="col-lg-8">
-                                <input type="text" class="form-control" name="REDIS_PORT" value="{{  env('REDIS_PORT') }}" placeholder="{{ translate('REDIS_PORT') }}" required>
+                                <input type="text" class="form-control" name="REDIS_PORT" value="{{  config('database.redis.default.port') }}" placeholder="{{ translate('REDIS_PORT') }}" required>
                             </div>
                         </div>
                         <div class="form-group row">

@@ -46,7 +46,7 @@ class DemoController extends Controller
 
     public function cron_1()
     {
-        if (env('DEMO_MODE') != 'On') {
+        if (config('app.demo_mode') != 'On') {
             return back();
         }
         $this->drop_all_tables();

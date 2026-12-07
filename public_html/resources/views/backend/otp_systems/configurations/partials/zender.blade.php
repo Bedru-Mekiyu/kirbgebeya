@@ -14,7 +14,7 @@
                     </div>
                     <div class="col-lg-6">
                         <input type="text" class="form-control" name="ZENDER_SITEURL"
-                            value="{{ env('ZENDER_SITEURL') }}" placeholder="https://yourzendersite.com"
+                            value="{{ config('otp.zender.site_url') }}" placeholder="https://yourzendersite.com"
                             required>
                         <small>The site url of your Zender. Do not add ending slash.</small>
                     </div>
@@ -26,7 +26,7 @@
                     </div>
                     <div class="col-lg-6">
                         <input type="text" class="form-control" name="ZENDER_APIKEY"
-                            value="{{ env('ZENDER_APIKEY') }}" placeholder="ZENDER_APIKEY" required>
+                            value="{{ config('otp.zender.api_key') }}" placeholder="ZENDER_APIKEY" required>
                         <small>Your Zender API key. Please make sure that it is correct and required permissions are
                             granted: sms_send, wa_send</small>
                     </div>
@@ -38,9 +38,9 @@
                     </div>
                     <div class="col-lg-6">
                         <select class="form-control" name="ZENDER_SERVICE">
-                            <option value="1" {{ env('ZENDER_SERVICE') < 2 ? 'selected' : false }}>SMS
+                            <option value="1" {{ config('otp.zender.service') < 2 ? 'selected' : false }}>SMS
                             </option>
-                            <option value="2" {{ env('ZENDER_SERVICE') > 1 ? 'selected' : false }}>WhatsApp
+                            <option value="2" {{ config('otp.zender.service') > 1 ? 'selected' : false }}>WhatsApp
                             </option>
                         </select>
                         <small>Select the sending service. Please make sure that the API key has the following
@@ -54,7 +54,7 @@
                     </div>
                     <div class="col-lg-6">
                         <input type="text" class="form-control" name="ZENDER_WHATSAPP"
-                            value="{{ env('ZENDER_WHATSAPP') }}" placeholder="ZENDER_WHATSAPP">
+                            value="{{ config('otp.zender.whatsapp') }}" placeholder="ZENDER_WHATSAPP">
                         <small>For WhatsApp service only. WhatsApp account ID you want to use for sending.</small>
                     </div>
                 </div>
@@ -65,7 +65,7 @@
                     </div>
                     <div class="col-lg-6">
                         <input type="text" class="form-control" name="ZENDER_DEVICE"
-                            value="{{ env('ZENDER_DEVICE') }}" placeholder="ZENDER_DEVICE">
+                            value="{{ config('otp.zender.device') }}" placeholder="ZENDER_DEVICE">
                         <small>For SMS service only. Linked device unique ID. Please only enter this field if you
                             are sending using one of your devices.</small>
                     </div>
@@ -77,7 +77,7 @@
                     </div>
                     <div class="col-lg-6">
                         <input type="text" class="form-control" name="ZENDER_GATEWAY"
-                            value="{{ env('ZENDER_GATEWAY') }}" placeholder="ZENDER_GATEWAY">
+                            value="{{ config('otp.zender.gateway') }}" placeholder="ZENDER_GATEWAY">
                         <small>For SMS service only. Partner device unique ID or gateway ID. Please only enter this
                             field if you are sending using a partner device or third party gateway.</small>
                     </div>
@@ -89,8 +89,8 @@
                     </div>
                     <div class="col-lg-6">
                         <select class="form-control" name="ZENDER_SIM">
-                            <option value="1" {{ env('ZENDER_SIM') < 2 ? 'selected' : false }}>SIM 1</option>
-                            <option value="2" {{ env('ZENDER_SIM') > 1 ? 'selected' : false }}>SIM 2</option>
+                            <option value="1" {{ config('otp.zender.sim') < 2 ? 'selected' : false }}>SIM 1</option>
+                            <option value="2" {{ config('otp.zender.sim') > 1 ? 'selected' : false }}>SIM 2</option>
                         </select>
                         <small>For SMS service only. Select the sim slot you want to use for sending the messages.
                             Please only enter this field if you are sending using your device. This is ignored for

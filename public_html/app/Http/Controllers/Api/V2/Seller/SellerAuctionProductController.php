@@ -47,7 +47,7 @@ class SellerAuctionProductController extends Controller
         if ($denied = $this->authorizeSellerOwnership($product, 'user_id', 'This product is not yours')) {
             return $denied;
         }
-        $product->lang =  $request->lang == null ? env("DEFAULT_LANGUAGE") : $request->lang;
+        $product->lang =  $request->lang == null ? config('app.default_language') : $request->lang;
 
         return new AuctionProductDetailsResource($product);
     }

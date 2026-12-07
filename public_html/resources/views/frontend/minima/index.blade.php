@@ -63,7 +63,7 @@
                                     <div class="d-block mw-100 img-fit overflow-hidden h-180px h-md-320px h-lg-460px h-xl-553px h-xxl-800px overflow-hidden">
                                         <img class="img-fit h-100 m-auto has-transition ls-is-cached lazyloaded"
                                         src="{{ get_image($slider) }}"
-                                        alt="{{ env('APP_NAME') }} promo"
+                                        alt="{{ config('app.name') }} promo"
                                         onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder-rect.jpg') }}';">
                                     </div>
                                 </a>
@@ -86,7 +86,7 @@
                                     <a href="{{ route('flash-deals') }}"
                                         class="d-block text-reset overflow-hidden position-relative">
                                         <img src="{{ static_asset('assets/img/placeholder-rect.jpg') }}"
-                                            data-src="{{ uploaded_asset(get_setting('flash_deal_card_bg_image', null, $lang)) }}" alt="{{ env('APP_NAME') }} promo"
+                                            data-src="{{ uploaded_asset(get_setting('flash_deal_card_bg_image', null, $lang)) }}" alt="{{ config('app.name') }} promo"
                                             class="img-fluid lazyload w-100 has-transition"
                                             onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder-rect.jpg') }}';">
                                         <span class="position-absolute top-0 left-0 p-2rem d-flex flex-column" style="width: 70%">
@@ -100,7 +100,7 @@
                                     <a href="{{ route('todays-deal') }}"
                                         class="d-block text-reset overflow-hidden position-relative">
                                         <img src="{{ static_asset('assets/img/placeholder-rect.jpg') }}"
-                                            data-src="{{ uploaded_asset(get_setting('todays_deal_card_bg_image', null, $lang)) }}" alt="{{ env('APP_NAME') }} promo"
+                                            data-src="{{ uploaded_asset(get_setting('todays_deal_card_bg_image', null, $lang)) }}" alt="{{ config('app.name') }} promo"
                                             class="img-fluid lazyload w-100 has-transition"
                                             onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder-rect.jpg') }}';">
                                         <span class="position-absolute top-0 left-0 p-2rem d-flex flex-column" style="width: 70%">
@@ -114,7 +114,7 @@
                                     <a href="{{ route('search',['sort_by'=>'newest']) }}"
                                         class="d-block text-reset overflow-hidden position-relative">
                                         <img src="{{ static_asset('assets/img/placeholder-rect.jpg') }}"
-                                            data-src="{{ uploaded_asset(get_setting('new_product_card_bg_image', null, $lang)) }}" alt="{{ env('APP_NAME') }} promo"
+                                            data-src="{{ uploaded_asset(get_setting('new_product_card_bg_image', null, $lang)) }}" alt="{{ config('app.name') }} promo"
                                             class="img-fluid lazyload w-100 has-transition"
                                             onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder-rect.jpg') }}';">
                                         <span class="position-absolute top-0 left-0 p-2rem d-flex flex-column" style="width: 70%">
@@ -194,7 +194,7 @@
                                 <a href="{{ isset(json_decode($home_banner1_links, true)[$key]) ? json_decode($home_banner1_links, true)[$key] : '' }}"
                                     class="d-block text-reset overflow-hidden">
                                     <img src="{{ static_asset('assets/img/placeholder-rect.jpg') }}"
-                                        data-src="{{ uploaded_asset($value) }}" alt="{{ env('APP_NAME') }} promo"
+                                        data-src="{{ uploaded_asset($value) }}" alt="{{ config('app.name') }} promo"
                                         class="img-fluid lazyload w-100 has-transition"
                                         onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder-rect.jpg') }}';">
                                 </a>
@@ -231,7 +231,7 @@
                             <a href="{{ isset(json_decode($home_banner2_links, true)[$key]) ? json_decode($home_banner2_links, true)[$key] : '' }}"
                                 class="d-block text-reset overflow-hidden">
                                 <img src="{{ static_asset('assets/img/placeholder-rect.jpg') }}"
-                                    data-src="{{ uploaded_asset($value) }}" alt="{{ env('APP_NAME') }} promo"
+                                    data-src="{{ uploaded_asset($value) }}" alt="{{ config('app.name') }} promo"
                                     class="img-fluid lazyload w-100 has-transition"
                                     onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder-rect.jpg') }}';">
                             </a>
@@ -279,7 +279,7 @@
                             <a href="{{ isset(json_decode($home_banner3_links, true)[$key]) ? json_decode($home_banner3_links, true)[$key] : '' }}"
                                 class="d-block text-reset overflow-hidden">
                                 <img src="{{ static_asset('assets/img/placeholder-rect.jpg') }}"
-                                    data-src="{{ uploaded_asset($value) }}" alt="{{ env('APP_NAME') }} promo"
+                                    data-src="{{ uploaded_asset($value) }}" alt="{{ config('app.name') }} promo"
                                     class="img-fluid lazyload w-100 has-transition"
                                     onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder-rect.jpg') }}';">
                             </a>
@@ -319,13 +319,13 @@
                         <div class="overflow-hidden hov-scale-img d-none d-md-block">
                             <img src="{{ static_asset('assets/img/placeholder-rect.jpg') }}"
                                 data-src="{{ uploaded_asset($classifiedBannerImage) }}"
-                                alt="{{ env('APP_NAME') }} promo" class="lazyload img-fit h-100 has-transition"
+                                alt="{{ config('app.name') }} promo" class="lazyload img-fit h-100 has-transition"
                                 onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder-rect.jpg') }}';">
                         </div>
                         <div class="overflow-hidden hov-scale-img d-md-none">
                             <img src="{{ static_asset('assets/img/placeholder-rect.jpg') }}"
                                 data-src="{{ $classifiedBannerImageSmall != null ? uploaded_asset($classifiedBannerImageSmall) : uploaded_asset($classifiedBannerImage) }}"
-                                alt="{{ env('APP_NAME') }} promo" class="lazyload img-fit h-100 has-transition"
+                                alt="{{ config('app.name') }} promo" class="lazyload img-fit h-100 has-transition"
                                 onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder-rect.jpg') }}';">
                         </div>
                     @endif

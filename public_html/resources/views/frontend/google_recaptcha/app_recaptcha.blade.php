@@ -14,7 +14,7 @@ padding:0;
     <script src='https://www.google.com/recaptcha/api.js' async defer></script>
 </head>
 <form action='?' method='POST'>
-    <div id="ff" style='height: 600px; width:2000px;' class='g-recaptcha' data-sitekey="{{ env('CAPTCHA_KEY') }}"
+    <div id="ff" style='height: 600px; width:2000px;' class='g-recaptcha' data-sitekey="{{ config('services.recaptcha.site_key') }}"
         data-callback='captchaCallback' data-expired-callback='expiredCaptchaCallback' data-size='normal'></div>
 </form>
 <script>

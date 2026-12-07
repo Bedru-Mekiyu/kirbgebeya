@@ -56,7 +56,7 @@
                                 <button type="submit" class="btn btn-primary btn-block fw-700 fs-14 rounded-4">{{  translate('Login') }}</button>
                             </div>
                         </form>
-                        @if (env("DEMO_MODE") == "On")
+                        @if (config('app.demo_mode') == "On")
                             <div class="mt-4">
                                 <table class="table table-bordered">
                                     <tbody>

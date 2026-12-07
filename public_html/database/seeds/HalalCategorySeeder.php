@@ -38,7 +38,7 @@ class HalalCategorySeeder extends Seeder
 
         CategoryTranslation::firstOrCreate([
             'category_id' => $rootCategory->id,
-            'lang' => env('DEFAULT_LANGUAGE', 'en'),
+            'lang' => config('app.default_language', 'en'),
         ], [
             'name' => 'Halal Products'
         ]);
@@ -97,7 +97,7 @@ class HalalCategorySeeder extends Seeder
 
             CategoryTranslation::firstOrCreate([
                 'category_id' => $subCategory->id,
-                'lang' => env('DEFAULT_LANGUAGE', 'en'),
+                'lang' => config('app.default_language', 'en'),
             ], ['name' => $subName]);
 
             $categoryMap[$subData['slug']] = $subCategory->id;
@@ -116,7 +116,7 @@ class HalalCategorySeeder extends Seeder
 
                 CategoryTranslation::firstOrCreate([
                     'category_id' => $childCategory->id,
-                    'lang' => env('DEFAULT_LANGUAGE', 'en'),
+                    'lang' => config('app.default_language', 'en'),
                 ], ['name' => $childName]);
 
                 $categoryMap[$childSlug] = $childCategory->id;
@@ -209,7 +209,7 @@ class HalalCategorySeeder extends Seeder
 
             // Translation
             ProductTranslation::firstOrCreate(
-                ['product_id' => $product->id, 'lang' => env('DEFAULT_LANGUAGE', 'en')],
+                ['product_id' => $product->id, 'lang' => config('app.default_language', 'en')],
                 [
                     'name' => $prod['name'],
                     'unit' => $prod['unit'],

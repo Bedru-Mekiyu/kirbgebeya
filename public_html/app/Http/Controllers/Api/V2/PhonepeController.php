@@ -36,9 +36,9 @@ class PhonepeController extends Controller
             $merchantUserId = $request->user_id;
         }
         // $merchantTransactionId = "MT7850590068188104";
-        $merchantId = config('services.phonepe.merchant_id') ?: env('PHONEPE_MERCHANT_ID');
-        $salt_key = config('services.phonepe.salt_key') ?: env('PHONEPE_SALT_KEY');
-        $salt_index = config('services.phonepe.salt_index') ?: env('PHONEPE_SALT_INDEX');
+        $merchantId = config('services.phonepe.merchant_id');
+        $salt_key = config('services.phonepe.salt_key');
+        $salt_index = config('services.phonepe.salt_index');
 
 
         $base_url = (get_setting('phonepe_sandbox') == 1) ? "https://api-preprod.phonepe.com/apis/pg-sandbox/pg/v1/pay" : "https://api.phonepe.com/apis/hermes/pg/v1/pay";

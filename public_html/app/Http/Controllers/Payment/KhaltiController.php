@@ -64,7 +64,7 @@ class KhaltiController extends Controller
         curl_setopt($ch, CURLOPT_POSTFIELDS, $args);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
 
-        $headers = ['Authorization: Key ' . env('KHALTI_SECRET_KEY')];
+        $headers = ['Authorization: Key ' . config('services.khalti.secret_key')];
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
 
         // Response
@@ -91,7 +91,7 @@ class KhaltiController extends Controller
         curl_setopt($ch, CURLOPT_POSTFIELDS, $args);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
 
-        $headers = ['Authorization: Key ' . env('KHALTI_SECRET_KEY')];
+        $headers = ['Authorization: Key ' . config('services.khalti.secret_key')];
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
 
         // Response

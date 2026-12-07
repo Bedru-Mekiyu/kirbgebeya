@@ -23,8 +23,8 @@ class IyzicoController extends Controller
         $user_id = $request->user_id;
 
         $options = new \Iyzipay\Options();
-        $options->setApiKey(env('IYZICO_API_KEY'));
-        $options->setSecretKey(env('IYZICO_SECRET_KEY'));
+        $options->setApiKey(config('services.iyzico.api_key'));
+        $options->setSecretKey(config('services.iyzico.secret_key'));
 
         if (get_setting('iyzico_sandbox') == 1) {
             $options->setBaseUrl("https://sandbox-api.iyzipay.com");
@@ -145,8 +145,8 @@ class IyzicoController extends Controller
     public function callback(Request $request)
     {
         $options = new \Iyzipay\Options();
-        $options->setApiKey(env('IYZICO_API_KEY'));
-        $options->setSecretKey(env('IYZICO_SECRET_KEY'));
+        $options->setApiKey(config('services.iyzico.api_key'));
+        $options->setSecretKey(config('services.iyzico.secret_key'));
 
         if (BusinessSetting::where('type', 'iyzico_sandbox')->first()->value == 1) {
             $options->setBaseUrl("https://sandbox-api.iyzipay.com");

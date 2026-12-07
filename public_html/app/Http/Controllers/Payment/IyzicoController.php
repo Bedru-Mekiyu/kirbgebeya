@@ -26,8 +26,8 @@ class IyzicoController extends Controller
     public function pay()
     {
         $options = new \Iyzipay\Options();
-        $options->setApiKey(env('IYZICO_API_KEY'));
-        $options->setSecretKey(env('IYZICO_SECRET_KEY'));
+        $options->setApiKey(config('services.iyzico.api_key'));
+        $options->setSecretKey(config('services.iyzico.secret_key'));
 
         if (BusinessSetting::where('type', 'iyzico_sandbox')->first()->value == 1) {
             $options->setBaseUrl("https://sandbox-api.iyzipay.com");
@@ -70,7 +70,7 @@ class IyzicoController extends Controller
 
                 $iyzicoRequest->setPrice(round($combined_order->grand_total));
                 $iyzicoRequest->setPaidPrice(round($combined_order->grand_total));
-                $iyzicoRequest->setCurrency(env('IYZICO_CURRENCY_CODE', 'TRY'));
+                $iyzicoRequest->setCurrency(config('services.iyzico.currency_code', 'TRY'));
                 $iyzicoRequest->setBasketId(rand(000000, 999999));
                 $iyzicoRequest->setPaymentGroup(\Iyzipay\Model\PaymentGroup::SUBSCRIPTION);
                 $iyzicoRequest->setCallbackUrl(route('iyzico.callback', [
@@ -97,7 +97,7 @@ class IyzicoController extends Controller
             if (Session::get('payment_type') == 'wallet_payment') {
                 $iyzicoRequest->setPrice(round(Session::get('payment_data')['amount']));
                 $iyzicoRequest->setPaidPrice(round(Session::get('payment_data')['amount']));
-                $iyzicoRequest->setCurrency(env('IYZICO_CURRENCY_CODE', 'TRY'));
+                $iyzicoRequest->setCurrency(config('services.iyzico.currency_code', 'TRY'));
                 $iyzicoRequest->setBasketId(rand(000000, 999999));
                 $iyzicoRequest->setPaymentGroup(\Iyzipay\Model\PaymentGroup::SUBSCRIPTION);
                 $iyzicoRequest->setCallbackUrl(route('iyzico.callback', [
@@ -126,7 +126,7 @@ class IyzicoController extends Controller
 
                 $iyzicoRequest->setPrice(round($customer_package->amount));
                 $iyzicoRequest->setPaidPrice(round($customer_package->amount));
-                $iyzicoRequest->setCurrency(env('IYZICO_CURRENCY_CODE', 'TRY'));
+                $iyzicoRequest->setCurrency(config('services.iyzico.currency_code', 'TRY'));
                 $iyzicoRequest->setBasketId(rand(000000, 999999));
                 $iyzicoRequest->setPaymentGroup(\Iyzipay\Model\PaymentGroup::SUBSCRIPTION);
                 $iyzicoRequest->setCallbackUrl(route('iyzico.callback', [
@@ -155,7 +155,7 @@ class IyzicoController extends Controller
 
                 $iyzicoRequest->setPrice(round($seller_package->amount));
                 $iyzicoRequest->setPaidPrice(round($seller_package->amount));
-                $iyzicoRequest->setCurrency(env('IYZICO_CURRENCY_CODE', 'TRY'));
+                $iyzicoRequest->setCurrency(config('services.iyzico.currency_code', 'TRY'));
                 $iyzicoRequest->setBasketId(rand(000000, 999999));
                 $iyzicoRequest->setPaymentGroup(\Iyzipay\Model\PaymentGroup::SUBSCRIPTION);
                 $iyzicoRequest->setCallbackUrl(route('iyzico.callback', [
@@ -194,8 +194,8 @@ class IyzicoController extends Controller
     public function callback(Request $request, $payment_type, $amount = null, $payment_method = null, $combined_order_id = null, $customer_package_id = null, $seller_package_id = null)
     {
         $options = new \Iyzipay\Options();
-        $options->setApiKey(env('IYZICO_API_KEY'));
-        $options->setSecretKey(env('IYZICO_SECRET_KEY'));
+        $options->setApiKey(config('services.iyzico.api_key'));
+        $options->setSecretKey(config('services.iyzico.secret_key'));
 
         if (BusinessSetting::where('type', 'iyzico_sandbox')->first()->value == 1) {
             $options->setBaseUrl("https://sandbox-api.iyzipay.com");

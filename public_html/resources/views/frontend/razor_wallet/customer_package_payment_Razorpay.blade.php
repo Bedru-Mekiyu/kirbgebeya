@@ -10,10 +10,10 @@
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     <script>
         var options = {
-            "key": "{{ env('RAZOR_KEY') }}", // Enter the Key ID generated from the Dashboard
+            "key": "{{ config('services.razorpay.key') }}", // Enter the Key ID generated from the Dashboard
             "amount": "{{ $customer_package->amount * 100 }}", // Amount is in currency subunits. Default currency is INR. Hence, 50000 refers to 50000 paise
             "currency": "INR",
-            "name": "{{ env('APP_NAME') }}", //your business name
+            "name": "{{ config('app.name') }}", //your business name
             "description": "{{ Session::get('payment_type') }}",
             "image": "{{ uploaded_asset(get_setting('header_logo')) }}",
             "order_id": "{{ $res->id }}", //This is a sample Order ID. Pass the `id` obtained in the response of Step 1

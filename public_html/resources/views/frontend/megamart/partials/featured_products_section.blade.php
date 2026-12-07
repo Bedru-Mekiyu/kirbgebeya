@@ -58,7 +58,7 @@
                                     <a href="{{ isset(json_decode($home_banner1_links, true)[$key]) ? json_decode($home_banner1_links, true)[$key] : '' }}"
                                         class="d-block text-reset overflow-hidden" style="height: 370px;">
                                         <img src="{{ static_asset('assets/img/placeholder-rect.jpg') }}"
-                                            data-src="{{ uploaded_asset($value) }}" alt="{{ env('APP_NAME') }} promo"
+                                            data-src="{{ uploaded_asset($value) }}" alt="{{ config('app.name') }} promo"
                                             class="img-fit h-100 lazyload has-transition"
                                             onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder-rect.jpg') }}';">
                                     </a>

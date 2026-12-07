@@ -17,7 +17,7 @@
                             </div>
                             <div class="col-md-7">
                                 <input type="text" class="form-control" name="GOOGLE_CLIENT_ID"
-                                    value="{{ env('GOOGLE_CLIENT_ID') }}" placeholder="{{ translate('Google Client ID') }}"
+                                    value="{{ config('services.google.client_id') }}" placeholder="{{ translate('Google Client ID') }}"
                                     required>
                             </div>
                         </div>
@@ -28,7 +28,7 @@
                             </div>
                             <div class="col-md-7">
                                 <input type="text" class="form-control" name="GOOGLE_CLIENT_SECRET"
-                                    value="{{ env('GOOGLE_CLIENT_SECRET') }}"
+                                    value="{{ config('services.google.client_secret') }}"
                                     placeholder="{{ translate('Google Client Secret') }}" required>
                             </div>
                         </div>
@@ -54,7 +54,7 @@
                             </div>
                             <div class="col-md-7">
                                 <input type="text" class="form-control" name="FACEBOOK_CLIENT_ID"
-                                    value="{{ env('FACEBOOK_CLIENT_ID') }}"
+                                    value="{{ config('services.facebook.client_id') }}"
                                     placeholder="{{ translate('Facebook Client ID') }}" required>
                             </div>
                         </div>
@@ -66,7 +66,7 @@
                             </div>
                             <div class="col-md-7">
                                 <input type="text" class="form-control" name="FACEBOOK_CLIENT_SECRET"
-                                    value="{{ env('FACEBOOK_CLIENT_SECRET') }}"
+                                    value="{{ config('services.facebook.client_secret') }}"
                                     placeholder="{{ translate('Facebook Client Secret') }}" required>
                             </div>
                         </div>
@@ -95,7 +95,7 @@
                             </div>
                             <div class="col-md-7">
                                 <input type="text" class="form-control" name="TWITTER_CLIENT_ID"
-                                    value="{{ env('TWITTER_CLIENT_ID') }}"
+                                    value="{{ config('services.twitter.client_id') }}"
                                     placeholder="{{ translate('Twitter Client ID') }}" required>
                             </div>
                         </div>
@@ -106,7 +106,7 @@
                             </div>
                             <div class="col-md-7">
                                 <input type="text" class="form-control" name="TWITTER_CLIENT_SECRET"
-                                    value="{{ env('TWITTER_CLIENT_SECRET') }}"
+                                    value="{{ config('services.twitter.client_secret') }}"
                                     placeholder="{{ translate('Twitter Client Secret') }}" required>
                             </div>
                         </div>
@@ -145,7 +145,7 @@
                             </div>
                             <div class="col-md-7">
                                 <input type="text" class="form-control" name="SIGN_IN_WITH_APPLE_CLIENT_ID"
-                                    value="{{ env('SIGN_IN_WITH_APPLE_CLIENT_ID') }}"
+                                    value="{{ config('services.apple.client_id') }}"
                                     placeholder="{{ translate('Apple Client ID') }}" required>
                             </div>
                         </div>
@@ -156,7 +156,7 @@
                             </div>
                             <div class="col-md-7">
                                 <input type="text" class="form-control" name="SIGN_IN_WITH_APPLE_CLIENT_SECRET"
-                                    value="{{ env('SIGN_IN_WITH_APPLE_CLIENT_SECRET') }}"
+                                    value="{{ config('services.apple.client_secret') }}"
                                     placeholder="{{ translate('Apple Client Secret') }}" required>
                             </div>
                         </div>

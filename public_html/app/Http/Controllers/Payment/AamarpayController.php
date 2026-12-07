@@ -54,7 +54,7 @@ class AamarpayController extends Controller
         }
 
         $fields = array(
-            'store_id' => env('AAMARPAY_STORE_ID'), //store id will be aamarpay,  contact integration@aamarpay.com for test/live id
+            'store_id' => config('services.aamarpay.store_id'), //store id will be aamarpay,  contact integration@aamarpay.com for test/live id
             'amount' => $amount, //transaction amount
             'payment_type' => 'VISA', //no need to change
             'currency' => 'BDT',  //currenct will be USD/BDT
@@ -76,7 +76,7 @@ class AamarpayController extends Controller
             'ship_state' => '',
             'ship_postcode' => '',
             'ship_country' => 'Bangladesh',
-            'desc' => env('APP_NAME') . ' payment',
+            'desc' => config('app.name') . ' payment',
             'success_url' => route('aamarpay.success'), //your success route
             'fail_url' => route('aamarpay.fail'), //your fail route
             'cancel_url' => route('cart'), //your cancel url
@@ -84,7 +84,7 @@ class AamarpayController extends Controller
             'opt_b' => Session::get('combined_order_id'),
             'opt_c' => json_encode(Session::get('payment_data')),
             'opt_d' => '',
-            'signature_key' => env('AAMARPAY_SIGNATURE_KEY') //signature key will provided aamarpay, contact integration@aamarpay.com for test/live signature key
+            'signature_key' => config('services.aamarpay.signature_key') //signature key will provided aamarpay, contact integration@aamarpay.com for test/live signature key
         );
 
         $fields_string = http_build_query($fields);
@@ -122,8 +122,8 @@ class AamarpayController extends Controller
 
     public function success(Request $request)
     {
-        $storeId = (string) (config('services.aamarpay.store_id') ?: env('AAMARPAY_STORE_ID', ''));
-        $signatureKey = (string) (config('services.aamarpay.signature_key') ?: env('AAMARPAY_SIGNATURE_KEY', ''));
+        $storeId = (string) (config('services.aamarpay.store_id', ''));
+        $signatureKey = (string) (config('services.aamarpay.signature_key', ''));
         $merTxnid = trim((string) $request->input('mer_txnid', $request->input('tran_id', '')));
 
         if ($storeId === '' || $signatureKey === '' || $merTxnid === '') {

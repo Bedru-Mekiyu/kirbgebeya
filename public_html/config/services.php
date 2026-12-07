@@ -115,11 +115,99 @@ return [
     ],
 
     'recaptcha' => [
+        'site_key' => env('CAPTCHA_KEY'),
         'secret' => env('RECAPTCHA_SECRET_KEY'),
     ],
 
     'fcm' => [
         'server_key' => env('FCM_SERVER_KEY'),
+    ],
+
+    'analytics' => [
+        'tracking_id' => env('TRACKING_ID'),
+    ],
+
+    'facebook_pixel' => [
+        'id' => env('FACEBOOK_PIXEL_ID'),
+        'page_id' => env('FACEBOOK_PAGE_ID'),
+        'app_id' => env('FACEBOOK_APP_ID'),
+    ],
+
+    'google_maps' => [
+        'api_key' => env('MAP_API_KEY'),
+    ],
+
+    'apple' => [
+        'client_id' => env('SIGN_IN_WITH_APPLE_CLIENT_ID'),
+        'client_secret' => env('SIGN_IN_WITH_APPLE_CLIENT_SECRET'),
+        'redirect' => env('SIGN_IN_WITH_APPLE_REDIRECT'),
+    ],
+
+    'bkash' => [
+        'app_key' => env('BKASH_CHECKOUT_APP_KEY'),
+        'app_secret' => env('BKASH_CHECKOUT_APP_SECRET'),
+        'username' => env('BKASH_CHECKOUT_USER_NAME'),
+        'password' => env('BKASH_CHECKOUT_PASSWORD'),
+    ],
+
+    'payfast' => [
+        'merchant_id' => env('PAYFAST_MERCHANT_ID'),
+        'merchant_key' => env('PAYFAST_MERCHANT_KEY'),
+        'passphrase' => env('PAYFAST_PASSPHRASE'),
+    ],
+
+    'payhere' => [
+        'merchant_id' => env('PAYHERE_MERCHANT_ID'),
+        'secret' => env('PAYHERE_SECRET'),
+        'currency' => env('PAYHERE_CURRENCY'),
+    ],
+
+    'paymob' => [
+        'api_key' => env('PAYMOB_API_KEY'),
+        'iframe_id' => env('PAYMOB_IFRAME_ID'),
+        'integration_id' => env('PAYMOB_INTEGRATION_ID'),
+        'hmac' => env('PAYMOB_HMAC'),
+    ],
+
+    'instamojo' => [
+        'api_key' => env('IM_API_KEY'),
+        'auth_token' => env('IM_AUTH_TOKEN'),
+    ],
+
+    'sslcommerz' => [
+        'store_id' => env('SSLCZ_STORE_ID', ''),
+        'store_pass' => env('SSLCZ_STORE_PASSWD', ''),
+    ],
+
+    'ngenius' => [
+        'api_key' => env('NGENIUS_API_KEY'),
+        'currency' => env('NGENIUS_CURRENCY', 'AED'),
+        'outlet_id' => env('NGENIUS_OUTLET_ID'),
+    ],
+
+    'voguepay' => [
+        'merchant_id' => env('VOGUE_MERCHANT_ID'),
+    ],
+
+    'authorizenet' => [
+        'login_id' => env('MERCHANT_LOGIN_ID'),
+        'transaction_key' => env('MERCHANT_TRANSACTION_KEY'),
+    ],
+
+    'mpesa' => [
+        'env' => env('MPESA_ENV'),
+        'shortcode' => env('MPESA_SHORT_CODE'),
+        'consumer_key' => env('MPESA_CONSUMER_KEY'),
+        'consumer_secret' => env('MPESA_CONSUMER_SECRET'),
+        'passkey' => env('MPESA_PASSKEY'),
+        'username' => env('MPESA_USERNAME'),
+        'password' => env('MPESA_PASSWORD'),
+    ],
+
+    'mimo' => [
+        'username' => env('MIMO_USERNAME'),
+        'password' => env('MIMO_PASSWORD'),
+        'sender_id' => env('MIMO_SENDER_ID'),
     ],
 
 ];

@@ -64,7 +64,7 @@ class AttributeController extends Controller
         $attribute->name = $request->name;
         $attribute->save();
 
-        $attribute_translation = AttributeTranslation::firstOrNew(['lang' => env('DEFAULT_LANGUAGE'), 'attribute_id' => $attribute->id]);
+        $attribute_translation = AttributeTranslation::firstOrNew(['lang' => config('app.default_language'), 'attribute_id' => $attribute->id]);
         $attribute_translation->name = $request->name;
         $attribute_translation->save();
 
@@ -114,7 +114,7 @@ class AttributeController extends Controller
             abort(403, 'Unauthorized action.');
         }
         $attribute = Attribute::findOrFail($id);
-        if($request->lang == env("DEFAULT_LANGUAGE")){
+        if($request->lang == config('app.default_language')){
           $attribute->name = $request->name;
         }
         $attribute->save();

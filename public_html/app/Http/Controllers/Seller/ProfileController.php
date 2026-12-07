@@ -30,7 +30,7 @@ class ProfileController extends Controller
      */
     public function update(SellerProfileRequest $request , $id)
     {
-        if(env('DEMO_MODE') == 'On'){
+        if(config('app.demo_mode') == 'On'){
             flash(translate('Sorry! the action is not permitted in demo '))->error();
             return back();
         }

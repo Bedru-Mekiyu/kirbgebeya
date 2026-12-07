@@ -12,28 +12,28 @@ class Fast2sms implements SendSms {
             $to = substr($to, 3);
         }
 
-        if (env("ROUTE") == 'dlt_manual') {
+        if (config('otp.fast2sms.route') == 'dlt_manual') {
             $fields = array(
-                "sender_id" => env("SENDER_ID"),
+                "sender_id" => config('otp.fast2sms.sender_id'),
                 "message" => $text,
                 "template_id" => $template_id,
-                "entity_id" => env("ENTITY_ID"),
-                "language" => env("LANGUAGE"),
-                "route" => env("ROUTE"),
+                "entity_id" => config('otp.fast2sms.entity_id'),
+                "language" => config('otp.fast2sms.language'),
+                "route" => config('otp.fast2sms.route'),
                 "numbers" => $to,
             );
         } else {
             $fields = array(
-                "sender_id" => env("SENDER_ID"),
+                "sender_id" => config('otp.fast2sms.sender_id'),
                 "message" => $text,
-                "language" => env("LANGUAGE"),
-                "route" => env("ROUTE"),
+                "language" => config('otp.fast2sms.language'),
+                "route" => config('otp.fast2sms.route'),
                 "numbers" => $to,
             );
         }
 
 
-        $auth_key = env('AUTH_KEY');
+        $auth_key = config('otp.fast2sms.auth_key');
 
         $curl = curl_init();
 
@@ -42,9 +42,10 @@ class Fast2sms implements SendSms {
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_ENCODING => "",
             CURLOPT_MAXREDIRS => 10,
+            CURLOPT_CONNECTTIMEOUT => 10,
             CURLOPT_TIMEOUT => 30,
-            CURLOPT_SSL_VERIFYHOST => 0,
-            CURLOPT_SSL_VERIFYPEER => 0,
+            CURLOPT_SSL_VERIFYHOST => 2,
+            CURLOPT_SSL_VERIFYPEER => true,
             CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
             CURLOPT_CUSTOMREQUEST => "POST",
             CURLOPT_POSTFIELDS => json_encode($fields),

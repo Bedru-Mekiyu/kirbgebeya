@@ -48,7 +48,7 @@
                             $product_id     = $notification->data['id'];
                             $product_type   = $notification->data['type'];
                             $product_name   = $notification->data['name'];
-                            $lang           = env('DEFAULT_LANGUAGE');
+                            $lang           = config('app.default_language');
 
                             $route = $user_type == 'admin'
                                     ? ( $product_type == 'physical'

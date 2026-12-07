@@ -75,8 +75,8 @@ class AuthorizenetController extends Controller
         /* Create a merchantAuthenticationType object with authentication details
           retrieved from the constants file */
         $merchantAuthentication = new AnetAPI\MerchantAuthenticationType();
-        $merchantAuthentication->setName(env('MERCHANT_LOGIN_ID'));
-        $merchantAuthentication->setTransactionKey(env('MERCHANT_TRANSACTION_KEY'));
+        $merchantAuthentication->setName(config('services.authorizenet.login_id'));
+        $merchantAuthentication->setTransactionKey(config('services.authorizenet.transaction_key'));
 
         // Set the transaction's refId
         $refId = 'ref' . time();

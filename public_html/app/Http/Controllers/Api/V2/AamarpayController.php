@@ -47,7 +47,7 @@ class AamarpayController extends Controller
         }
 
         $fields = array(
-            'store_id' => env('AAMARPAY_STORE_ID'), //store id will be aamarpay,  contact integration@aamarpay.com for test/live id
+            'store_id' => config('services.aamarpay.store_id'), //store id will be aamarpay,  contact integration@aamarpay.com for test/live id
             'amount' => $amount, //transaction amount
             'payment_type' => 'VISA', //no need to change
             'currency' => 'BDT',  //currenct will be USD/BDT
@@ -69,7 +69,7 @@ class AamarpayController extends Controller
             'ship_state' => '',
             'ship_postcode' => '',
             'ship_country' => 'Bangladesh',
-            'desc' => env('APP_NAME') . ' payment',
+            'desc' => config('app.name') . ' payment',
             'success_url' => route('api.amarpay.success'), //your success route
             'fail_url' => route('api.amarpay.cancel'), //your fail route
             'cancel_url' => route('cart'), //your cancel url
@@ -77,7 +77,7 @@ class AamarpayController extends Controller
             'opt_b' => $combined_order_id,
             'opt_c' => $package_id,
             'opt_d' => $user_id,
-            'signature_key' => env('AAMARPAY_SIGNATURE_KEY') //signature key will provided aamarpay, contact integration@aamarpay.com for test/live signature key
+            'signature_key' => config('services.aamarpay.signature_key') //signature key will provided aamarpay, contact integration@aamarpay.com for test/live signature key
         );
 
         $fields_string = http_build_query($fields);

@@ -74,7 +74,7 @@ class MercadopagoController extends Controller
     public function paymentstatus(Request $request)
     {
         $paymentId = (string) ($request->input('payment_id') ?: $request->input('collection_id') ?: '');
-        $accessToken = (string) (config('mercadopago.access') ?: env('MERCADOPAGO_ACCESS', ''));
+        $accessToken = (string) (config('mercadopago.access', ''));
         $expectedAmount = (float) Session::get('mercadopago_expected_amount', 0);
 
         if ($paymentId === '' || !preg_match('/^[A-Za-z0-9\-_]{1,80}$/', $paymentId) || $accessToken === '' || $expectedAmount <= 0) {

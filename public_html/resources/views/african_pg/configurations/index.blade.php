@@ -20,7 +20,7 @@
                                     <label class="col-from-label">{{translate('MPESA CONSUMER KEY')}}</label>
                                 </div>
                                 <div class="col-lg-8">
-                                    <input type="text" class="form-control" name="MPESA_CONSUMER_KEY" value="{{  env('MPESA_CONSUMER_KEY') }}" placeholder="{{ translate('MPESA_CONSUMER_KEY') }}" required>
+                                    <input type="text" class="form-control" name="MPESA_CONSUMER_KEY" value="{{  config('services.mpesa.consumer_key') }}" placeholder="{{ translate('MPESA_CONSUMER_KEY') }}" required>
                                 </div>
                             </div>
                             <div class="form-group row">
@@ -29,7 +29,7 @@
                                     <label class="col-from-label">{{translate('MPESA CONSUMER SECRET')}}</label>
                                 </div>
                                 <div class="col-lg-8">
-                                    <input type="text" class="form-control" name="MPESA_CONSUMER_SECRET" value="{{  env('MPESA_CONSUMER_SECRET') }}" placeholder="{{ translate('MPESA_CONSUMER_SECRET') }}" required>
+                                    <input type="text" class="form-control" name="MPESA_CONSUMER_SECRET" value="{{  config('services.mpesa.consumer_secret') }}" placeholder="{{ translate('MPESA_CONSUMER_SECRET') }}" required>
                                 </div>
                             </div>
 
@@ -39,7 +39,7 @@
                                     <label class="col-from-label">{{translate('MPESA SHORT CODE')}}</label>
                                 </div>
                                 <div class="col-lg-8">
-                                    <input type="text" class="form-control" name="MPESA_SHORT_CODE" value="{{  env('MPESA_SHORT_CODE') }}" placeholder="{{ translate('MPESA_SHORT_CODE') }}" required>
+                                    <input type="text" class="form-control" name="MPESA_SHORT_CODE" value="{{  config('services.mpesa.shortcode') }}" placeholder="{{ translate('MPESA_SHORT_CODE') }}" required>
                                 </div>
                             </div>
                             <div class="form-group row">
@@ -48,7 +48,7 @@
                                     <label class="col-from-label">{{translate('MPESA USERNAME')}}</label>
                                 </div>
                                 <div class="col-lg-8">
-                                    <input type="text" class="form-control" name="MPESA_USERNAME" value="{{  env('MPESA_USERNAME') }}" placeholder="{{ translate('MPESA_USERNAME') }}" required>
+                                    <input type="text" class="form-control" name="MPESA_USERNAME" value="{{  config('services.mpesa.username') }}" placeholder="{{ translate('MPESA_USERNAME') }}" required>
                                 </div>
                             </div>
                             <div class="form-group row">
@@ -57,7 +57,7 @@
                                     <label class="col-from-label">{{translate('MPESA PASSWORD')}}</label>
                                 </div>
                                 <div class="col-lg-8">
-                                    <input type="text" class="form-control" name="MPESA_PASSWORD" value="{{  env('MPESA_PASSWORD') }}" placeholder="{{ translate('MPESA_PASSWORD') }}" required>
+                                    <input type="text" class="form-control" name="MPESA_PASSWORD" value="{{  config('services.mpesa.password') }}" placeholder="{{ translate('MPESA_PASSWORD') }}" required>
                                 </div>
                             </div>
                             <div class="form-group row">
@@ -66,7 +66,7 @@
                                     <label class="col-from-label">{{translate('MPESA PASSKEY')}}</label>
                                 </div>
                                 <div class="col-lg-8">
-                                    <input type="text" class="form-control" name="MPESA_PASSKEY" value="{{  env('MPESA_PASSKEY') }}" placeholder="{{ translate('MPESA_PASSKEY') }}">
+                                    <input type="text" class="form-control" name="MPESA_PASSKEY" value="{{  config('services.mpesa.passkey') }}" placeholder="{{ translate('MPESA_PASSKEY') }}">
                                 </div>
                             </div>
                             <div class="form-group row">
@@ -76,8 +76,8 @@
                                 </div>
                                 <div class="col-lg-8">
                                     <select name="MPESA_ENV" class="form-control aiz-selectpicker" required>
-                                        <option value="live" @if(env('MPESA_ENV') == 'live') selected @endif>{{ translate('Live') }}</option>
-                                        <option value="sandbox" @if(env('MPESA_ENV') == 'sandbox') selected @endif>{{ translate('Sandbox') }}</option>
+                                        <option value="live" @if(config('services.mpesa.env') == 'live') selected @endif>{{ translate('Live') }}</option>
+                                        <option value="sandbox" @if(config('services.mpesa.env') == 'sandbox') selected @endif>{{ translate('Sandbox') }}</option>
                                     </select>
                                 </div>
                             </div>
@@ -105,7 +105,7 @@
                                 <label class="col-from-label">{{translate('FLW_PUBLIC_KEY')}}</label>
                             </div>
                             <div class="col-lg-8">
-                                <input type="text" class="form-control" name="FLW_PUBLIC_KEY" value="{{  env('FLW_PUBLIC_KEY') }}" placeholder="{{ translate('FLW_PUBLIC_KEY') }}" required>
+                                <input type="text" class="form-control" name="FLW_PUBLIC_KEY" value="{{  config('flutterwave.publicKey') }}" placeholder="{{ translate('FLW_PUBLIC_KEY') }}" required>
                             </div>
                         </div>
                         <div class="form-group row">
@@ -114,7 +114,7 @@
                                 <label class="col-from-label">{{translate('FLW_SECRET_KEY')}}</label>
                             </div>
                             <div class="col-lg-8">
-                                <input type="text" class="form-control" name="FLW_SECRET_KEY" value="{{  env('FLW_SECRET_KEY') }}" placeholder="{{ translate('FLW_SECRET_KEY') }}" required>
+                                <input type="text" class="form-control" name="FLW_SECRET_KEY" value="{{  config('flutterwave.secretKey') }}" placeholder="{{ translate('FLW_SECRET_KEY') }}" required>
                             </div>
                         </div>
                         <div class="form-group row">
@@ -123,7 +123,7 @@
                                 <label class="col-from-label">{{translate('FLW_SECRET_HASH')}}</label>
                             </div>
                             <div class="col-lg-8">
-                                <input type="text" class="form-control" name="FLW_SECRET_HASH" value="{{  env('FLW_SECRET_HASH') }}" placeholder="{{ translate('FLW_SECRET_HASH') }}" required>
+                                <input type="text" class="form-control" name="FLW_SECRET_HASH" value="{{  config('flutterwave.secretHash') }}" placeholder="{{ translate('FLW_SECRET_HASH') }}" required>
                             </div>
                         </div>
                         <div class="form-group row">
@@ -132,7 +132,7 @@
                                 <label class="col-from-label">{{translate('FLW_PAYMENT_CURRENCY_CODE')}}</label>
                             </div>
                             <div class="col-lg-8">
-                                <input type="text" class="form-control" name="FLW_PAYMENT_CURRENCY_CODE" value="{{  env('FLW_PAYMENT_CURRENCY_CODE') }}" placeholder="{{ translate('FLW_PAYMENT_CURRENCY_CODE') }}" required>
+                                <input type="text" class="form-control" name="FLW_PAYMENT_CURRENCY_CODE" value="{{  config('services.flutterwave.currency_code') }}" placeholder="{{ translate('FLW_PAYMENT_CURRENCY_CODE') }}" required>
                             </div>
                         </div>
 
@@ -159,7 +159,7 @@
                                 <label class="col-from-label">{{translate('PAYFAST_MERCHANT_ID')}}</label>
                             </div>
                             <div class="col-lg-8">
-                                <input type="text" class="form-control" name="PAYFAST_MERCHANT_ID" value="{{  env('PAYFAST_MERCHANT_ID') }}" placeholder="{{ translate('PAYFAST_MERCHANT_ID') }}" required>
+                                <input type="text" class="form-control" name="PAYFAST_MERCHANT_ID" value="{{  config('services.payfast.merchant_id') }}" placeholder="{{ translate('PAYFAST_MERCHANT_ID') }}" required>
                             </div>
                         </div>
                         <div class="form-group row">
@@ -168,7 +168,7 @@
                                 <label class="col-from-label">{{translate('PAYFAST_MERCHANT_KEY')}}</label>
                             </div>
                             <div class="col-lg-8">
-                                <input type="text" class="form-control" name="PAYFAST_MERCHANT_KEY" value="{{  env('PAYFAST_MERCHANT_KEY') }}" placeholder="{{ translate('PAYFAST_MERCHANT_KEY') }}" required>
+                                <input type="text" class="form-control" name="PAYFAST_MERCHANT_KEY" value="{{  config('services.payfast.merchant_key') }}" placeholder="{{ translate('PAYFAST_MERCHANT_KEY') }}" required>
                             </div>
                         </div>
 

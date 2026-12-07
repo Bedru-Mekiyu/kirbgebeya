@@ -323,4 +323,93 @@ class ProductionReadinessAndSecurityHardeningTest extends TestCase
             ->get('/admin/delivery-boys')
             ->assertStatus(200);
     }
+
+    public function test_security_headers_are_applied_to_responses()
+    {
+        $response = $this->get('/health');
+
+        $response->assertStatus(200)
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+        $this->assertNotEmpty($response->headers->get('Permissions-Policy'));
+    }
+
+    public function test_runtime_code_has_no_uncommented_env_calls_and_sms_adapters_enforce_tls()
+    {
+        $files = array_merge(
+            glob(app_path('Services/OTP/*.php')) ?: [],
+            [app_path('Utility/SendSMSUtility.php')],
+            glob(app_path('Mail/*.php')) ?: [],
+            glob(app_path('Notifications/*.php')) ?: []
+        );
+
+        foreach ($files as $file) {
+            $contents = file_get_contents($file);
+            $this->assertIsString($contents);
+
+            foreach (explode("\n", $contents) as $line) {
+                $trimmed = ltrim($line);
+                if (str_starts_with($trimmed, '//') || str_starts_with($trimmed, '*')) {
+                    continue;
+                }
+                $this->assertDoesNotMatchRegularExpression('/\benv\s*\(/', $line, "Unexpected env() call in {$file}");
+            }
+
+            $this->assertDoesNotMatchRegularExpression(
+                '/CURLOPT_SSL_VERIFYPEER\s*(?:,|=>)\s*(?:false|0)\b/i',
+                $contents,
+                "Disabled SSL peer verification in {$file}"
+            );
+            $this->assertDoesNotMatchRegularExpression(
+                '/CURLOPT_SSL_VERIFYHOST\s*(?:,|=>)\s*0\b/i',
+                $contents,
+                "Disabled SSL host verification in {$file}"
+            );
+        }
+    }
+
+    public function test_kirb_overwrite_env_file_updates_and_sanitizes_without_runtime_env()
+    {
+        $tmpEnv = tempnam(sys_get_temp_dir(), 'kirb_env_');
+        $this->assertNotFalse($tmpEnv);
+        file_put_contents($tmpEnv, "APP_NAME=OldName\nFORCE_HTTPS=\"Off\"\n");
+
+        try {
+            kirb_overwrite_env_file('APP_NAME', "Kirb Gebeya\r\nINJECTED=1", $tmpEnv);
+            kirb_overwrite_env_file('NEW_SETTING', 'enabled', $tmpEnv);
+
+            $updated = file_get_contents($tmpEnv);
+            $this->assertStringContainsString('APP_NAME="Kirb GebeyaINJECTED=1"', $updated);
+            $this->assertStringContainsString('FORCE_HTTPS="Off"', $updated);
+            $this->assertStringContainsString('NEW_SETTING="enabled"', $updated);
+            $this->assertStringNotContainsString("\nINJECTED=1", $updated);
+        } finally {
+            @unlink($tmpEnv);
+        }
+    }
+
+    public function test_api_subcategory_and_payhere_routes_resolve_valid_controller_methods()
+    {
+        config(['app.system_key' => 'test-system-key']);
+        $categoryId = \App\Models\Category::query()->value('id') ?? 1;
+
+        $this->withHeaders(['System-Key' => 'test-system-key'])
+            ->getJson('/api/v2/products/sub-category/' . $categoryId)
+            ->assertStatus(200)
+            ->assertJsonPath('success', true);
+
+        $this->withHeaders(['System-Key' => 'test-system-key'])
+            ->getJson('/api/v2/products/sub-sub-category/' . $categoryId)
+            ->assertStatus(200)
+            ->assertJsonPath('success', true);
+
+        $router = app('router')->getRoutes();
+        foreach (['payhere.checkout.cancel', 'payhere.customer_package.testing'] as $name) {
+            $route = $router->getByName($name);
+            $this->assertNotNull($route, "Route {$name} should exist");
+            [$cls, $method] = explode('@', $route->getAction('controller'), 2);
+            $this->assertTrue(method_exists($cls, $method), "{$cls}::{$method} should exist");
+        }
+    }
 }

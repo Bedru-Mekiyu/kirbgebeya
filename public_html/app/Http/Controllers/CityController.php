@@ -96,7 +96,7 @@ class CityController extends Controller
             abort(403, 'Unauthorized action.');
         }
         $city = City::findOrFail($id);
-        if($request->lang == env("DEFAULT_LANGUAGE")){
+        if($request->lang == config('app.default_language')){
             $city->name = $request->name;
         }
 

@@ -107,8 +107,8 @@
                     </div>
 
                     <div class="mb-4 pb-4 absolute-bottom-left right-0 d-flex justify-content-center">
-                        <a href="{{ env('APP_URL') }}" class="btn btn-primary text-uppercase mr-3" style="border-radius: 1.5rem !important;">Go to Frontend Website</a>
-                        <a href="{{ env('APP_URL') }}/admin" class="btn text-uppercase btn-success" style="border-radius: 1.5rem !important;">Login to Admin panel</a>
+                        <a href="{{ config('app.url') }}" class="btn btn-primary text-uppercase mr-3" style="border-radius: 1.5rem !important;">Go to Frontend Website</a>
+                        <a href="{{ config('app.url') }}/admin" class="btn text-uppercase btn-success" style="border-radius: 1.5rem !important;">Login to Admin panel</a>
                     </div>
                 </div>
 

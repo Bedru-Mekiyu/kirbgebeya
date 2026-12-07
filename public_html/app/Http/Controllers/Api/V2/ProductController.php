@@ -209,6 +209,16 @@ class ProductController extends Controller
         return new ProductMiniCollection(filter_products($products)->latest()->paginate(10));
     }
 
+    public function subCategory($id, Request $request)
+    {
+        return $this->category($id, $request);
+    }
+
+    public function subSubCategory($id, Request $request)
+    {
+        return $this->category($id, $request);
+    }
+
 
     public function brand($slug, Request $request)
     {

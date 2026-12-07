@@ -6,13 +6,13 @@ use App\Contracts\SendSms;
 
 class Nexmo implements SendSms {
     public function send($to, $from, $text, $template_id) {
-        $api_key = env("NEXMO_KEY"); //put ssl provided api_token here
-        $api_secret = env("NEXMO_SECRET"); // put ssl provided sid here
+        $api_key = config('otp.nexmo.key'); //put ssl provided api_token here
+        $api_secret = config('otp.nexmo.secret'); // put ssl provided sid here
 
         $params = [
             "api_key" => $api_key,
             "api_secret" => $api_secret,
-            "from" => env("NEXMO_SENDER_ID"),
+            "from" => config('otp.nexmo.sender_id'),
             "text" => $text,
             "to" => $to
         ];
@@ -22,8 +22,10 @@ class Nexmo implements SendSms {
 
         $ch = curl_init(); // Initialize cURL
         curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
         curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 30);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");
         curl_setopt($ch, CURLOPT_POSTFIELDS, $params);

@@ -18,8 +18,8 @@ class MimoUtility
             CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
             CURLOPT_CUSTOMREQUEST => 'POST',
             CURLOPT_POSTFIELDS =>'{
-                "username": "'.env('MIMO_USERNAME').'",
-                "password": "'.env('MIMO_PASSWORD').'"
+                "username": "'.config('services.mimo.username').'",
+                "password": "'.config('services.mimo.password').'"
             }',
             CURLOPT_HTTPHEADER => array(
                 'Content-Type: application/json'
@@ -38,7 +38,7 @@ class MimoUtility
         $curl = curl_init();
 
         $fields = array(
-            "sender" => env("MIMO_SENDER_ID"),
+            "sender" => config('services.mimo.sender_id'),
             "text" => $text,
             "recipients" => $to
         );

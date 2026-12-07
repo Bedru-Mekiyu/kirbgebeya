@@ -28,7 +28,7 @@ class SmsController extends Controller
     public function send(Request $request)
     {
         foreach ($request->user_phones as $key => $phone) {
-            (new SendSmsService())->sendSMS($phone, env('APP_NAME'), $request->content, $request->template_id);
+            (new SendSmsService())->sendSMS($phone, config('app.name'), $request->content, $request->template_id);
         }
 
     	flash(translate('SMS has been sent.'))->success();

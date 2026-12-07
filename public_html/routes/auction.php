@@ -58,7 +58,7 @@ Route::group(['prefix' => 'seller', 'middleware' => ['seller', 'verified', 'user
 });
 
 Route::group(['middleware' => ['auth']], function() {
-    Route::resource('auction_product_bids', AuctionProductBidController::class);
+    Route::resource('auction_product_bids', AuctionProductBidController::class)->except(['show', 'destroy']);
 
     Route::post('/auction/cart/show-cart-modal', [CartController::class, 'showCartModalAuction'])->name('auction.cart.showCartModal');
     Route::get('/auction/purchase_history', [AuctionProductController::class, 'purchase_history_user'])->name('auction_product.purchase_history');

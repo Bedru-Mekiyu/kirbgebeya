@@ -38,7 +38,7 @@ class UpdateController extends Controller
     public function step0(Request $request)
     {
         $this->authorizeAdmin();
-        if (env('DEMO_MODE') == 'On') {
+        if (config('app.demo_mode') == 'On') {
             flash(translate('This action is disabled in demo mode'))->error();
             return back();
         }
@@ -1040,17 +1040,6 @@ class UpdateController extends Controller
     }
 
     public function writeEnvironmentFile($type, $val) {
-        $path = base_path('.env');
-        if (file_exists($path)) {
-            $val = '"'.trim($val).'"';
-            if(is_numeric(strpos(file_get_contents($path), $type)) && strpos(file_get_contents($path), $type) >= 0){
-                file_put_contents($path, str_replace(
-                    $type.'="'.env($type).'"', $type.'='.$val, file_get_contents($path)
-                ));
-            }
-            else{
-                file_put_contents($path, file_get_contents($path)."\r\n".$type.'='.$val);
-            }
-        }
+        kirb_overwrite_env_file((string) $type, $val);
     }
 }

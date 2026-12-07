@@ -111,7 +111,7 @@
                             </div>
                             <div class="col-lg-6">
                                 <input type="text" class="form-control" name="PAYTM_ENVIRONMENT"
-                                    value="{{ env('PAYTM_ENVIRONMENT') }}" placeholder="local or production" required>
+                                    value="{{ config('services.paytm-wallet.env') }}" placeholder="local or production" required>
                             </div>
                         </div>
                         <div class="form-group row">
@@ -121,7 +121,7 @@
                             </div>
                             <div class="col-lg-6">
                                 <input type="text" class="form-control" name="PAYTM_MERCHANT_ID"
-                                    value="{{ env('PAYTM_MERCHANT_ID') }}" placeholder="PAYTM MERCHANT ID" required>
+                                    value="{{ config('services.paytm-wallet.merchant_id') }}" placeholder="PAYTM MERCHANT ID" required>
                             </div>
                         </div>
                         <div class="form-group row">
@@ -131,7 +131,7 @@
                             </div>
                             <div class="col-lg-6">
                                 <input type="text" class="form-control" name="PAYTM_MERCHANT_KEY"
-                                    value="{{ env('PAYTM_MERCHANT_KEY') }}" placeholder="PAYTM MERCHANT KEY">
+                                    value="{{ config('services.paytm-wallet.merchant_key') }}" placeholder="PAYTM MERCHANT KEY">
                             </div>
                         </div>
                         <div class="form-group row">
@@ -141,7 +141,7 @@
                             </div>
                             <div class="col-lg-6">
                                 <input type="text" class="form-control" name="PAYTM_MERCHANT_WEBSITE"
-                                    value="{{ env('PAYTM_MERCHANT_WEBSITE') }}" placeholder="PAYTM MERCHANT WEBSITE">
+                                    value="{{ config('services.paytm-wallet.merchant_website') }}" placeholder="PAYTM MERCHANT WEBSITE">
                             </div>
                         </div>
                         <div class="form-group row">
@@ -151,7 +151,7 @@
                             </div>
                             <div class="col-lg-6">
                                 <input type="text" class="form-control" name="PAYTM_CHANNEL"
-                                    value="{{ env('PAYTM_CHANNEL') }}" placeholder="PAYTM CHANNEL">
+                                    value="{{ config('services.paytm-wallet.channel') }}" placeholder="PAYTM CHANNEL">
                             </div>
                         </div>
                         <div class="form-group row">
@@ -161,7 +161,7 @@
                             </div>
                             <div class="col-lg-6">
                                 <input type="text" class="form-control" name="PAYTM_INDUSTRY_TYPE"
-                                    value="{{ env('PAYTM_INDUSTRY_TYPE') }}" placeholder="PAYTM INDUSTRY TYPE">
+                                    value="{{ config('services.paytm-wallet.industry_type') }}" placeholder="PAYTM INDUSTRY TYPE">
                             </div>
                         </div>
                         <div class="form-group mb-0 text-right">
@@ -187,7 +187,7 @@
                             </div>
                             <div class="col-md-8">
                                 <input type="text" class="form-control" name="TOYYIBPAY_KEY"
-                                    value="{{ env('TOYYIBPAY_KEY') }}" placeholder="{{ translate('TOYYIBPAY KEY') }}"
+                                    value="{{ config('toyyibpay.key') }}" placeholder="{{ translate('TOYYIBPAY KEY') }}"
                                     required>
                             </div>
                         </div>
@@ -198,7 +198,7 @@
                             </div>
                             <div class="col-md-8">
                                 <input type="text" class="form-control" name="TOYYIBPAY_CATEGORY"
-                                    value="{{ env('TOYYIBPAY_CATEGORY') }}"
+                                    value="{{ config('toyyibpay.category') }}"
                                     placeholder="{{ translate('TOYYIBPAY CATEGORY') }}" required>
                             </div>
                         </div>
@@ -237,7 +237,7 @@
                             </div>
                             <div class="col-md-8">
                                 <input type="text" class="form-control" name="MYFATOORAH_TOKEN"
-                                    value="{{ env('MYFATOORAH_TOKEN') }}"
+                                    value="{{ config('services.myfatoorah.token') }}"
                                     placeholder="{{ translate('MYFATOORAH TOKEN') }}" required>
                             </div>
                         </div>
@@ -278,7 +278,7 @@
                             </div>
                             <div class="col-lg-8">
                                 <input type="text" class="form-control" name="KHALTI_SECRET_KEY"
-                                    value="{{ env('KHALTI_SECRET_KEY') }}"
+                                    value="{{ config('services.khalti.secret_key') }}"
                                     placeholder="{{ translate('KHALTI  SECRET  KEY') }}" required>
                             </div>
                         </div>
@@ -321,7 +321,7 @@
                             </div>
                             <div class="col-lg-8">
                                 <input type="text" class="form-control" name="PHONEPE_MERCHANT_ID"
-                                    value="{{ env('PHONEPE_MERCHANT_ID') }}"
+                                    value="{{ config('services.phonepe.merchant_id') }}"
                                     placeholder="{{ translate('PHONEPE MERCHANT ID') }}" required>
                             </div>
                         </div>
@@ -333,7 +333,7 @@
                             </div>
                             <div class="col-lg-8">
                                 <input type="text" class="form-control" name="PHONEPE_SALT_KEY"
-                                    value="{{ env('PHONEPE_SALT_KEY') }}"
+                                    value="{{ config('services.phonepe.salt_key') }}"
                                     placeholder="{{ translate('PHONEPESALT KEY') }}" required>
                             </div>
                         </div>
@@ -345,7 +345,7 @@
                             </div>
                             <div class="col-lg-8">
                                 <input type="text" class="form-control" name="PHONEPE_SALT_INDEX"
-                                    value="{{ env('PHONEPE_SALT_INDEX') }}"
+                                    value="{{ config('services.phonepe.salt_index') }}"
                                     placeholder="{{ translate('PHONEPE SALT INDEX') }}" required>
                             </div>
                         </div>

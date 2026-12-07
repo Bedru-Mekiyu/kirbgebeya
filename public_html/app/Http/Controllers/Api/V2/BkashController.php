@@ -87,7 +87,7 @@ class BkashController extends Controller
         $header = array(
             'Content-Type:application/json',
             'Authorization:' . $auth,
-            'X-APP-Key:' . env('BKASH_CHECKOUT_APP_KEY')
+            'X-APP-Key:' . config('services.bkash.app_key')
         );
 
         $url = curl_init($this->baseUrl() . 'checkout/create');
@@ -127,13 +127,13 @@ class BkashController extends Controller
 
     public function getToken()
     {
-        $request_data = array('app_key' => env('BKASH_CHECKOUT_APP_KEY'), 'app_secret' => env('BKASH_CHECKOUT_APP_SECRET'));
+        $request_data = array('app_key' => config('services.bkash.app_key'), 'app_secret' => config('services.bkash.app_secret'));
         $request_data_json = json_encode($request_data);
 
         $header = array(
             'Content-Type:application/json',
-            'username:' . env('BKASH_CHECKOUT_USER_NAME'),
-            'password:' . env('BKASH_CHECKOUT_PASSWORD')
+            'username:' . config('services.bkash.username'),
+            'password:' . config('services.bkash.password')
         );
 
         $url = curl_init($this->baseUrl() . 'checkout/token/grant');
@@ -153,7 +153,7 @@ class BkashController extends Controller
 
     public function execute($token, $paymentID)
     {
-        $appKey = trim((string) env('BKASH_CHECKOUT_APP_KEY', ''));
+        $appKey = trim((string) config('services.bkash.app_key', ''));
         if ($appKey === '' || !$token || !$paymentID) {
             return '';
         }
@@ -177,7 +177,7 @@ class BkashController extends Controller
 
     public function query($token, $paymentID)
     {
-        $appKey = trim((string) env('BKASH_CHECKOUT_APP_KEY', ''));
+        $appKey = trim((string) config('services.bkash.app_key', ''));
         if ($appKey === '' || !$token || !$paymentID) {
             return '';
         }
@@ -206,7 +206,7 @@ class BkashController extends Controller
 
     private function verifyAndSettle(Request $request, bool $executeFirst)
     {
-        $appKey = trim((string) env('BKASH_CHECKOUT_APP_KEY', ''));
+        $appKey = trim((string) config('services.bkash.app_key', ''));
         $token = trim((string) $request->input('token', ''));
         $paymentId = trim((string) $request->input('payment_id', ''));
 

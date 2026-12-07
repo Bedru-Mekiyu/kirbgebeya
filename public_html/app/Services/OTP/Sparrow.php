@@ -14,8 +14,8 @@ class Sparrow implements SendSms {
         }
 
         $args = http_build_query(array(
-            "token" => env('SPARROW_TOKEN'),
-            "from" => env('MESSGAE_FROM'),
+            "token" => config('otp.sparrow.token'),
+            "from" => config('otp.sparrow.from'),
             "to" => str_replace([' ','-'], "", $to),
             "text" => $text
         ));

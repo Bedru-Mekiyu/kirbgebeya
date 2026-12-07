@@ -14,7 +14,7 @@
                     </div>
                     <div class="col-lg-6">
                         <input type="text" class="form-control" name="MSEGAT_API_KEY"
-                            value="{{ env('MSEGAT_API_KEY') }}" placeholder="MSEGAT_API_KEY" required>
+                            value="{{ config('otp.msegat.api_key') }}" placeholder="MSEGAT_API_KEY" required>
                     </div>
                 </div>
                 <div class="form-group row">
@@ -24,7 +24,7 @@
                     </div>
                     <div class="col-lg-6">
                         <input type="text" class="form-control" name="MSEGAT_USERNAME"
-                            value="{{ env('MSEGAT_USERNAME') }}" placeholder="MSEGAT_USERNAME" required>
+                            value="{{ config('otp.msegat.username') }}" placeholder="MSEGAT_USERNAME" required>
                     </div>
                 </div>
                 <div class="form-group row">
@@ -34,7 +34,7 @@
                     </div>
                     <div class="col-lg-6">
                         <input type="text" class="form-control" name="MSEGAT_USER_SENDER"
-                            value="{{ env('MSEGAT_USER_SENDER') }}" placeholder="MSEGAT_USER_SENDER" required>
+                            value="{{ config('otp.msegat.user_sender') }}" placeholder="MSEGAT_USER_SENDER" required>
                     </div>
                 </div>
                 <div class="form-group mb-0 text-right">

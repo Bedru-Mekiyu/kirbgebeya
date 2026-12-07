@@ -8,7 +8,7 @@
                         <img class="img-fit lazyload mx-auto h-100 has-transition"
                             src="{{ static_asset('assets/img/placeholder.jpg') }}"
                             data-src="{{ uploaded_asset(get_setting('auction_banner_image', null, $lang)) }}"
-                            alt="{{ env('APP_NAME') }} promo"
+                            alt="{{ config('app.name') }} promo"
                             onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder.jpg') }}';">
                     </a>
                 </div>

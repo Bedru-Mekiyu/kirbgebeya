@@ -4,11 +4,19 @@
     </IfModule>
 
     RewriteEngine On
-    
-    #new added code
-    
-    RewriteCond %{HTTP_HOST} ^www\.kirbgebeya\.com [NC]
+
+    # Canonicalize www to apex HTTPS domain
+    RewriteCond %{HTTP_HOST} ^www\.kirbgebeya\.com$ [NC]
     RewriteRule ^(.*)$ https://kirbgebeya.com/$1 [L,R=301]
+
+    # Block hidden dotfiles/directories except .well-known (ACME / SSL verification)
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+    # Block direct HTTP access to internal Laravel directories when public_html is webroot
+    RewriteRule ^(app|bootstrap|config|database|resources|routes|storage|tests|vendor|sqlupdates)/ - [F,L]
+
+    # Never execute PHP or script files under public/uploads
+    RewriteRule ^public/uploads/.*\.(php[0-9]?|phtml|phar|pl|py|cgi|sh)$ - [F,L]
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
@@ -25,14 +33,26 @@
     RewriteRule ^ index.php [L]
 </IfModule>
 
-# Disable index view
+# Disable directory listing
 Options -Indexes
 
-# Hide a specific file
-<Files ~ "\.(env|json|config.js|md|gitignore|gitattributes|lock)$">
-    Order allow,deny
-    Deny from all
-</Files>
+# Block direct access to sensitive config, dump, log, archive, and CLI files
+<FilesMatch "(^\.env.*|^(artisan|server\.php|swoole-server\.php|_ide_helper\.php|phpunit\.xml|error_log)$|\.(env|sql|log|bak|old|orig|swp|dist|sh|yml|yaml|ini|phar|zip|tar|gz|tgz|7z|rar|json|config\.js|md|gitignore|gitattributes|lock)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(self), microphone=(), camera=()"
+</IfModule>
 
 ## EXPIRES CACHING ##
 <IfModule mod_expires.c>
@@ -41,9 +61,11 @@ Options -Indexes
     ExpiresByType image/jpeg "access plus 1 year"
     ExpiresByType image/gif "access plus 1 year"
     ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 month"
     ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
     ExpiresByType text/x-javascript "access plus 1 month"
-    ExpiresByType application/x-shockwave-flash "access plus 1 month"
     ExpiresByType image/x-icon "access plus 1 year"
     ExpiresDefault "access plus 1 days"
 </IfModule>

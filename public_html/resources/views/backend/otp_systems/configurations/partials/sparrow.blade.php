@@ -14,7 +14,7 @@
                     </div>
                     <div class="col-lg-6">
                         <input type="text" class="form-control" name="SPARROW_TOKEN"
-                            value="{{ env('SPARROW_TOKEN') }}" placeholder="SPARROW_TOKEN" required>
+                            value="{{ config('otp.sparrow.token') }}" placeholder="SPARROW_TOKEN" required>
                     </div>
                 </div>
                 <div class="form-group row">
@@ -24,7 +24,7 @@
                     </div>
                     <div class="col-lg-6">
                         <input type="text" class="form-control" name="MESSGAE_FROM"
-                            value="{{ env('MESSGAE_FROM') }}" placeholder="MESSGAE_FROM" required>
+                            value="{{ config('otp.sparrow.from') }}" placeholder="MESSGAE_FROM" required>
                     </div>
                 </div>
                 <div class="form-group mb-0 text-right">

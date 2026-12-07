@@ -31,12 +31,12 @@ class MpesaController extends Controller
         if (class_exists('Osen\Mpesa\STK')) {
             STK::init(
                 array(
-                    'env'              => env('MPESA_ENV'),
+                    'env'              => config('services.mpesa.env'),
                     'type'             => 1,
-                    'shortcode'        => env('MPESA_SHORT_CODE'),
-                    'key'              => env('MPESA_CONSUMER_KEY'),
-                    'secret'           => env('MPESA_CONSUMER_SECRET'),
-                    'passkey'          => env('MPESA_PASSKEY'),
+                    'shortcode'        => config('services.mpesa.shortcode'),
+                    'key'              => config('services.mpesa.consumer_key'),
+                    'secret'           => config('services.mpesa.consumer_secret'),
+                    'passkey'          => config('services.mpesa.passkey'),
                     'validation_url'   => url('lnmo/validate'),
                     'confirmation_url' => url('lnmo/confirm'),
                     'callback_url'     => url('lnmo/reconcile'),
@@ -46,12 +46,12 @@ class MpesaController extends Controller
             );
             C2B::init(
                 array(
-                    'env'              => env('MPESA_ENV'),
+                    'env'              => config('services.mpesa.env'),
                     'type'             => 1,
-                    'shortcode'        => env('MPESA_SHORT_CODE'),
-                    'key'              => env('MPESA_CONSUMER_KEY'),
-                    'secret'           => env('MPESA_CONSUMER_SECRET'),
-                    'passkey'          => env('MPESA_PASSKEY'),
+                    'shortcode'        => config('services.mpesa.shortcode'),
+                    'key'              => config('services.mpesa.consumer_key'),
+                    'secret'           => config('services.mpesa.consumer_secret'),
+                    'passkey'          => config('services.mpesa.passkey'),
                     'validation_url'   => url('lnmo/validate'),
                     'confirmation_url' => url('lnmo/confirm'),
                     'callback_url'     => url('lnmo/reconcile'),
@@ -61,13 +61,13 @@ class MpesaController extends Controller
             );
             B2C::init(
                 array(
-                    'env'              => env('MPESA_ENV'),
+                    'env'              => config('services.mpesa.env'),
                     'type'             => 1,
-                    'shortcode'        => env('MPESA_SHORT_CODE'),
-                    'key'              => env('MPESA_CONSUMER_KEY'),
-                    'secret'           => env('MPESA_CONSUMER_SECRET'),
-                    'passkey'          => env('MPESA_PASSKEY'),
-                    'password'         => env('MPESA_PASSWORD'),
+                    'shortcode'        => config('services.mpesa.shortcode'),
+                    'key'              => config('services.mpesa.consumer_key'),
+                    'secret'           => config('services.mpesa.consumer_secret'),
+                    'passkey'          => config('services.mpesa.passkey'),
+                    'password'         => config('services.mpesa.password'),
                     'validation_url'   => url('lnmo/validate'),
                     'confirmation_url' => url('lnmo/confirm'),
                     'callback_url'     => url('lnmo/reconcile'),

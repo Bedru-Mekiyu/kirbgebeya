@@ -34,7 +34,7 @@
                             </div>
                             <div class="col-md-8">
                                 <input type="text" class="form-control" name="MAP_API_KEY"
-                                    value="{{ env('MAP_API_KEY') }}" placeholder="{{ translate('Map API KEY') }}">
+                                    value="{{ config('services.google_maps.api_key') }}" placeholder="{{ translate('Map API KEY') }}">
                             </div>
                         </div>
                         <div class="form-group mb-0 text-right">

@@ -209,7 +209,7 @@ class HomeController extends Controller
 
     public function userProfileUpdate(Request $request)
     {
-        if (env('DEMO_MODE') == 'On') {
+        if (config('app.demo_mode') == 'On') {
             flash(translate('Sorry! the action is not permitted in demo '))->error();
             return back();
         }
@@ -666,7 +666,7 @@ class HomeController extends Controller
         $verification_code = Str::random(32);
 
         $array['subject'] = translate('Email Verification');
-        $array['from'] = env('MAIL_FROM_ADDRESS');
+        $array['from'] = config('mail.from.address');
         $array['content'] = translate('Verify your account');
         $array['link'] = route('email_change.callback') . '?new_email_verificiation_code=' . $verification_code . '&email=' . $email;
         $array['sender'] = Auth::user()->name;

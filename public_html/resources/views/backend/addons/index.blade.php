@@ -41,7 +41,7 @@
                                             <div class="mr-md-3 ml-0">
                                                 <p><small>{{ translate('Version')}}: </small>{{ $addon->version }}</p>
                                             </div>
-                                            @if (env('DEMO_MODE') != 'On')
+                                            @if (config('app.demo_mode') != 'On')
                                                 <div class="mr-md-3 ml-0 w-100 w-md-auto">
                                                     <p><small>{{ translate('Purchase code')}}: </small>{{ $addon->purchase_code }}</p>
                                                 </div>

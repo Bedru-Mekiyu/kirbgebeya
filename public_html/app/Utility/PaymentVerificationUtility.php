@@ -69,7 +69,7 @@ class PaymentVerificationUtility
         $payload['exp'] = time() + $ttlSeconds;
         $json = json_encode($payload, JSON_UNESCAPED_SLASHES);
         $encoded = rtrim(strtr(base64_encode((string) $json), '+/', '-_'), '=');
-        $secret = (string) (config('app.key') ?: env('APP_KEY', 'kirbgebeya-fallback-key'));
+        $secret = (string) (config('app.key') ?: 'kirbgebeya-fallback-key');
         $sig = hash_hmac('sha256', $encoded, $secret);
 
         return $encoded . '.' . $sig;
@@ -86,7 +86,7 @@ class PaymentVerificationUtility
             return null;
         }
 
-        $secret = (string) (config('app.key') ?: env('APP_KEY', 'kirbgebeya-fallback-key'));
+        $secret = (string) (config('app.key') ?: 'kirbgebeya-fallback-key');
         $expected = hash_hmac('sha256', $encoded, $secret);
         if (!hash_equals($expected, $sig)) {
             return null;
@@ -226,8 +226,8 @@ class PaymentVerificationUtility
 
     public function verifyAamarpay(string $merTxnid): ?array
     {
-        $storeId = trim((string) (config('services.aamarpay.store_id') ?: env('AAMARPAY_STORE_ID', '')));
-        $signatureKey = trim((string) (config('services.aamarpay.signature_key') ?: env('AAMARPAY_SIGNATURE_KEY', '')));
+        $storeId = trim((string) config('services.aamarpay.store_id', ''));
+        $signatureKey = trim((string) config('services.aamarpay.signature_key', ''));
 
         if ($storeId === '' || $signatureKey === '' || $merTxnid === '') {
             return null;
@@ -263,7 +263,7 @@ class PaymentVerificationUtility
 
     public function verifyPaystack(string $reference): ?array
     {
-        $secretKey = trim((string) (config('services.paystack.secret_key') ?: env('PAYSTACK_SECRET_KEY', '')));
+        $secretKey = trim((string) config('services.paystack.secret_key', ''));
         if ($secretKey === '' || $reference === '') {
             return null;
         }
@@ -293,8 +293,8 @@ class PaymentVerificationUtility
 
     public function verifyRazorpay(string $paymentId): ?array
     {
-        $key = trim((string) (config('services.razorpay.key') ?: env('RAZOR_KEY', '')));
-        $secret = trim((string) (config('services.razorpay.secret') ?: env('RAZOR_SECRET', '')));
+        $key = trim((string) config('services.razorpay.key', ''));
+        $secret = trim((string) config('services.razorpay.secret', ''));
         if ($key === '' || $secret === '' || $paymentId === '') {
             return null;
         }
@@ -323,8 +323,8 @@ class PaymentVerificationUtility
 
     public function verifyIyzico(string $token): ?array
     {
-        $apiKey = trim((string) (config('services.iyzico.api_key') ?: env('IYZICO_API_KEY', '')));
-        $secretKey = trim((string) (config('services.iyzico.secret_key') ?: env('IYZICO_SECRET_KEY', '')));
+        $apiKey = trim((string) config('services.iyzico.api_key', ''));
+        $secretKey = trim((string) config('services.iyzico.secret_key', ''));
         if ($apiKey === '' || $secretKey === '' || $token === '') {
             return null;
         }

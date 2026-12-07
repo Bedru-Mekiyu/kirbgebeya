@@ -25,8 +25,8 @@ class PaypalController extends Controller
     public function pay()
     {
         // Creating an environment
-        $clientId = env('PAYPAL_CLIENT_ID');
-        $clientSecret = env('PAYPAL_CLIENT_SECRET');
+        $clientId = config('services.paypal.client_id');
+        $clientSecret = config('services.paypal.client_secret');
 
         if (get_setting('paypal_sandbox') == 1) {
             $environment = new SandboxEnvironment($clientId, $clientSecret);
@@ -92,8 +92,8 @@ class PaypalController extends Controller
     {
         // dd($request->all());
         // Creating an environment
-        $clientId = env('PAYPAL_CLIENT_ID');
-        $clientSecret = env('PAYPAL_CLIENT_SECRET');
+        $clientId = config('services.paypal.client_id');
+        $clientSecret = config('services.paypal.client_secret');
 
         if (get_setting('paypal_sandbox') == 1) {
             $environment = new SandboxEnvironment($clientId, $clientSecret);

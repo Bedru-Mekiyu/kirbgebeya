@@ -54,7 +54,7 @@ class AddonController extends Controller
 
         Cache::forget('addons');
 
-        if (env('DEMO_MODE') == 'On') {
+        if (config('app.demo_mode') == 'On') {
             flash(translate('This action is disabled in demo mode'))->error();
             return back();
         }
@@ -238,7 +238,7 @@ class AddonController extends Controller
         if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
             abort(403, 'Unauthorized action.');
         }
-        if (env('DEMO_MODE') == 'On') {
+        if (config('app.demo_mode') == 'On') {
             flash(translate('This action is disabled in demo mode'))->error();
             return 0;
         }

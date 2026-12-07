@@ -21,7 +21,7 @@ class RazorpayController extends Controller
     public function pay(Request $request)
     {
         $payment_track = array();
-        $api = new Api(env('RAZOR_KEY'), env('RAZOR_SECRET'));
+        $api = new Api(config('services.razorpay.key'), config('services.razorpay.secret'));
         if (Session::has('payment_type')) {
             if (Session::get('payment_type') == 'cart_payment') {
 
@@ -58,8 +58,8 @@ class RazorpayController extends Controller
         }
 
         $api = new Api(
-            config('services.razorpay.key') ?: env('RAZOR_KEY'),
-            config('services.razorpay.secret') ?: env('RAZOR_SECRET')
+            config('services.razorpay.key'),
+            config('services.razorpay.secret')
         );
 
         try {

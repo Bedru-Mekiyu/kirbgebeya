@@ -28,4 +28,5 @@ return [
      *
      */
     'secretHash' => env('FLW_SECRET_HASH', ''),
+    'paymentCurrency' => env('FLW_PAYMENT_CURRENCY_CODE', ''),
 ];

@@ -11,8 +11,8 @@ class SendSMSUtility
     public static function sendSMS($to, $from, $text, $template_id)
     {
         if (OtpConfiguration::where('type', 'nexmo')->first()->value == 1) {
-            $api_key = env("NEXMO_KEY"); //put ssl provided api_token here
-            $api_secret = env("NEXMO_SECRET"); // put ssl provided sid here
+            $api_key = config('otp.nexmo.key'); //put ssl provided api_token here
+            $api_secret = config('otp.nexmo.secret'); // put ssl provided sid here
 
             $params = [
                 "api_key" => $api_key,
@@ -27,8 +27,10 @@ class SendSMSUtility
 
             $ch = curl_init(); // Initialize cURL
             curl_setopt($ch, CURLOPT_URL, $url);
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
             curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+            curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 30);
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
             curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");
             curl_setopt($ch, CURLOPT_POSTFIELDS, $params);
@@ -42,16 +44,16 @@ class SendSMSUtility
 
             return $response;
         } elseif (OtpConfiguration::where('type', 'twillo')->first()->value == 1) {
-            $sid = env("TWILIO_SID"); // Your Account SID from www.twilio.com/console
-            $token = env("TWILIO_AUTH_TOKEN"); // Your Auth Token from www.twilio.com/console
-            $type = env("TWILLO_TYPE"); // sms type
+            $sid = config('otp.twilio.sid'); // Your Account SID from www.twilio.com/console
+            $token = config('otp.twilio.auth_token'); // Your Auth Token from www.twilio.com/console
+            $type = config('otp.twilio.type'); // sms type
 
             $client = new Client($sid, $token);
             try {
                  $client->messages->create(
                     $type == 1? $to : "whatsapp:".$to, // Text this number
                     array(
-                        'from' =>  $type == 1? env('VALID_TWILLO_NUMBER') : "whatsapp:".env('VALID_TWILLO_NUMBER'), // From a valid Twilio number
+                        'from' =>  $type == 1? config('otp.twilio.valid_number') : "whatsapp:".config('otp.twilio.valid_number'), // From a valid Twilio number
                         'body' => $text
                     )
                 );
@@ -59,8 +61,8 @@ class SendSMSUtility
             }
             
         } elseif (OtpConfiguration::where('type', 'ssl_wireless')->first()->value == 1) {
-            $token = env("SSL_SMS_API_TOKEN"); //put ssl provided api_token here
-            $sid = env("SSL_SMS_SID"); // put ssl provided sid here
+            $token = config('otp.ssl_wireless.api_token'); //put ssl provided api_token here
+            $sid = config('otp.ssl_wireless.sid'); // put ssl provided sid here
 
             $params = [
                 "api_token" => $token,
@@ -70,13 +72,15 @@ class SendSMSUtility
                 "csms_id" => date('dmYhhmi') . rand(10000, 99999)
             ];
 
-            $url = env("SSL_SMS_URL");
+            $url = config('otp.ssl_wireless.url');
             $params = json_encode($params);
 
             $ch = curl_init(); // Initialize cURL
             curl_setopt($ch, CURLOPT_URL, $url);
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
             curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+            curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 30);
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
             curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");
             curl_setopt($ch, CURLOPT_POSTFIELDS, $params);
@@ -97,28 +101,28 @@ class SendSMSUtility
                 $to = substr($to, 3);
             }
 
-            if (env("ROUTE") == 'dlt_manual') {
+            if (config('otp.fast2sms.route') == 'dlt_manual') {
                 $fields = array(
-                    "sender_id" => env("SENDER_ID"),
+                    "sender_id" => config('otp.fast2sms.sender_id'),
                     "message" => $text,
                     "template_id" => $template_id,
-                    "entity_id" => env("ENTITY_ID"),
-                    "language" => env("LANGUAGE"),
-                    "route" => env("ROUTE"),
+                    "entity_id" => config('otp.fast2sms.entity_id'),
+                    "language" => config('otp.fast2sms.language'),
+                    "route" => config('otp.fast2sms.route'),
                     "numbers" => $to,
                 );
             } else {
                 $fields = array(
-                    "sender_id" => env("SENDER_ID"),
+                    "sender_id" => config('otp.fast2sms.sender_id'),
                     "message" => $text,
-                    "language" => env("LANGUAGE"),
-                    "route" => env("ROUTE"),
+                    "language" => config('otp.fast2sms.language'),
+                    "route" => config('otp.fast2sms.route'),
                     "numbers" => $to,
                 );
             }
 
 
-            $auth_key = env('AUTH_KEY');
+            $auth_key = config('otp.fast2sms.auth_key');
 
             $curl = curl_init();
 
@@ -127,9 +131,10 @@ class SendSMSUtility
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_ENCODING => "",
                 CURLOPT_MAXREDIRS => 10,
+                CURLOPT_CONNECTTIMEOUT => 10,
                 CURLOPT_TIMEOUT => 30,
-                CURLOPT_SSL_VERIFYHOST => 0,
-                CURLOPT_SSL_VERIFYPEER => 0,
+                CURLOPT_SSL_VERIFYHOST => 2,
+                CURLOPT_SSL_VERIFYPEER => true,
                 CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
                 CURLOPT_CUSTOMREQUEST => "POST",
                 CURLOPT_POSTFIELDS => json_encode($fields),
@@ -153,12 +158,12 @@ class SendSMSUtility
             MimoUtility::sendMessage($text, $to, $token);
             MimoUtility::logout($token);
         } elseif (OtpConfiguration::where('type', 'mimsms')->first()->value == 1) {
-            $url = env('MIM_BASE_URL') . "/smsapi";
+            $url = config('otp.mimsms.base_url') . "/smsapi";
             $data = [
-                "api_key" => env('MIM_API_KEY'),
+                "api_key" => config('otp.mimsms.api_key'),
                 "type" => "text",
                 "contacts" => $to,
-                "senderid" => env('MIM_SENDER_ID'),
+                "senderid" => config('otp.mimsms.sender_id'),
                 "msg" => $text,
             ];
             $ch = curl_init();
@@ -166,17 +171,20 @@ class SendSMSUtility
             curl_setopt($ch, CURLOPT_POST, 1);
             curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+            curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 30);
             $response = curl_exec($ch);
             curl_close($ch);
             return $response;
         } elseif (OtpConfiguration::where('type', 'msegat')->first()->value == 1) {
             $url = "https://www.msegat.com/gw/sendsms.php";
             $data = [
-                "apiKey" => env('MSEGAT_API_KEY'),
+                "apiKey" => config('otp.msegat.api_key'),
                 "numbers" => $to,
-                "userName" => env('MSEGAT_USERNAME'),
-                "userSender" => env('MSEGAT_USER_SENDER'),
+                "userName" => config('otp.msegat.username'),
+                "userSender" => config('otp.msegat.user_sender'),
                 "msg" => $text
             ];
             $ch = curl_init();
@@ -184,7 +192,10 @@ class SendSMSUtility
             curl_setopt($ch, CURLOPT_POST, 1);
             curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+            curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 30);
             $response = curl_exec($ch);
             curl_close($ch);
             return $response;
@@ -192,8 +203,8 @@ class SendSMSUtility
             $url = "http://api.sparrowsms.com/v2/sms/";
 
             $args = http_build_query(array(
-                "token" => env('SPARROW_TOKEN'),
-                "from" => env('MESSGAE_FROM'),
+                "token" => config('otp.sparrow.token'),
+                "from" => config('otp.sparrow.from'),
                 "to" => $to,
                 "text" => $text
             ));
@@ -208,8 +219,8 @@ class SendSMSUtility
             curl_close($ch);
             return $response;
         } elseif (OtpConfiguration::where('type', 'zender')->first()->value == 1) {
-            if (empty(env('ZENDER_SERVICE')) || env('ZENDER_SERVICE') < 2) {
-                if (!empty(env('ZENDER_DEVICE'))) {
+            if (empty(config('otp.zender.service')) || config('otp.zender.service') < 2) {
+                if (!empty(config('otp.zender.device'))) {
                     $mode = "devices";
                 } else {
                     $mode = "credits";
@@ -217,34 +228,34 @@ class SendSMSUtility
 
                 if ($mode == "devices") {
                     $params = [
-                        "secret" => env('ZENDER_APIKEY'),
+                        "secret" => config('otp.zender.api_key'),
                         "mode" => "devices",
-                        "device" => env('ZENDER_DEVICE'),
+                        "device" => config('otp.zender.device'),
                         "phone" => $to,
                         "message" => $text,
-                        "sim" => env('ZENDER_SIM') < 2 ? 1 : 2
+                        "sim" => config('otp.zender.sim') < 2 ? 1 : 2
                     ];
                 } else {
                     $params = [
-                        "secret" => env('ZENDER_APIKEY'),
+                        "secret" => config('otp.zender.api_key'),
                         "mode" => "credits",
-                        "gateway" => env('ZENDER_GATEWAY'),
+                        "gateway" => config('otp.zender.gateway'),
                         "phone" => $to,
                         "message" => $text
                     ];
                 }
 
-                $apiurl = env('ZENDER_SITEURL') . "/api/send/sms";
+                $apiurl = config('otp.zender.site_url') . "/api/send/sms";
             } else {
                 $params = [
-                    "secret" => env('ZENDER_APIKEY'),
-                    "account" => env('ZENDER_WHATSAPP'),
+                    "secret" => config('otp.zender.api_key'),
+                    "account" => config('otp.zender.whatsapp'),
                     "type" => "text",
                     "recipient" => $to,
                     "message" => $text
                 ];
 
-                $apiurl = env('ZENDER_SITEURL') . "/api/send/whatsapp";
+                $apiurl = config('otp.zender.site_url') . "/api/send/whatsapp";
             }
 
             $args = http_build_query($params);

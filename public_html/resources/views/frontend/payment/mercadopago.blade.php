@@ -68,8 +68,8 @@ $preference->save();
     <br>
     <script>
   // Agrega credenciales de SDK
-  const mp = new MercadoPago('{{ env("MERCADOPAGO_KEY") }}', {
-    locale: "{{ env('MERCADOPAGO_CURRENCY') }}",
+  const mp = new MercadoPago('{{ config('mercadopago.key') }}', {
+    locale: "{{ config('mercadopago.currency') }}",
     advancedFraudPrevention:true,
   });
 

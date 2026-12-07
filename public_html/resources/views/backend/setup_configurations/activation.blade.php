@@ -10,7 +10,7 @@
                 </div>
                 <div class="card-body text-center">
                     <label class="aiz-switch aiz-switch-success mb-0">
-                        <input type="checkbox" onchange="updateSettings(this, 'FORCE_HTTPS')" <?php if (env('FORCE_HTTPS') == 'On') {
+                        <input type="checkbox" onchange="updateSettings(this, 'FORCE_HTTPS')" <?php if (config('app.force_https') == 'On') {
                             echo 'checked';
                         } ?>>
                         <span class="slider round"></span>

@@ -29,7 +29,7 @@ class RazorpayController
             $package_id = $request->package_id;
         }
 
-        $api = new Api(env('RAZOR_KEY'), env('RAZOR_SECRET'));
+        $api = new Api(config('services.razorpay.key'), config('services.razorpay.secret'));
         $res = $api->order->create(array('receipt' => '123', 'amount' => round($amount * 100), 'currency' => 'INR', 'notes' => array('key1' => 'value3', 'key2' => 'value2')));
 
         if ($payment_type == 'cart_payment') {
@@ -51,7 +51,7 @@ class RazorpayController
         //Input items of form
         $input = $request->all();
         //get API Configuration
-        $api = new Api(env('RAZOR_KEY'), env('RAZOR_SECRET'));
+        $api = new Api(config('services.razorpay.key'), config('services.razorpay.secret'));
 
         //Fetch payment information by razorpay_payment_id
         $payment = $api->payment->fetch($input['razorpay_payment_id']);

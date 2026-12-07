@@ -14,11 +14,11 @@ class Mimsms implements SendSms{
         }
 
         $data = [
-            "UserName"=> env('MIM_USER_NAME'),
-            "Apikey"=> env('MIM_API_KEY'),
+            "UserName"=> config('otp.mimsms.username'),
+            "Apikey"=> config('otp.mimsms.api_key'),
             "MobileNumber"=> $to,
             "CampaignId"=>"null",
-            "SenderName"=> env('MIM_SENDER_ID'),
+            "SenderName"=> config('otp.mimsms.sender_id'),
             "TransactionType"=> "T",
             "Message"=> $text
         ];
@@ -27,7 +27,10 @@ class Mimsms implements SendSms{
         curl_setopt($ch, CURLOPT_POST, 1);
         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 30);
         curl_setopt($ch, CURLOPT_HTTPHEADER, array(
             'Content-Type: application/json',
             'accept:application/json'

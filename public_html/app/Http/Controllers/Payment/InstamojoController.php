@@ -29,8 +29,8 @@ class InstamojoController extends Controller
             }
 
             $api = new \Instamojo\Instamojo(
-                env('IM_API_KEY'),
-                env('IM_AUTH_TOKEN'),
+                config('services.instamojo.api_key'),
+                config('services.instamojo.auth_token'),
                 $endPoint
             );
 
@@ -133,8 +133,8 @@ class InstamojoController extends Controller
             }
 
             $api = new \Instamojo\Instamojo(
-                env('IM_API_KEY'),
-                env('IM_AUTH_TOKEN'),
+                config('services.instamojo.api_key'),
+                config('services.instamojo.auth_token'),
                 $endPoint
             );
 

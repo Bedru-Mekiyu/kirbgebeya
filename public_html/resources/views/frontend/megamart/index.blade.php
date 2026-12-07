@@ -88,7 +88,7 @@
                                     <div class="d-block mw-100 img-fit overflow-hidden h-180px h-sm-200px h-md-250px h-lg-300px h-xl-370px overflow-hidden">
                                         <img class="img-fit h-100 m-auto has-transition ls-is-cached lazyloaded"
                                         src="{{ $slider ? ($slider->external_link ?: my_asset($slider->file_name)) : static_asset('assets/img/placeholder.jpg') }}"
-                                        alt="{{ env('APP_NAME') }} promo"
+                                        alt="{{ config('app.name') }} promo"
                                         onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder-rect.jpg') }}';">
                                     </div>
                                 </a>
@@ -232,7 +232,7 @@
                             <a href="{{ isset(json_decode($home_banner2_links, true)[$key]) ? json_decode($home_banner2_links, true)[$key] : '' }}"
                                 class="d-block text-reset overflow-hidden">
                                 <img src="{{ static_asset('assets/img/placeholder-rect.jpg') }}"
-                                    data-src="{{ uploaded_asset($value) }}" alt="{{ env('APP_NAME') }} promo"
+                                    data-src="{{ uploaded_asset($value) }}" alt="{{ config('app.name') }} promo"
                                     class="img-fluid lazyload w-100 has-transition"
                                     onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder-rect.jpg') }}';">
                             </a>
@@ -281,7 +281,7 @@
                                 <a href="{{ isset(json_decode($home_banner3_links, true)[$key]) ? json_decode($home_banner3_links, true)[$key] : '' }}"
                                     class="d-block text-reset overflow-hidden" style="height: 685px;">
                                     <img src="{{ static_asset('assets/img/placeholder-rect.jpg') }}"
-                                        data-src="{{ uploaded_asset($value) }}" alt="{{ env('APP_NAME') }} promo"
+                                        data-src="{{ uploaded_asset($value) }}" alt="{{ config('app.name') }} promo"
                                         class="img-fit h-100 lazyload has-transition"
                                         onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder-rect.jpg') }}';">
                                 </a>
@@ -329,7 +329,7 @@
                                         <a href="{{ isset(json_decode($home_banner4_links, true)[$key]) ? json_decode($home_banner4_links, true)[$key] : '' }}"
                                             class="d-block text-reset overflow-hidden" style="height: 650px;">
                                             <img src="{{ static_asset('assets/img/placeholder-rect.jpg') }}"
-                                                data-src="{{ uploaded_asset($value) }}" alt="{{ env('APP_NAME') }} promo"
+                                                data-src="{{ uploaded_asset($value) }}" alt="{{ config('app.name') }} promo"
                                                 class="img-fit h-100 lazyload has-transition"
                                                 onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder-rect.jpg') }}';">
                                         </a>
@@ -484,7 +484,7 @@
                                         <a href="{{ isset(json_decode($home_banner5_links, true)[$key]) ? json_decode($home_banner5_links, true)[$key] : '' }}"
                                             class="d-block text-reset overflow-hidden" style="height: 605px;">
                                             <img src="{{ static_asset('assets/img/placeholder-rect.jpg') }}"
-                                                data-src="{{ uploaded_asset($value) }}" alt="{{ env('APP_NAME') }} promo"
+                                                data-src="{{ uploaded_asset($value) }}" alt="{{ config('app.name') }} promo"
                                                 class="img-fit h-100 lazyload has-transition"
                                                 onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder-rect.jpg') }}';">
                                         </a>
@@ -507,7 +507,7 @@
                                         <a href="{{ isset(json_decode($home_banner6_links, true)[$key]) ? json_decode($home_banner6_links, true)[$key] : '' }}"
                                             class="d-block text-reset overflow-hidden" style="height: 605px;">
                                             <img src="{{ static_asset('assets/img/placeholder-rect.jpg') }}"
-                                                data-src="{{ uploaded_asset($value) }}" alt="{{ env('APP_NAME') }} promo"
+                                                data-src="{{ uploaded_asset($value) }}" alt="{{ config('app.name') }} promo"
                                                 class="img-fit h-100 lazyload has-transition"
                                                 onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder-rect.jpg') }}';">
                                         </a>

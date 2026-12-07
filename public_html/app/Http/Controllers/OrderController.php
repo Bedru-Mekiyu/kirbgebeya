@@ -582,10 +582,10 @@ class OrderController extends Controller
 
             $delivery_history->save();
 
-            if (env('MAIL_USERNAME') != null && get_setting('delivery_boy_mail_notification') == '1') {
+            if (config('mail.username') != null && get_setting('delivery_boy_mail_notification') == '1') {
                 $array['view'] = 'emails.invoice';
                 $array['subject'] = translate('You are assigned to delivery an order. Order code') . ' - ' . $order->code;
-                $array['from'] = env('MAIL_FROM_ADDRESS');
+                $array['from'] = config('mail.from.address');
                 $array['order'] = $order;
 
                 try {

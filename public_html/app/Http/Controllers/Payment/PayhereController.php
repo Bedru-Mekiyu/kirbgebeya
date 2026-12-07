@@ -142,7 +142,7 @@ class PayhereController extends Controller
         $status_code = $_POST['status_code'];
         $md5sig = $_POST['md5sig'];
 
-        $merchant_secret = env('PAYHERE_SECRET'); // Replace with your Merchant Secret (Can be found on your PayHere account's Settings page)
+        $merchant_secret = config('services.payhere.secret'); // Replace with your Merchant Secret (Can be found on your PayHere account's Settings page)
 
         $local_md5sig = strtoupper(md5($merchant_id . $order_id . $payhere_amount . $payhere_currency . $status_code . strtoupper(md5($merchant_secret))));
 
@@ -198,7 +198,7 @@ class PayhereController extends Controller
         $status_code = $_POST['status_code'];
         $md5sig = $_POST['md5sig'];
 
-        $merchant_secret = env('PAYHERE_SECRET'); // Replace with your Merchant Secret (Can be found on your PayHere account's Settings page)
+        $merchant_secret = config('services.payhere.secret'); // Replace with your Merchant Secret (Can be found on your PayHere account's Settings page)
 
         $local_md5sig = strtoupper(md5($merchant_id . $order_id . $payhere_amount . $payhere_currency . $status_code . strtoupper(md5($merchant_secret))));
 
@@ -256,7 +256,7 @@ class PayhereController extends Controller
         $status_code = $_POST['status_code'];
         $md5sig = $_POST['md5sig'];
 
-        $merchant_secret = env('PAYHERE_SECRET'); // Replace with your Merchant Secret (Can be found on your PayHere account's Settings page)
+        $merchant_secret = config('services.payhere.secret'); // Replace with your Merchant Secret (Can be found on your PayHere account's Settings page)
 
         $local_md5sig = strtoupper(md5($merchant_id . $order_id . $payhere_amount . $payhere_currency . $status_code . strtoupper(md5($merchant_secret))));
 

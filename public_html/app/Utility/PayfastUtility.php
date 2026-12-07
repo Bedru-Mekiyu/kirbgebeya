@@ -39,8 +39,8 @@ class PayfastUtility
         string $customStr3 = ''
     ) {
         $data = [
-            'merchant_id' => env('PAYFAST_MERCHANT_ID'),
-            'merchant_key' => env('PAYFAST_MERCHANT_KEY'),
+            'merchant_id' => config('services.payfast.merchant_id'),
+            'merchant_key' => config('services.payfast.merchant_key'),
             'return_url' => route($returnRoute),
             'cancel_url' => route($cancelRoute),
             'notify_url' => route($notifyRoute),
@@ -53,7 +53,7 @@ class PayfastUtility
             'custom_str5' => '',
         ];
 
-        $passPhrase = env('PAYFAST_PASSPHRASE') ?: null;
+        $passPhrase = config('services.payfast.passphrase') ?: null;
         $data['signature'] = PayfastUtility::getSignature($data, $passPhrase);
 
         return view('frontend.payfast.form', $data);
@@ -144,7 +144,7 @@ class PayfastUtility
         }
 
         if ($pfPassphrase === null) {
-            $envPassphrase = env('PAYFAST_PASSPHRASE');
+            $envPassphrase = config('services.payfast.passphrase');
             $pfPassphrase = ($envPassphrase !== null && $envPassphrase !== '') ? (string) $envPassphrase : null;
         }
 
@@ -221,8 +221,8 @@ class PayfastUtility
 
     public static function verifyItn(array $pfData): ?array
     {
-        $merchantId = trim((string) env('PAYFAST_MERCHANT_ID', ''));
-        $merchantKey = trim((string) env('PAYFAST_MERCHANT_KEY', ''));
+        $merchantId = trim((string) config('services.payfast.merchant_id', ''));
+        $merchantKey = trim((string) config('services.payfast.merchant_key', ''));
 
         if ($merchantId === '' || $merchantKey === '') {
             return null;

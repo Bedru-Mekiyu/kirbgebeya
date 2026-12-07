@@ -27,7 +27,7 @@ class MyfatoorahController extends Controller
             return;
         }
         if (class_exists('MyFatoorah\Library\PaymentMyfatoorahApiV2')) {
-            $this->mfObj = new PaymentMyfatoorahApiV2(env('MYFATOORAH_TOKEN'), env('MYFATOORAH_COUNTRY_ISO'), get_setting('myfatoorah_sandbox') == 1 ? true : false);
+            $this->mfObj = new PaymentMyfatoorahApiV2(config('services.myfatoorah.token'), config('services.myfatoorah.country_iso'), get_setting('myfatoorah_sandbox') == 1 ? true : false);
         }
     }
 

@@ -14,7 +14,7 @@
                     </div>
                     <div class="col-lg-6">
                         <input type="text" class="form-control" name="MIM_USER_NAME"
-                            value="{{ env('MIM_USER_NAME') }}" placeholder="{{ translate('User Name') }}" required>
+                            value="{{ config('otp.mimsms.username') }}" placeholder="{{ translate('User Name') }}" required>
                     </div>
                 </div>
                 <div class="form-group row">
@@ -24,7 +24,7 @@
                     </div>
                     <div class="col-lg-6">
                         <input type="text" class="form-control" name="MIM_API_KEY"
-                            value="{{ env('MIM_API_KEY') }}" placeholder="{{ translate('MIM API Key') }}" required>
+                            value="{{ config('otp.mimsms.api_key') }}" placeholder="{{ translate('MIM API Key') }}" required>
                     </div>
                 </div>
                 <div class="form-group row">
@@ -34,7 +34,7 @@
                     </div>
                     <div class="col-lg-6">
                         <input type="text" class="form-control" name="MIM_SENDER_ID"
-                            value="{{ env('MIM_SENDER_ID') }}" placeholder="{{ translate('MIM Sender ID') }}" required>
+                            value="{{ config('otp.mimsms.sender_id') }}" placeholder="{{ translate('MIM Sender ID') }}" required>
                     </div>
                 </div>
                 

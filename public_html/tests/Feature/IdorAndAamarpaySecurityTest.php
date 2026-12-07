@@ -137,6 +137,10 @@ class IdorAndAamarpaySecurityTest extends TestCase
         $this->assertSame('unpaid', $order->payment_status);
 
         // 2. With credentials configured and server returning underpaid amount -> rejected
+        config([
+            'services.aamarpay.store_id' => 'teststore',
+            'services.aamarpay.signature_key' => 'testkey',
+        ]);
         putenv('AAMARPAY_STORE_ID=teststore');
         $_ENV['AAMARPAY_STORE_ID'] = 'teststore';
         putenv('AAMARPAY_SIGNATURE_KEY=testkey');

@@ -152,7 +152,7 @@ class AuctionService
 
         // Product Translations
 
-        $request->merge(['lang' => env('DEFAULT_LANGUAGE')]);
+        $request->merge(['lang' => config('app.default_language')]);
         ProductTranslation::create($request->only([
             'product_id','lang', 'name', 'unit', 'description'
         ]));
@@ -180,7 +180,7 @@ class AuctionService
             }
         }
 
-        if($request->lang == env("DEFAULT_LANGUAGE")){
+        if($request->lang == config('app.default_language')){
             $product->name          = $request->name;
             $product->unit          = $request->unit;
             $product->description   = $request->description;

@@ -18,6 +18,10 @@ class SslcommerzSecurityTest extends TestCase
         putenv('SSLCZ_STORE_ID=');
         putenv('SSLCZ_STORE_PASSWD=');
         unset($_ENV['SSLCZ_STORE_ID'], $_ENV['SSLCZ_STORE_PASSWD']);
+        config([
+            'services.sslcommerz.store_id' => '',
+            'services.sslcommerz.store_pass' => '',
+        ]);
         parent::tearDown();
     }
 
@@ -46,6 +50,10 @@ class SslcommerzSecurityTest extends TestCase
         $_ENV['SSLCZ_STORE_ID'] = $storeId;
         putenv('SSLCZ_STORE_PASSWD=' . $storePass);
         $_ENV['SSLCZ_STORE_PASSWD'] = $storePass;
+        config([
+            'services.sslcommerz.store_id' => $storeId,
+            'services.sslcommerz.store_pass' => $storePass,
+        ]);
     }
 
     public function test_web_sslcommerz_forged_callback_cannot_login_admin_or_credit_wallet()

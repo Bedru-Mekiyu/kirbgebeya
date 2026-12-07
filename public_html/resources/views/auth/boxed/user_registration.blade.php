@@ -159,7 +159,7 @@
                                             <!-- Recaptcha -->
                                             @if(get_setting('google_recaptcha') == 1)
                                                 <div class="form-group">
-                                                    <div class="g-recaptcha" data-sitekey="{{ env('CAPTCHA_KEY') }}"></div>
+                                                    <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
                                                 </div>
                                                 @if ($errors->has('g-recaptcha-response'))
                                                     <span class="invalid-feedback" role="alert" style="display: block;">

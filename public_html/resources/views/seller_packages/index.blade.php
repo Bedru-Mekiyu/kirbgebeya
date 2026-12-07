@@ -33,7 +33,7 @@
                     </p>
                     <div class="mar-top">
                         @can('edit_seller_package')
-						    <a href="{{route('seller_packages.edit', ['id'=>$seller_package->id, 'lang'=>env('DEFAULT_LANGUAGE')] )}}" class="btn btn-sm btn-info">{{translate('Edit')}}</a>
+						    <a href="{{route('seller_packages.edit', ['id'=>$seller_package->id, 'lang'=>config('app.default_language')] )}}" class="btn btn-sm btn-info">{{translate('Edit')}}</a>
                         @endcan
                         @can('delete_seller_package')
                             <a href="#" data-href="{{route('seller_packages.destroy', $seller_package->id)}}" class="btn btn-sm btn-danger confirm-delete">{{translate('Delete')}}</a>

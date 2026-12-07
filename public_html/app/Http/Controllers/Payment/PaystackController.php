@@ -32,7 +32,7 @@ class PaystackController extends Controller
             $user = Auth::user();
             $request->email = $user->email;
             $request->amount = round($combined_order->grand_total * 100);
-            $request->currency = env('PAYSTACK_CURRENCY_CODE', 'NGN');
+            $request->currency = config('services.paystack.currency_code', 'NGN');
             $request->metadata = json_encode($array);
             $request->reference = Paystack::genTranxRef();
             return Paystack::getAuthorizationUrl()->redirectNow();
@@ -43,7 +43,7 @@ class PaystackController extends Controller
             $user = Auth::user();
             $request->email = $user->email;
             $request->amount = round(Session::get('payment_data')['amount'] * 100);
-            $request->currency = env('PAYSTACK_CURRENCY_CODE', 'NGN');
+            $request->currency = config('services.paystack.currency_code', 'NGN');
             $request->metadata = json_encode($array);
             $request->reference = Paystack::genTranxRef();
             return Paystack::getAuthorizationUrl()->redirectNow();
@@ -55,7 +55,7 @@ class PaystackController extends Controller
             $user = Auth::user();
             $request->email = $user->email;
             $request->amount = round($customer_package->amount * 100);
-            $request->currency = env('PAYSTACK_CURRENCY_CODE', 'NGN');
+            $request->currency = config('services.paystack.currency_code', 'NGN');
             $request->metadata = json_encode($array);
             $request->reference = Paystack::genTranxRef();
             return Paystack::getAuthorizationUrl()->redirectNow();
@@ -68,7 +68,7 @@ class PaystackController extends Controller
             $user = Auth::user();
             $request->email = $user->email;
             $request->amount = round($seller_package->amount * 100);
-            $request->currency = env('PAYSTACK_CURRENCY_CODE', 'NGN');
+            $request->currency = config('services.paystack.currency_code', 'NGN');
             $request->metadata = json_encode($array);
             $request->reference = Paystack::genTranxRef();
             return Paystack::getAuthorizationUrl()->redirectNow();

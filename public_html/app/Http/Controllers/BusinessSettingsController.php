@@ -361,20 +361,8 @@ class BusinessSettingsController extends Controller
      */
     public function overWriteEnvFile($type, $val)
     {
-        if (env('DEMO_MODE') != 'On') {
-            $path = base_path('.env');
-            if (file_exists($path)) {
-                $val = '"' . trim($val) . '"';
-                if (is_numeric(strpos(file_get_contents($path), $type)) && strpos(file_get_contents($path), $type) >= 0) {
-                    file_put_contents($path, str_replace(
-                        $type . '="' . env($type) . '"',
-                        $type . '=' . $val,
-                        file_get_contents($path)
-                    ));
-                } else {
-                    file_put_contents($path, file_get_contents($path) . "\r\n" . $type . '=' . $val);
-                }
-            }
+        if (config('app.demo_mode') != 'On') {
+            kirb_overwrite_env_file((string) $type, $val);
         }
     }
 
@@ -479,11 +467,11 @@ class BusinessSettingsController extends Controller
         $business_settings = BusinessSetting::where('type', $request->type)->first();
         if ($business_settings != null) {
             if ($request->type == 'maintenance_mode' && $request->value == '1') {
-                if (env('DEMO_MODE') != 'On') {
+                if (config('app.demo_mode') != 'On') {
                     Artisan::call('down');
                 }
             } elseif ($request->type == 'maintenance_mode' && $request->value == '0') {
-                if (env('DEMO_MODE') != 'On') {
+                if (config('app.demo_mode') != 'On') {
                     Artisan::call('up');
                 }
             }
@@ -502,16 +490,17 @@ class BusinessSettingsController extends Controller
 
     public function updateActivationSettingsInEnv($request)
     {
+        $appUrl = (string) config('app.url', '');
         if ($request->type == 'FORCE_HTTPS' && $request->value == '1') {
             $this->overWriteEnvFile($request->type, 'On');
 
-            if (strpos(env('APP_URL'), 'http:') !== FALSE) {
-                $this->overWriteEnvFile('APP_URL', str_replace("http:", "https:", env('APP_URL')));
+            if (strpos($appUrl, 'http:') !== FALSE) {
+                $this->overWriteEnvFile('APP_URL', str_replace("http:", "https:", $appUrl));
             }
         } elseif ($request->type == 'FORCE_HTTPS' && $request->value == '0') {
             $this->overWriteEnvFile($request->type, 'Off');
-            if (strpos(env('APP_URL'), 'https:') !== FALSE) {
-                $this->overWriteEnvFile('APP_URL', str_replace("https:", "http:", env('APP_URL')));
+            if (strpos($appUrl, 'https:') !== FALSE) {
+                $this->overWriteEnvFile('APP_URL', str_replace("https:", "http:", $appUrl));
             }
         } elseif ($request->type == 'FILESYSTEM_DRIVER') {
             $this->overWriteEnvFile($request->type, $request->value);
@@ -569,7 +558,7 @@ class BusinessSettingsController extends Controller
 
     public function import_data(Request $request)
     {
-        if (env("DEMO_MODE") == "On"){
+        if (config('app.demo_mode') == "On"){
             flash(translate('Demo data import will not work in demo site'))->error();
             return back();
         }

@@ -20,7 +20,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="PAYPAL_CLIENT_ID"
-                                        value="{{ env('PAYPAL_CLIENT_ID') }}"
+                                        value="{{ config('services.paypal.client_id') }}"
                                         placeholder="{{ translate('Paypal Client ID') }}" required>
                                 </div>
                             </div>
@@ -31,7 +31,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="PAYPAL_CLIENT_SECRET"
-                                        value="{{ env('PAYPAL_CLIENT_SECRET') }}"
+                                        value="{{ config('services.paypal.client_secret') }}"
                                         placeholder="{{ translate('Paypal Client Secret') }}" required>
                                 </div>
                             </div>
@@ -81,7 +81,7 @@
                             <label class="col-md-4 col-form-label">{{translate('Chapa Secret Key')}}</label>
                             <div class="col-md-8">
                                 <input type="text" class="form-control" name="CHAPA_SECRET_KEY"
-                                        value="{{ env('CHAPA_SECRET_KEY') }}" placeholder="{{ translate('Chapa Secret Key') }}" required>
+                                        value="{{ config('services.chapa.secret') }}" placeholder="{{ translate('Chapa Secret Key') }}" required>
                             </div>
                         </div>
                         <div class="form-group mb-0 text-right">
@@ -109,7 +109,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="STRIPE_KEY"
-                                        value="{{ env('STRIPE_KEY') }}" placeholder="{{ translate('STRIPE KEY') }}"
+                                        value="{{ config('services.stripe.key') }}" placeholder="{{ translate('STRIPE KEY') }}"
                                         required>
                                 </div>
                             </div>
@@ -120,7 +120,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="STRIPE_SECRET"
-                                        value="{{ env('STRIPE_SECRET') }}" placeholder="{{ translate('STRIPE SECRET') }}"
+                                        value="{{ config('services.stripe.secret') }}" placeholder="{{ translate('STRIPE SECRET') }}"
                                         required>
                                 </div>
                             </div>
@@ -149,7 +149,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="BKASH_CHECKOUT_APP_KEY"
-                                        value="{{ env('BKASH_CHECKOUT_APP_KEY') }}"
+                                        value="{{ config('services.bkash.app_key') }}"
                                         placeholder="{{ translate('BKASH CHECKOUT APP KEY') }}" required>
                                 </div>
                             </div>
@@ -160,7 +160,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="BKASH_CHECKOUT_APP_SECRET"
-                                        value="{{ env('BKASH_CHECKOUT_APP_SECRET') }}"
+                                        value="{{ config('services.bkash.app_secret') }}"
                                         placeholder="{{ translate('BKASH CHECKOUT APP SECRET') }}" required>
                                 </div>
                             </div>
@@ -171,7 +171,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="BKASH_CHECKOUT_USER_NAME"
-                                        value="{{ env('BKASH_CHECKOUT_USER_NAME') }}"
+                                        value="{{ config('services.bkash.username') }}"
                                         placeholder="{{ translate('BKASH CHECKOUT USER NAME') }}" required>
                                 </div>
                             </div>
@@ -182,7 +182,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="BKASH_CHECKOUT_PASSWORD"
-                                        value="{{ env('BKASH_CHECKOUT_PASSWORD') }}"
+                                        value="{{ config('services.bkash.password') }}"
                                         placeholder="{{ translate('BKASH CHECKOUT PASSWORD') }}" required>
                                 </div>
                             </div>
@@ -223,7 +223,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="NAGAD_MODE"
-                                        value="{{ env('NAGAD_MODE') }}" placeholder="{{ translate('NAGAD MODE') }}"
+                                        value="{{ config('nagad.sandbox_mode') }}" placeholder="{{ translate('NAGAD MODE') }}"
                                         required>
                                 </div>
                             </div>
@@ -234,7 +234,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="NAGAD_MERCHANT_ID"
-                                        value="{{ env('NAGAD_MERCHANT_ID') }}"
+                                        value="{{ config('nagad.merchant_id') }}"
                                         placeholder="{{ translate('NAGAD MERCHANT ID') }}" required>
                                 </div>
                             </div>
@@ -245,7 +245,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="NAGAD_MERCHANT_NUMBER"
-                                        value="{{ env('NAGAD_MERCHANT_NUMBER') }}"
+                                        value="{{ config('nagad.merchant_number') }}"
                                         placeholder="{{ translate('NAGAD MERCHANT NUMBER') }}" required>
                                 </div>
                             </div>
@@ -256,7 +256,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="NAGAD_PG_PUBLIC_KEY"
-                                        value="{{ env('NAGAD_PG_PUBLIC_KEY') }}"
+                                        value="{{ config('nagad.pg_public_key') }}"
                                         placeholder="{{ translate('NAGAD PG PUBLIC KEY') }}" required>
                                 </div>
                             </div>
@@ -267,7 +267,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="NAGAD_MERCHANT_PRIVATE_KEY"
-                                        value="{{ env('NAGAD_MERCHANT_PRIVATE_KEY') }}"
+                                        value="{{ config('nagad.merchant_private_key') }}"
                                         placeholder="{{ translate('NAGAD MERCHANT PRIVATE KEY') }}" required>
                                 </div>
                             </div>
@@ -296,7 +296,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="SSLCZ_STORE_ID"
-                                        value="{{ env('SSLCZ_STORE_ID') }}"
+                                        value="{{ config('services.sslcommerz.store_id') }}"
                                         placeholder="{{ translate('Sslcz Store Id') }}" required>
                                 </div>
                             </div>
@@ -307,7 +307,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="SSLCZ_STORE_PASSWD"
-                                        value="{{ env('SSLCZ_STORE_PASSWD') }}"
+                                        value="{{ config('services.sslcommerz.store_pass') }}"
                                         placeholder="{{ translate('Sslcz store password') }}" required>
                                 </div>
                             </div>
@@ -348,7 +348,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="AAMARPAY_STORE_ID"
-                                        value="{{ env('AAMARPAY_STORE_ID') }}"
+                                        value="{{ config('services.aamarpay.store_id') }}"
                                         placeholder="{{ translate('Aamarpay Store Id') }}" required>
                                 </div>
                             </div>
@@ -359,7 +359,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="AAMARPAY_SIGNATURE_KEY"
-                                        value="{{ env('AAMARPAY_SIGNATURE_KEY') }}"
+                                        value="{{ config('services.aamarpay.signature_key') }}"
                                         placeholder="{{ translate('Aamarpay signature key') }}" required>
                                 </div>
                             </div>
@@ -400,7 +400,7 @@
                                 </div>
                                 <div class="col-lg-8">
                                     <input type="text" class="form-control" name="IYZICO_API_KEY"
-                                        value="{{ env('IYZICO_API_KEY') }}"
+                                        value="{{ config('services.iyzico.api_key') }}"
                                         placeholder="{{ translate('IYZICO API KEY') }}" required>
                                 </div>
                             </div>
@@ -411,7 +411,7 @@
                                 </div>
                                 <div class="col-lg-8">
                                     <input type="text" class="form-control" name="IYZICO_SECRET_KEY"
-                                        value="{{ env('IYZICO_SECRET_KEY') }}"
+                                        value="{{ config('services.iyzico.secret_key') }}"
                                         placeholder="{{ translate('IYZICO SECRET KEY') }}" required>
                                 </div>
                             </div>
@@ -422,7 +422,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="IYZICO_CURRENCY_CODE"
-                                        value="{{ env('IYZICO_CURRENCY_CODE') }}"
+                                        value="{{ config('services.iyzico.currency_code') }}"
                                         placeholder="{{ translate('IYZICO CURRENCY CODE') }}" required>
                                 </div>
                             </div>
@@ -465,7 +465,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="IM_API_KEY"
-                                        value="{{ env('IM_API_KEY') }}" placeholder="{{ translate('IM API KEY') }}"
+                                        value="{{ config('services.instamojo.api_key') }}" placeholder="{{ translate('IM API KEY') }}"
                                         required>
                                 </div>
                             </div>
@@ -476,7 +476,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="IM_AUTH_TOKEN"
-                                        value="{{ env('IM_AUTH_TOKEN') }}"
+                                        value="{{ config('services.instamojo.auth_token') }}"
                                         placeholder="{{ translate('IM AUTH TOKEN') }}" required>
                                 </div>
                             </div>
@@ -517,7 +517,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="PAYSTACK_PUBLIC_KEY"
-                                        value="{{ env('PAYSTACK_PUBLIC_KEY') }}"
+                                        value="{{ config('paystack.publicKey') }}"
                                         placeholder="{{ translate('PUBLIC KEY') }}" required>
                                 </div>
                             </div>
@@ -528,7 +528,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="PAYSTACK_SECRET_KEY"
-                                        value="{{ env('PAYSTACK_SECRET_KEY') }}"
+                                        value="{{ config('services.paystack.secret_key') }}"
                                         placeholder="{{ translate('SECRET KEY') }}" required>
                                 </div>
                             </div>
@@ -539,7 +539,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="MERCHANT_EMAIL"
-                                        value="{{ env('MERCHANT_EMAIL') }}"
+                                        value="{{ config('paystack.merchantEmail') }}"
                                         placeholder="{{ translate('MERCHANT EMAIL') }}" required>
                                 </div>
                             </div>
@@ -550,7 +550,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="PAYSTACK_CURRENCY_CODE"
-                                        value="{{ env('PAYSTACK_CURRENCY_CODE') }}"
+                                        value="{{ config('services.paystack.currency_code') }}"
                                         placeholder="{{ translate('PAYSTACK CURRENCY CODE') }}" required>
                                 </div>
                             </div>
@@ -579,7 +579,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="PAYHERE_MERCHANT_ID"
-                                        value="{{ env('PAYHERE_MERCHANT_ID') }}"
+                                        value="{{ config('services.payhere.merchant_id') }}"
                                         placeholder="{{ translate('PAYHERE MERCHANT ID') }}" required>
                                 </div>
                             </div>
@@ -590,7 +590,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="PAYHERE_SECRET"
-                                        value="{{ env('PAYHERE_SECRET') }}"
+                                        value="{{ config('services.payhere.secret') }}"
                                         placeholder="{{ translate('PAYHERE SECRET') }}" required>
                                 </div>
                             </div>
@@ -601,7 +601,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="PAYHERE_CURRENCY"
-                                        value="{{ env('PAYHERE_CURRENCY') }}"
+                                        value="{{ config('services.payhere.currency') }}"
                                         placeholder="{{ translate('PAYHERE CURRENCY') }}" required>
                                 </div>
                             </div>
@@ -642,7 +642,7 @@
                                 </div>
                                 <div class="col-lg-8">
                                     <input type="text" class="form-control" name="NGENIUS_OUTLET_ID"
-                                        value="{{ env('NGENIUS_OUTLET_ID') }}"
+                                        value="{{ config('services.ngenius.outlet_id') }}"
                                         placeholder="{{ translate('NGENIUS OUTLET ID') }}" required>
                                 </div>
                             </div>
@@ -653,7 +653,7 @@
                                 </div>
                                 <div class="col-lg-8">
                                     <input type="text" class="form-control" name="NGENIUS_API_KEY"
-                                        value="{{ env('NGENIUS_API_KEY') }}"
+                                        value="{{ config('services.ngenius.api_key') }}"
                                         placeholder="{{ translate('NGENIUS API KEY') }}" required>
                                 </div>
                             </div>
@@ -664,7 +664,7 @@
                                 </div>
                                 <div class="col-lg-8">
                                     <input type="text" class="form-control" name="NGENIUS_CURRENCY"
-                                        value="{{ env('NGENIUS_CURRENCY') }}"
+                                        value="{{ config('services.ngenius.currency') }}"
                                         placeholder="{{ translate('NGENIUS CURRENCY') }}" required>
                                     <br>
                                     <div class="alert alert-primary" role="alert">
@@ -698,7 +698,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="VOGUE_MERCHANT_ID"
-                                        value="{{ env('VOGUE_MERCHANT_ID') }}"
+                                        value="{{ config('services.voguepay.merchant_id') }}"
                                         placeholder="{{ translate('MERCHANT ID') }}" required>
                                 </div>
                             </div>
@@ -739,7 +739,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="RAZOR_KEY"
-                                        value="{{ env('RAZOR_KEY') }}" placeholder="{{ translate('RAZOR KEY') }}"
+                                        value="{{ config('services.razorpay.key') }}" placeholder="{{ translate('RAZOR KEY') }}"
                                         required>
                                 </div>
                             </div>
@@ -750,7 +750,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="RAZOR_SECRET"
-                                        value="{{ env('RAZOR_SECRET') }}"
+                                        value="{{ config('services.razorpay.secret') }}"
                                         placeholder="{{ translate('RAZOR SECRET') }}" required>
                                 </div>
                             </div>
@@ -779,7 +779,7 @@
                                 </div>
                                 <div class="col-lg-8">
                                     <input type="text" class="form-control" name="MERCHANT_LOGIN_ID"
-                                        value="{{ env('MERCHANT_LOGIN_ID') }}"
+                                        value="{{ config('services.authorizenet.login_id') }}"
                                         placeholder="{{ translate('MERCHANT LOGIN ID') }}" required>
                                 </div>
                             </div>
@@ -790,7 +790,7 @@
                                 </div>
                                 <div class="col-lg-8">
                                     <input type="text" class="form-control" name="MERCHANT_TRANSACTION_KEY"
-                                        value="{{ env('MERCHANT_TRANSACTION_KEY') }}"
+                                        value="{{ config('services.authorizenet.transaction_key') }}"
                                         placeholder="{{ translate('MERCHANT TRANSACTION KEY') }}" required>
                                 </div>
                             </div>
@@ -833,7 +833,7 @@
                                 </div>
                                 <div class="col-lg-8">
                                     <input type="text" class="form-control" name="PAYKU_BASE_URL"
-                                        value="{{ env('PAYKU_BASE_URL') }}"
+                                        value="{{ config('laravel-payku.base_url') }}"
                                         placeholder="{{ translate('PAYKU_BASE_URL') }}" required>
                                 </div>
                             </div>
@@ -844,7 +844,7 @@
                                 </div>
                                 <div class="col-lg-8">
                                     <input type="text" class="form-control" name="PAYKU_PUBLIC_TOKEN"
-                                        value="{{ env('PAYKU_PUBLIC_TOKEN') }}"
+                                        value="{{ config('laravel-payku.public_token') }}"
                                         placeholder="{{ translate('PAYKU_PUBLIC_TOKEN') }}" required>
                                 </div>
                             </div>
@@ -855,7 +855,7 @@
                                 </div>
                                 <div class="col-lg-8">
                                     <input type="text" class="form-control" name="PAYKU_PRIVATE_TOKEN"
-                                        value="{{ env('PAYKU_PRIVATE_TOKEN') }}"
+                                        value="{{ config('laravel-payku.private_token') }}"
                                         placeholder="{{ translate('PAYKU_PRIVATE_TOKEN') }}" required>
                                 </div>
                             </div>
@@ -885,7 +885,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="MERCADOPAGO_KEY"
-                                        value="{{ env('MERCADOPAGO_KEY') }}"
+                                        value="{{ config('mercadopago.key') }}"
                                         placeholder="{{ translate('Mercadopago Key') }}" required>
                                 </div>
                             </div>
@@ -896,7 +896,7 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="MERCADOPAGO_ACCESS"
-                                        value="{{ env('MERCADOPAGO_ACCESS') }}"
+                                        value="{{ config('mercadopago.access') }}"
                                         placeholder="{{ translate('Mercadopago Access') }}" required>
                                 </div>
                             </div>
@@ -907,7 +907,7 @@
                                 </div>
                                 <div class="col-lg-8">
                                     <input type="text" class="form-control" name="MERCADOPAGO_CURRENCY"
-                                        value="{{ env('MERCADOPAGO_CURRENCY') }}"
+                                        value="{{ config('mercadopago.currency') }}"
                                         placeholder="{{ translate('MERCADOPAGO CURRENCY') }}" required>
                                     <br>
                                     <div class="alert alert-primary" role="alert">
@@ -944,7 +944,7 @@
                                 </div>
                                 <div class="col-lg-8">
                                     <input type="text" class="form-control" name="PAYMOB_API_KEY"
-                                        value="{{ env('PAYMOB_API_KEY') }}"
+                                        value="{{ config('services.paymob.api_key') }}"
                                         placeholder="{{ translate('Paymob API Key') }}" required>
                                 </div>
                             </div>
@@ -955,7 +955,7 @@
                                 </div>
                                 <div class="col-lg-8">
                                     <input type="text" class="form-control" name="PAYMOB_IFRAME_ID"
-                                        value="{{ env('PAYMOB_IFRAME_ID') }}"
+                                        value="{{ config('services.paymob.iframe_id') }}"
                                         placeholder="{{ translate('Paymob Iframe ID') }}" required>
                                 </div>
                             </div>
@@ -966,7 +966,7 @@
                                 </div>
                                 <div class="col-lg-8">
                                     <input type="text" class="form-control" name="PAYMOB_INTEGRATION_ID"
-                                        value="{{ env('PAYMOB_INTEGRATION_ID') }}"
+                                        value="{{ config('services.paymob.integration_id') }}"
                                         placeholder="{{ translate('Paymob Integration ID') }}" required>
                                 </div>
                             </div>
@@ -977,7 +977,7 @@
                                 </div>
                                 <div class="col-lg-8">
                                     <input type="text" class="form-control" name="PAYMOB_HMAC"
-                                        value="{{ env('PAYMOB_HMAC') }}"
+                                        value="{{ config('services.paymob.hmac') }}"
                                         placeholder="{{ translate('Paymob HMAC') }}" required>
                                 </div>
                             </div>

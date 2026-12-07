@@ -91,7 +91,7 @@ class WholesaleService
             }
         }
 
-        if($request->lang == env("DEFAULT_LANGUAGE")){
+        if($request->lang == config('app.default_language')){
             $product->name          = $request->name;
             $product->unit          = $request->unit;
             $product->description   = $request->description;

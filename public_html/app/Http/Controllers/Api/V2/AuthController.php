@@ -345,7 +345,7 @@ class AuthController extends Controller
         $array['email'] = $user->email;
         $array['password'] = $password;
         $array['subject'] = translate('Account Opening Email');
-        $array['from'] = env('MAIL_FROM_ADDRESS');
+        $array['from'] = config('mail.from.address');
 
         try {
             Mail::to($user->email)->queue(new GuestAccountOpeningMailManager($array));

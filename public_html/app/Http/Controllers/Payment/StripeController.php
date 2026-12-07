@@ -50,7 +50,7 @@ class StripeController extends Controller
             }
         }
 
-        \Stripe\Stripe::setApiKey(config('services.stripe.secret') ?: env('STRIPE_SECRET'));
+        \Stripe\Stripe::setApiKey(config('services.stripe.secret'));
 
         $session = \Stripe\Checkout\Session::create([
             'payment_method_types' => ['card'],
@@ -79,7 +79,7 @@ class StripeController extends Controller
 
     public function success(Request $request)
     {
-        $stripe = new \Stripe\StripeClient(config('services.stripe.secret') ?: env('STRIPE_SECRET'));
+        $stripe = new \Stripe\StripeClient(config('services.stripe.secret'));
 
         try {
             $session = $stripe->checkout->sessions->retrieve((string) $request->session_id);

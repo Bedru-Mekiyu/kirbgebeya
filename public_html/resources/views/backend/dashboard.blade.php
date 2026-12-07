@@ -2,8 +2,8 @@
 
 @section('content')
     @if (auth()->user()->can('smtp_settings') &&
-            env('MAIL_USERNAME') == null &&
-            env('MAIL_PASSWORD') == null)
+            config('mail.username') == null &&
+            config('mail.password') == null)
         <div class="">
             <div class="alert alert-info d-flex align-items-center">
                 {{ translate('Please Configure SMTP Setting to work all email sending functionality') }},

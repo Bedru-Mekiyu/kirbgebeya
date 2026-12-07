@@ -34,6 +34,14 @@ class ApiV2PaymentSecurityTest extends TestCase
             putenv($key . '=');
             unset($_ENV[$key]);
         }
+        config([
+            'services.aamarpay.store_id' => null,
+            'services.aamarpay.signature_key' => null,
+            'services.paystack.secret_key' => null,
+            'services.razorpay.key' => null,
+            'services.razorpay.secret' => null,
+            'services.bkash.app_key' => null,
+        ]);
         parent::tearDown();
     }
 
@@ -41,6 +49,17 @@ class ApiV2PaymentSecurityTest extends TestCase
     {
         putenv($key . '=' . $value);
         $_ENV[$key] = $value;
+        $configMap = [
+            'AAMARPAY_STORE_ID' => 'services.aamarpay.store_id',
+            'AAMARPAY_SIGNATURE_KEY' => 'services.aamarpay.signature_key',
+            'PAYSTACK_SECRET_KEY' => 'services.paystack.secret_key',
+            'RAZOR_KEY' => 'services.razorpay.key',
+            'RAZOR_SECRET' => 'services.razorpay.secret',
+            'BKASH_CHECKOUT_APP_KEY' => 'services.bkash.app_key',
+        ];
+        if (isset($configMap[$key])) {
+            config([$configMap[$key] => $value]);
+        }
     }
 
     public function test_api_aamarpay_success_blocks_forged_underpaid_and_replayed_requests()

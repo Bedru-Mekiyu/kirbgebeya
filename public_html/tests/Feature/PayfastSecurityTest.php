@@ -21,6 +21,11 @@ class PayfastSecurityTest extends TestCase
         putenv('PAYFAST_MERCHANT_KEY=');
         putenv('PAYFAST_PASSPHRASE=');
         unset($_ENV['PAYFAST_MERCHANT_ID'], $_ENV['PAYFAST_MERCHANT_KEY'], $_ENV['PAYFAST_PASSPHRASE']);
+        config([
+            'services.payfast.merchant_id' => null,
+            'services.payfast.merchant_key' => null,
+            'services.payfast.passphrase' => null,
+        ]);
         parent::tearDown();
     }
 
@@ -35,6 +40,11 @@ class PayfastSecurityTest extends TestCase
         $_ENV['PAYFAST_MERCHANT_KEY'] = $merchantKey;
         putenv('PAYFAST_PASSPHRASE=' . $passphrase);
         $_ENV['PAYFAST_PASSPHRASE'] = $passphrase;
+        config([
+            'services.payfast.merchant_id' => $merchantId,
+            'services.payfast.merchant_key' => $merchantKey,
+            'services.payfast.passphrase' => $passphrase,
+        ]);
     }
 
     private function signItn(array $data, string $passphrase = 'payfast_secret_phrase'): array

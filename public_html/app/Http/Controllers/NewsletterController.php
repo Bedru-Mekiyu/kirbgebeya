@@ -34,7 +34,7 @@ class NewsletterController extends Controller
                 foreach ($request->user_emails as $key => $email) {
                     $array['view'] = 'emails.newsletter';
                     $array['subject'] = $request->subject;
-                    $array['from'] = env('MAIL_FROM_ADDRESS');
+                    $array['from'] = config('mail.from.address');
                     $array['content'] = $request->content;
 
                     try {
@@ -50,7 +50,7 @@ class NewsletterController extends Controller
                 foreach ($request->subscriber_emails as $key => $email) {
                     $array['view'] = 'emails.newsletter';
                     $array['subject'] = $request->subject;
-                    $array['from'] = env('MAIL_FROM_ADDRESS');
+                    $array['from'] = config('mail.from.address');
                     $array['content'] = $request->content;
 
                     try {

@@ -13,7 +13,12 @@ class PaymentBackdoorAndPhonepeSecurityTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['app.system_key' => 'test-system-key']);
+        config([
+            'app.system_key' => 'test-system-key',
+            'services.phonepe.salt_key' => 'test-phonepe-salt',
+            'services.phonepe.salt_index' => '1',
+            'services.phonepe.merchant_id' => 'TESTMERCHANT',
+        ]);
         putenv('PHONEPE_SALT_KEY=test-phonepe-salt');
         $_ENV['PHONEPE_SALT_KEY'] = 'test-phonepe-salt';
         putenv('PHONEPE_SALT_INDEX=1');

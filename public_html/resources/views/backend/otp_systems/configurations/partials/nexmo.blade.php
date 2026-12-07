@@ -13,7 +13,7 @@
                         <label class="col-from-label">{{ translate('NEXMO KEY') }}</label>
                     </div>
                     <div class="col-lg-6">
-                        <input type="text" class="form-control" name="NEXMO_KEY" value="{{ env('NEXMO_KEY') }}"
+                        <input type="text" class="form-control" name="NEXMO_KEY" value="{{ config('otp.nexmo.key') }}"
                             placeholder="NEXMO KEY" required>
                     </div>
                 </div>
@@ -24,7 +24,7 @@
                     </div>
                     <div class="col-lg-6">
                         <input type="text" class="form-control" name="NEXMO_SECRET"
-                            value="{{ env('NEXMO_SECRET') }}" placeholder="NEXMO SECRET" required>
+                            value="{{ config('otp.nexmo.secret') }}" placeholder="NEXMO SECRET" required>
                     </div>
                 </div>
                 <div class="form-group row">
@@ -33,7 +33,7 @@
                         <label class="col-from-label">{{translate('NEXMO SENDER ID')}}</label>
                     </div>
                     <div class="col-lg-8">
-                        <input type="text" class="form-control" name="NEXMO_SENDER_ID" value="{{  env('NEXMO_SENDER_ID') }}" placeholder="NEXMO SENDER ID" required>
+                        <input type="text" class="form-control" name="NEXMO_SENDER_ID" value="{{  config('otp.nexmo.sender_id') }}" placeholder="NEXMO SENDER ID" required>
                         <small>
                             {{translate('Please check this URL for')}}
                             <a href="https://developer.vonage.com/en/messaging/sms/guides/custom-sender-id?source=messaging">Sender Identity</a> 

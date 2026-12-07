@@ -297,7 +297,7 @@ Route::group(['prefix' => 'checkout'], function () {
 Route::group(['middleware' => ['customer', 'verified', 'unbanned']], function () {
 
     // Purchase History
-    Route::resource('purchase_history', PurchaseHistoryController::class)->except(['destroy']);
+    Route::resource('purchase_history', PurchaseHistoryController::class)->only(['index']);
     Route::controller(PurchaseHistoryController::class)->group(function () {
         Route::get('/purchase_history/details/{id}', 'purchase_history_details')->name('purchase_history.details');
         Route::get('/purchase_history/destroy/{id}', 'order_cancel')->name('purchase_history.destroy');
@@ -367,7 +367,7 @@ Route::group(['middleware' => ['auth']], function () {
     });
 
     // Product Query
-    Route::resource('product-queries', ProductQueryController::class);
+    Route::resource('product-queries', ProductQueryController::class)->only(['index', 'store', 'show']);
 
     Route::resource('messages', MessageController::class);
 
@@ -382,7 +382,7 @@ Route::group(['middleware' => ['auth']], function () {
     });
 });
 
-Route::resource('shops', ShopController::class)->middleware('handle-demo-login');
+Route::resource('shops', ShopController::class)->except(['update'])->middleware('handle-demo-login');
 
 Route::get('/instamojo/payment/pay-success', [InstamojoController::class, 'success'])->name('instamojo.success');
 
@@ -405,11 +405,11 @@ Route::any('/iyzico/payment/callback/{payment_type}/{amount?}/{payment_method?}/
 Route::controller(PayhereController::class)->group(function () {
     Route::get('/payhere/checkout/testing', 'checkout_testing')->name('payhere.checkout.testing');
     Route::get('/payhere/wallet/testing', 'wallet_testing')->name('payhere.wallet.testing');
-    Route::get('/payhere/customer_package/testing', 'customer_package_testing')->name('payhere.customer_package.testing');
+    Route::get('/payhere/customer_package/testing', 'customer_package_payment_testing')->name('payhere.customer_package.testing');
 
     Route::any('/payhere/checkout/notify', 'checkout_notify')->name('payhere.checkout.notify');
     Route::any('/payhere/checkout/return', 'checkout_return')->name('payhere.checkout.return');
-    Route::any('/payhere/checkout/cancel', 'chekout_cancel')->name('payhere.checkout.cancel');
+    Route::any('/payhere/checkout/cancel', 'checkout_cancel')->name('payhere.checkout.cancel');
 
     Route::any('/payhere/wallet/notify', 'wallet_notify')->name('payhere.wallet.notify');
     Route::any('/payhere/wallet/return', 'wallet_return')->name('payhere.wallet.return');
