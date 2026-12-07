@@ -360,6 +360,11 @@ class RouteServiceProvider extends ServiceProvider
             $key = optional($request->user())->id ? 'user:' . $request->user()->id : 'ip:' . $request->ip();
             return Limit::perMinute($maxPerMinute)->by($key);
         });
+
+        RateLimiter::for('auth-api', function (Request $request) {
+            $maxPerMinute = (int) config('app.auth_rate_limit_per_minute', 20);
+            return Limit::perMinute($maxPerMinute)->by('auth:' . $request->ip());
+        });
     }
 
 }

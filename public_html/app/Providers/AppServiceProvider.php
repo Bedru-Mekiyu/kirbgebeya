@@ -20,7 +20,10 @@ class AppServiceProvider extends ServiceProvider
 
       view()->composer('*', function ($view) {
           if (!array_key_exists('errors', $view->getData())) {
-              $view->with('errors', session('errors', new \Illuminate\Support\ViewErrorBag));
+              $errors = request()->hasSession()
+                  ? request()->session()->get('errors', new \Illuminate\Support\ViewErrorBag)
+                  : new \Illuminate\Support\ViewErrorBag;
+              $view->with('errors', $errors);
           }
       });
   }

@@ -175,16 +175,14 @@ if (!function_exists('verified_sellers_id')) {
 if (!function_exists('get_system_default_currency')) {
     function get_system_default_currency()
     {
-        if (app()->bound('kirb_default_currency')) {
-            return app('kirb_default_currency');
+        if (!app()->bound('kirb_default_currency')) {
+            app()->scoped('kirb_default_currency', function () {
+                return Cache::remember('system_default_currency', 86400, function () {
+                    return Currency::findOrFail(get_setting('system_default_currency'));
+                });
+            });
         }
-        $currency = Cache::remember('system_default_currency', 86400, function () {
-            return Currency::findOrFail(get_setting('system_default_currency'));
-        });
-        app()->scoped('kirb_default_currency', function () use ($currency) {
-            return $currency;
-        });
-        return $currency;
+        return app('kirb_default_currency');
     }
 }
 
@@ -201,8 +199,13 @@ if (!function_exists('convert_price')) {
 
         $headerCurrency = request()->header('Currency-Code');
         if ($headerCurrency && $headerCurrency != $defaultCurrency->code) {
-            $price = floatval($price) / floatval($defaultCurrency->exchange_rate);
-            $price = floatval($price) * floatval(request()->header('Currency-Exchange-Rate'));
+            $currencies = Cache::remember('active_currencies_by_code_v1', 300, function () {
+                return Currency::where('status', 1)->pluck('exchange_rate', 'code')->toArray();
+            });
+            if (isset($currencies[$headerCurrency]) && (float) $defaultCurrency->exchange_rate > 0) {
+                $price = floatval($price) / floatval($defaultCurrency->exchange_rate);
+                $price = floatval($price) * floatval($currencies[$headerCurrency]);
+            }
         }
         return $price;
     }
@@ -820,7 +823,12 @@ function translate($key, $lang = null, $addslashes = false)
 
     $lang_key = preg_replace('/[^A-Za-z0-9\_]/', '', str_replace(' ', '_', strtolower($key)));
 
-    static $cached_translations = [];
+    if (!app()->bound('kirb_translations_cache')) {
+        app()->scoped('kirb_translations_cache', function () {
+            return new \ArrayObject();
+        });
+    }
+    $cached_translations = app('kirb_translations_cache');
     if (!isset($cached_translations['en'])) {
         $cached_translations['en'] = Cache::rememberForever('translations-en', function () {
             return Translation::where('lang', 'en')->pluck('lang_value', 'lang_key')->toArray();
@@ -829,15 +837,15 @@ function translate($key, $lang = null, $addslashes = false)
 
     if (!isset($cached_translations['en'][$lang_key])) {
         $val = str_replace(array("\r", "\n", "\r\n"), "", $key);
-        $cached_translations['en'][$lang_key] = $val;
+        $enMap = $cached_translations['en'];
+        $enMap[$lang_key] = $val;
+        $cached_translations['en'] = $enMap;
         try {
-            $translation_def = new Translation;
-            $translation_def->lang = 'en';
-            $translation_def->lang_key = $lang_key;
-            $translation_def->lang_value = $val;
-            $translation_def->save();
+            Translation::firstOrCreate(
+                ['lang' => 'en', 'lang_key' => $lang_key],
+                ['lang_value' => $val]
+            );
         } catch (\Throwable $e) {}
-        Cache::forever('translations-en', $cached_translations['en']);
     }
 
     $translations_en = $cached_translations['en'];
@@ -1307,28 +1315,26 @@ if (!function_exists('isUnique')) {
 if (!function_exists('get_setting')) {
     function get_setting($key, $default = null, $lang = false)
     {
-        if (app()->bound('kirb_settings_map')) {
-            $map = app('kirb_settings_map');
-        } else {
-            $map = Cache::remember('business_settings_map', 86400, function () {
-                $first = [];
-                $byLang = [];
-                foreach (BusinessSetting::select(['type', 'lang', 'value'])->get() as $row) {
-                    if (!array_key_exists($row->type, $first)) {
-                        $first[$row->type] = $row->value;
-                    }
-                    if ($row->lang !== null && $row->lang !== '') {
-                        if (!isset($byLang[$row->type][$row->lang])) {
-                            $byLang[$row->type][$row->lang] = $row->value;
+        if (!app()->bound('kirb_settings_map')) {
+            app()->scoped('kirb_settings_map', function () {
+                return Cache::remember('business_settings_map', 86400, function () {
+                    $first = [];
+                    $byLang = [];
+                    foreach (BusinessSetting::select(['type', 'lang', 'value'])->get() as $row) {
+                        if (!array_key_exists($row->type, $first)) {
+                            $first[$row->type] = $row->value;
+                        }
+                        if ($row->lang !== null && $row->lang !== '') {
+                            if (!isset($byLang[$row->type][$row->lang])) {
+                                $byLang[$row->type][$row->lang] = $row->value;
+                            }
                         }
                     }
-                }
-                return ['first' => $first, 'by_lang' => $byLang];
-            });
-            app()->scoped('kirb_settings_map', function () use ($map) {
-                return $map;
+                    return ['first' => $first, 'by_lang' => $byLang];
+                });
             });
         }
+        $map = app('kirb_settings_map');
 
         if ($lang == false) {
             return array_key_exists($key, $map['first']) ? $map['first'][$key] : $default;
@@ -1578,22 +1584,20 @@ if (!function_exists('calculateCommissionAffilationClubPoint')) {
 if (!function_exists('addon_is_activated')) {
     function addon_is_activated($identifier, $default = null)
     {
-        if (app()->bound('kirb_addons_map')) {
-            $map = app('kirb_addons_map');
-        } else {
-            $map = Cache::remember('addons_map_v1', 86400, function () {
-                $out = [];
-                foreach (Addon::select(['unique_identifier', 'activated'])->get() as $addon) {
-                    if ((int) $addon->activated === 1) {
-                        $out[$addon->unique_identifier] = true;
+        if (!app()->bound('kirb_addons_map')) {
+            app()->scoped('kirb_addons_map', function () {
+                return Cache::remember('addons_map_v1', 86400, function () {
+                    $out = [];
+                    foreach (Addon::select(['unique_identifier', 'activated'])->get() as $addon) {
+                        if ((int) $addon->activated === 1) {
+                            $out[$addon->unique_identifier] = true;
+                        }
                     }
-                }
-                return $out;
-            });
-            app()->scoped('kirb_addons_map', function () use ($map) {
-                return $map;
+                    return $out;
+                });
             });
         }
+        $map = app('kirb_addons_map');
 
         return isset($map[$identifier]);
     }
@@ -1820,11 +1824,16 @@ if (!function_exists('get_featured_products')) {
 if (!function_exists('get_best_selling_products')) {
     function get_best_selling_products($limit, $user_id = null)
     {
-        $product_query = Product::query();
         if ($user_id) {
-            $product_query = $product_query->where('user_id', $user_id);
+            $product_query = Product::query()->where('user_id', $user_id);
+            return filter_products($product_query->orderBy('num_of_sale', 'desc'))->limit($limit)->get();
         }
-        return filter_products($product_query->orderBy('num_of_sale', 'desc'))->limit($limit)->get();
+
+        return Cache::remember("best_selling_products_v1_{$limit}", 300, function () use ($limit) {
+            return filter_products(Product::query()->with(['thumbnail', 'taxes'])->orderBy('num_of_sale', 'desc'))
+                ->limit($limit)
+                ->get();
+        });
     }
 }
 
@@ -1976,11 +1985,12 @@ if (!function_exists('get_related_products')) {
             $fqbCategoryID = $fqb_product_category != null ? $fqb_product_category->category_id : null;
             if($fqbCategoryID != null){
                 $category = Category::with('childrenCategories')->find($fqbCategoryID);
+                if ($category != null) {
+                    $fqbProducts = $category->products()->where('id','!=',$product->id);
+                    $fqbProducts = $product->added_by == 'admin' ? $fqbProducts->where('added_by', 'admin') : $fqbProducts->where('user_id', $product->user_id);
 
-                $fqbProducts = $category->products()->where('id','!=',$product->id);
-                $fqbProducts = $product->added_by == 'admin' ? $fqbProducts->where('added_by', 'admin') : $fqbProducts->where('user_id', $product->user_id);
-
-                $fqbProducts = filter_products($fqbProducts)->orderByRaw('RAND()')->take(10)->get();
+                    $fqbProducts = filter_products($fqbProducts)->latest('id')->take(30)->get()->shuffle()->take(10);
+                }
             }
         }
         return $fqbProducts;
@@ -2055,16 +2065,14 @@ if (!function_exists('get_single_category')) {
 if (!function_exists('get_level_zero_categories')) {
     function get_level_zero_categories()
     {
-        if (app()->bound('kirb_level_zero_categories')) {
-            return app('kirb_level_zero_categories');
+        if (!app()->bound('kirb_level_zero_categories')) {
+            app()->scoped('kirb_level_zero_categories', function () {
+                return Cache::remember('level_zero_categories_v1', 300, function () {
+                    return Category::query()->with(['coverImage', 'catIcon'])->where('level', 0)->orderBy('order_level', 'desc')->get();
+                });
+            });
         }
-        $categories = Cache::remember('level_zero_categories_v1', 300, function () {
-            return Category::query()->with(['coverImage', 'catIcon'])->where('level', 0)->orderBy('order_level', 'desc')->get();
-        });
-        app()->scoped('kirb_level_zero_categories', function () use ($categories) {
-            return $categories;
-        });
-        return $categories;
+        return app('kirb_level_zero_categories');
     }
 }
 
@@ -2696,5 +2704,21 @@ if (!function_exists('timezones')) {
             '(GMT+12:00) Wellington' => 'Pacific/Auckland',
             '(GMT+13:00) Nuku\'alofa' => 'Pacific/Tongatapu'
         );
+    }
+}
+
+if (!function_exists('schema_has_table_cached')) {
+    function schema_has_table_cached(string $table): bool
+    {
+        $key = 'kirb_schema_table_' . $table;
+        if (!app()->bound($key)) {
+            app()->scoped($key, function () use ($table) {
+                return (bool) Cache::remember("schema_has_table_v1_{$table}", 300, function () use ($table) {
+                    return \Illuminate\Support\Facades\Schema::hasTable($table);
+                });
+            });
+        }
+
+        return (bool) app($key);
     }
 }

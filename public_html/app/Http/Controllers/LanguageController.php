@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Language;
 use App\Models\Translation;
 use App\Models\User;
+use Illuminate\Support\Facades\Log;
 use Cache;
 use Storage;
 use Session;
@@ -236,7 +237,9 @@ class LanguageController extends Controller
                 echo $contents;
             }, $filename);
         } catch (\Exception $e) {
-            dd($e);
+            Log::error('ARB export failed', ['error' => $e->getMessage()]);
+            flash(translate('Something went wrong'))->error();
+            return back();
         }
     }
 

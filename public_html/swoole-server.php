@@ -5,6 +5,7 @@
  * Boots Laravel once per worker process and enforces strict per-request state isolation.
  */
 
+use Carbon\Carbon;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request as IlluminateRequest;
 use Illuminate\Support\Facades\DB;
@@ -67,8 +68,10 @@ $app = null;
 /** @var Kernel|null $kernel */
 $kernel = null;
 $defaultLocale = 'en';
+$baseServer = $_SERVER;
 
-$server->on('WorkerStart', function () use (&$app, &$kernel, &$defaultLocale) {
+$server->on('WorkerStart', function () use (&$app, &$kernel, &$defaultLocale, &$baseServer) {
+    $baseServer = $_SERVER;
     $app = require __DIR__ . '/bootstrap/app.php';
     $kernel = $app->make(Kernel::class);
 
@@ -78,7 +81,7 @@ $server->on('WorkerStart', function () use (&$app, &$kernel, &$defaultLocale) {
     $defaultLocale = (string) $app['config']->get('app.locale', 'en');
 });
 
-$server->on('Request', function (SwooleRequest $swReq, SwooleResponse $swRes) use (&$app, &$kernel, &$defaultLocale, $publicDir, $mimeTypes) {
+$server->on('Request', function (SwooleRequest $swReq, SwooleResponse $swRes) use (&$app, &$kernel, &$defaultLocale, &$baseServer, $publicDir, $mimeTypes) {
     $uriPath = rawurldecode((string) ($swReq->server['request_uri'] ?? '/'));
     $uriPath = $uriPath === '' ? '/' : $uriPath;
 
@@ -90,8 +93,22 @@ $server->on('Request', function (SwooleRequest $swReq, SwooleResponse $swRes) us
             return;
         }
 
-        $candidate = realpath($publicDir . DIRECTORY_SEPARATOR . ltrim($uriPath, '/'));
-        if ($candidate !== false && strpos($candidate, $publicDir . DIRECTORY_SEPARATOR) === 0 && is_file($candidate)) {
+        $assetPaths = [ltrim($uriPath, '/')];
+        if (strpos($uriPath, '/public/') === 0) {
+            $assetPaths[] = ltrim(substr($uriPath, strlen('/public/')), '/');
+        }
+        $candidate = false;
+        foreach ($assetPaths as $relativePath) {
+            if ($relativePath === '') {
+                continue;
+            }
+            $resolved = realpath($publicDir . DIRECTORY_SEPARATOR . $relativePath);
+            if ($resolved !== false && strpos($resolved, $publicDir . DIRECTORY_SEPARATOR) === 0 && is_file($resolved)) {
+                $candidate = $resolved;
+                break;
+            }
+        }
+        if ($candidate !== false) {
             $ext = strtolower(pathinfo($candidate, PATHINFO_EXTENSION));
             $swRes->header('Content-Type', $mimeTypes[$ext] ?? 'application/octet-stream');
             $swRes->header('Cache-Control', 'public, max-age=604800');
@@ -130,7 +147,7 @@ $server->on('Request', function (SwooleRequest $swReq, SwooleResponse $swRes) us
     $_POST = $post;
     $_COOKIE = $cookies;
     $_FILES = $files;
-    $_SERVER = array_merge($_SERVER, $serverVars);
+    $_SERVER = array_merge($baseServer, $serverVars);
 
     $symfonyRequest = new SymfonyRequest($get, $post, [], $cookies, $files, $serverVars, $swReq->rawContent());
     $illuminateRequest = IlluminateRequest::createFromBase($symfonyRequest);
@@ -140,6 +157,7 @@ $server->on('Request', function (SwooleRequest $swReq, SwooleResponse $swRes) us
     $app->instance('request', $illuminateRequest);
     $app['url']->setRequest($illuminateRequest);
     $app->setLocale($defaultLocale);
+    Carbon::setLocale($defaultLocale);
 
     if ($app->resolved('auth')) {
         $app['auth']->forgetGuards();
@@ -167,53 +185,54 @@ $server->on('Request', function (SwooleRequest $swReq, SwooleResponse $swRes) us
         DB::reconnect();
     }
 
+    $illuminateResponse = null;
     try {
         $illuminateResponse = $kernel->handle($illuminateRequest);
+
+        // 4. Emit HTTP status, headers, cookies, and body.
+        $swRes->status($illuminateResponse->getStatusCode());
+
+        foreach ($illuminateResponse->headers->allPreserveCaseWithoutCookies() as $name => $values) {
+            $swRes->header($name, count($values) === 1 ? $values[0] : $values);
+        }
+        foreach ($illuminateResponse->headers->getCookies() as $cookie) {
+            $swRes->cookie(
+                $cookie->getName(),
+                (string) $cookie->getValue(),
+                $cookie->getExpiresTime(),
+                $cookie->getPath(),
+                (string) $cookie->getDomain(),
+                $cookie->isSecure(),
+                $cookie->isHttpOnly(),
+                (string) ($cookie->getSameSite() ?? '')
+            );
+        }
+
+        if ($illuminateResponse instanceof BinaryFileResponse) {
+            $file = $illuminateResponse->getFile();
+            $swRes->sendfile($file->getPathname());
+        } elseif ($illuminateResponse instanceof StreamedResponse) {
+            ob_start();
+            $illuminateResponse->sendContent();
+            $swRes->end((string) ob_get_clean());
+        } else {
+            $swRes->end((string) $illuminateResponse->getContent());
+        }
+
+        $kernel->terminate($illuminateRequest, $illuminateResponse);
     } catch (\Throwable $e) {
         $swRes->status(500);
         $swRes->header('Content-Type', 'text/plain; charset=UTF-8');
         $swRes->end('Internal Server Error');
-        return;
+    } finally {
+        if ($app->resolved('cookie')) {
+            $app['cookie']->flushQueuedCookies();
+        }
+        while (DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
+        $app->forgetScopedInstances();
     }
-
-    // 4. Emit HTTP status, headers, cookies, and body.
-    $swRes->status($illuminateResponse->getStatusCode());
-
-    foreach ($illuminateResponse->headers->allPreserveCaseWithoutCookies() as $name => $values) {
-        $swRes->header($name, count($values) === 1 ? $values[0] : $values);
-    }
-    foreach ($illuminateResponse->headers->getCookies() as $cookie) {
-        $swRes->cookie(
-            $cookie->getName(),
-            (string) $cookie->getValue(),
-            $cookie->getExpiresTime(),
-            $cookie->getPath(),
-            (string) $cookie->getDomain(),
-            $cookie->isSecure(),
-            $cookie->isHttpOnly(),
-            (string) ($cookie->getSameSite() ?? '')
-        );
-    }
-
-    if ($illuminateResponse instanceof BinaryFileResponse) {
-        $file = $illuminateResponse->getFile();
-        $swRes->sendfile($file->getPathname());
-    } elseif ($illuminateResponse instanceof StreamedResponse) {
-        ob_start();
-        $illuminateResponse->sendContent();
-        $swRes->end((string) ob_get_clean());
-    } else {
-        $swRes->end((string) $illuminateResponse->getContent());
-    }
-
-    $kernel->terminate($illuminateRequest, $illuminateResponse);
-    if ($app->resolved('cookie')) {
-        $app['cookie']->flushQueuedCookies();
-    }
-    while (DB::transactionLevel() > 0) {
-        DB::rollBack();
-    }
-    $app->forgetScopedInstances();
 });
 
 echo "Kirb Gebeya Swoole HTTP server listening on http://{$host}:{$port} (workers={$workerNum}, max_conn={$maxConn})\n";

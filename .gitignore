@@ -83,6 +83,7 @@ Thumbs.db
 *.old
 .idea/
 .vscode/
+.playwright-mcp/
 
 # Local cPanel user files
 .bash_history

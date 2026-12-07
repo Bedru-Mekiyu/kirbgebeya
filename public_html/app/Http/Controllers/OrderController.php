@@ -22,6 +22,7 @@ use App\Models\OrdersExport;
 use App\Utility\NotificationUtility;
 use CoreComponentRepository;
 use App\Utility\SmsUtility;
+use App\Models\Seller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Maatwebsite\Excel\Facades\Excel;
@@ -49,7 +50,7 @@ class OrderController extends Controller
         $payment_status = '';
 
         $orders = Order::orderBy('id', 'desc');
-        $admin_user_id = User::where('user_type', 'admin')->first()->id;
+        $admin_user_id = optional(get_admin())->id;
 
 
         if (
@@ -112,9 +113,10 @@ class OrderController extends Controller
     {
         $order = Order::findOrFail(decrypt($id));
         $order_shipping_address = json_decode($order->shipping_address);
-        $delivery_boys = User::where('city', $order_shipping_address->city)
-            ->where('user_type', 'delivery_boy')
-            ->get();
+        $city = $order_shipping_address->city ?? '';
+        $delivery_boys = $city !== ''
+            ? User::where('city', $city)->where('user_type', 'delivery_boy')->get()
+            : collect();
 
         $order->viewed = 1;
         $order->save();
@@ -246,9 +248,8 @@ class OrderController extends Controller
                         }
 
                         if ($product->added_by == 'seller' && $product->user && $product->user->seller != null) {
-                            $seller = $product->user->seller;
-                            $seller->num_of_sale += $cartItem['quantity'];
-                            $seller->save();
+                            Seller::where('id', $product->user->seller->id)
+                                ->increment('num_of_sale', (int) $cartItem['quantity']);
                         }
 
                         if (addon_is_activated('affiliate_system') && $order_detail->product_referral_code) {

@@ -18,7 +18,7 @@ class NotificationUtility
         //sends email to customer with the invoice pdf attached
         $array['view'] = 'emails.invoice';
         $array['subject'] = translate('A new order has been placed') . ' - ' . $order->code;
-        $array['from'] = env('MAIL_FROM_ADDRESS');
+        $array['from'] = config('mail.from.address');
         $array['order'] = $order;
         try {
             if ($order->user->email != null) {
@@ -97,7 +97,7 @@ class NotificationUtility
 
         //$fields = json_encode($arrayToSend);
         $headers = array(
-            'Authorization: key=' . env('FCM_SERVER_KEY'),
+            'Authorization: key=' . config('services.fcm.server_key'),
             'Content-Type: application/json'
         );
 
@@ -108,7 +108,8 @@ class NotificationUtility
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 3);
         curl_setopt($ch, CURLOPT_TIMEOUT, 5);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($fields));
 
         $result = curl_exec($ch);

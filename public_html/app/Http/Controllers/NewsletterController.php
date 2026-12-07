@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\Subscriber;
 use Mail;
 use App\Mail\EmailManager;
+use Illuminate\Support\Facades\Log;
 
 class NewsletterController extends Controller
 {
@@ -27,7 +28,7 @@ class NewsletterController extends Controller
         if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
             abort(403, 'Unauthorized action.');
         }
-        if (env('MAIL_USERNAME') != null) {
+        if (config('mail.mailers.smtp.username') != null || config('mail.username') != null) {
             //sends newsletter to selected users
         	if ($request->has('user_emails')) {
                 foreach ($request->user_emails as $key => $email) {
@@ -75,13 +76,15 @@ class NewsletterController extends Controller
         }
         $array['view'] = 'emails.newsletter';
         $array['subject'] = "SMTP Test";
-        $array['from'] = env('MAIL_FROM_ADDRESS');
+        $array['from'] = config('mail.from.address');
         $array['content'] = "This is a test email.";
 
         try {
             Mail::to($request->email)->queue(new EmailManager($array));
         } catch (\Exception $e) {
-            dd($e);
+            Log::error('Test email failed', ['error' => $e->getMessage()]);
+            flash(translate('Failed to send test email.'))->error();
+            return back();
         }
 
         flash(translate('An email has been sent.'))->success();

@@ -19,6 +19,8 @@ use App\Models\Country;
 use App\Models\Product;
 use App\Models\User;
 use App\Utility\NotificationUtility;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Session;
 use Auth;
 use Hash;
@@ -70,9 +72,6 @@ class CheckoutController extends Controller
             return $storeResponse;
         }
 
-        if(count($carts) > 0){
-            Cart::where('user_id', $user->id)->delete();
-        }
         $request->session()->put('payment_type', 'cart_payment');
         
         $data['combined_order_id'] = $request->session()->get('combined_order_id');
@@ -96,6 +95,9 @@ class CheckoutController extends Controller
                     $order->manual_payment_data = json_encode($manual_payment_data);
                     $order->save();
                 }
+                if (count($carts) > 0) {
+                    Cart::where('user_id', $user->id)->delete();
+                }
                 flash(translate('Your order has been placed successfully. Please submit payment information from purchase history'))->success();
                 return redirect()->route('order_confirmed');
             }
@@ -106,7 +108,7 @@ class CheckoutController extends Controller
     {
         $success = 1;
         $guest_shipping_info = Session::get('guest_shipping_info');
-        $password = substr(hash('sha512', rand()), 0, 8);
+        $password = Str::random(12);
         $isEmailVerificationEnabled = get_setting('email_verification');
 
         // User Create
@@ -122,7 +124,7 @@ class CheckoutController extends Controller
         $array['email'] = $user->email;
         $array['password'] = $password;
         $array['subject'] = translate('Account Opening Email');
-        $array['from'] = env('MAIL_FROM_ADDRESS');
+        $array['from'] = config('mail.from.address');
 
         try {
             Mail::to($user->email)->queue(new GuestAccountOpeningMailManager($array));
@@ -171,18 +173,25 @@ class CheckoutController extends Controller
     {
         $combined_order = CombinedOrder::findOrFail($combined_order_id);
 
-        foreach ($combined_order->orders as $key => $order) {
-            $order = Order::findOrFail($order->id);
-            $order->payment_status = 'paid';
-            $order->payment_details = $payment;
-            $order->save();
+        DB::transaction(function () use ($combined_order, $payment) {
+            $orders = Order::where('combined_order_id', $combined_order->id)
+                ->lockForUpdate()
+                ->get();
 
-            calculateCommissionAffilationClubPoint($order);
-        }
-        //new added code
-        
+            foreach ($orders as $order) {
+                if ($order->payment_status === 'paid') {
+                    continue;
+                }
+                $order->payment_status = 'paid';
+                $order->payment_details = $payment;
+                $order->save();
+
+                calculateCommissionAffilationClubPoint($order);
+            }
+        }, 3);
+
         Cart::where('user_id', $combined_order->user_id)->delete();
-        
+
         Session::put('combined_order_id', $combined_order_id);
         return redirect()->route('order_confirmed');
     }

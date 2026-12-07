@@ -26,7 +26,7 @@
                                 <div class="py-2 mt-2">
                                     <div class="fs-14 fw-400 text-center">{{ translate('Affiliate Balance') }}</div>
                                     <div class="fs-30 fw-700 text-center">
-                                        {{ single_price(Auth::user()->affiliate_user->balance) }}</div>
+                                        {{ single_price(optional(Auth::user()->affiliate_user)->balance ?? 0) }}</div>
                                 </div>
                             </div>
                         </div>
@@ -275,7 +275,7 @@
                             </div>
                             <div class="col-md-9">
                                 <input type="number" class="form-control mb-3 rounded-0" name="amount" min="1"
-                                    max="{{ Auth::user()->affiliate_user->balance }}"
+                                    max="{{ optional(Auth::user()->affiliate_user)->balance ?? 0 }}"
                                     placeholder="{{ translate('Amount') }}" required>
                             </div>
                         </div>

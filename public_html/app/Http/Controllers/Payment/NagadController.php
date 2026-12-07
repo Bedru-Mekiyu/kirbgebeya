@@ -136,12 +136,13 @@ class NagadController
                         if ($Result_Data_Order['status'] == "Success") {
                             $url = ($Result_Data_Order['callBackUrl']);
                             return redirect($url);
-                            //echo "<script>window.open('$url', '_self')</script>";
                         } else {
-                            echo json_encode($Result_Data_Order);
+                            return response()->json($Result_Data_Order);
                         }
                     } catch (\Exception $e) {
-                        dd($Result_Data_Order);
+                        \Illuminate\Support\Facades\Log::error('Nagad payment error', ['error' => $e->getMessage()]);
+                        flash(translate('Payment initiation failed.'))->error();
+                        return redirect()->route('home');
                     }
                 } else {
                     echo json_encode($PlainResponse);

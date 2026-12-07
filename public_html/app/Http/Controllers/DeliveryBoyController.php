@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Hash;
 use Auth;
 use App\Models\Country;
@@ -19,6 +20,16 @@ use App\Models\User;
 class DeliveryBoyController extends Controller
 {
     public function __construct() {
+        $this->middleware(function ($request, $next) {
+            if (!schema_has_table_cached('delivery_boys')) {
+                if ($request->route() && $request->route()->getActionMethod() === 'index') {
+                    return $next($request);
+                }
+                abort(404);
+            }
+            return $next($request);
+        });
+
         // Staff Permission Check
         $this->middleware(['permission:view_all_delivery_boy'])->only('index');
         $this->middleware(['permission:add_delivery_boy'])->only('create');
@@ -39,7 +50,12 @@ class DeliveryBoyController extends Controller
      */
     public function index(Request $request)
     {
-        $sort_search = null;
+        $sort_search = $request->has('search') ? $request->search : null;
+        if (!schema_has_table_cached('delivery_boys')) {
+            $delivery_boys = new LengthAwarePaginator([], 0, 15, 1, ['path' => $request->url()]);
+            return view('delivery_boys.index', compact('delivery_boys', 'sort_search'));
+        }
+
         $delivery_boys = DeliveryBoy::orderBy('created_at', 'desc');
         
         if ($request->has('search')){

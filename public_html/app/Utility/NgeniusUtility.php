@@ -88,18 +88,7 @@ class NgeniusUtility
 
         session()->save();
 
-        /*echo "<!DOCTYPE html>
-        <html>
-        <script type=\"text/javascript\">
-        window.location = \"$paymentLink\";
-
-        </script>
-        </html>";*/
-
-        header("Location: " . $paymentLink);                     // execute redirect
-        exit;
-
-
+        return redirect()->away($paymentLink);
     }
 
     public static function check_callback($orderRef, $payment_type)

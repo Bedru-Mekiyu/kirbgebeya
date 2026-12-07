@@ -296,14 +296,16 @@ class AffiliateController extends Controller
         $query = $query->select(
                         DB::raw('SUM(no_of_click) AS count_click, SUM(no_of_order_item) AS count_item, SUM(no_of_delivered) AS count_delivered,  SUM(no_of_cancel) AS count_cancel')
                 );
-        if($request->type == 'Today') {
+        if ($request->type == 'Today') {
             $query->whereDate('created_at', Carbon::today());
-        } else if($request->type == '7' || $request->type ==  '30') {
-            $query->whereRaw('created_at  <= NOW() AND created_at >= DATE_SUB(created_at, INTERVAL '. $request->type .' DAY)');
+        } elseif (in_array((string) $request->type, ['7', '30'], true)) {
+            $days = (int) $request->type;
+            $query->where('created_at', '<=', Carbon::now())
+                ->where('created_at', '>=', Carbon::now()->subDays($days));
         }
         $query->where('affiliate_user_id', Auth::user()->id);
         $affliate_stats = $query->first();
-        $type = $request->type;
+        $type = in_array((string) $request->type, ['Today', '7', '30'], true) ? $request->type : null;
 
 //        dd($type);
         return view('affiliate.frontend.index', compact('affiliate_logs', 'affliate_stats', 'type'));

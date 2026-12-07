@@ -53,7 +53,12 @@ class HomeController extends Controller
 
     public function load_todays_deal_section()
     {
-        $todays_deal_products = filter_products(Product::where('todays_deal', '1'))->orderBy('id', 'desc')->get();
+        $todays_deal_products = Cache::remember('todays_deal_products_v1', 300, function () {
+            return filter_products(Product::with(['thumbnail', 'taxes'])->where('todays_deal', '1'))
+                ->orderBy('id', 'desc')
+                ->limit(12)
+                ->get();
+        });
         return view('frontend.' . get_setting('homepage_select') . '.partials.todays_deal', compact('todays_deal_products'));
     }
 
@@ -124,9 +129,10 @@ class HomeController extends Controller
 
                 Cookie::queue('referral_code', $request->referral_code, $cookie_minute);
                 $referred_by_user = User::where('referral_code', $request->referral_code)->first();
-
-                $affiliateController = new AffiliateController;
-                $affiliateController->processAffiliateStats($referred_by_user->id, 1, 0, 0, 0);
+                if ($referred_by_user) {
+                    $affiliateController = new AffiliateController;
+                    $affiliateController->processAffiliateStats($referred_by_user->id, 1, 0, 0, 0);
+                }
             } catch (\Exception $e) {
             }
         }
@@ -307,9 +313,10 @@ class HomeController extends Controller
                 Cookie::queue('referred_product_id', $detailedProduct->id, $cookie_minute);
 
                 $referred_by_user = User::where('referral_code', $request->product_referral_code)->first();
-
-                $affiliateController = new AffiliateController;
-                $affiliateController->processAffiliateStats($referred_by_user->id, 1, 0, 0, 0);
+                if ($referred_by_user) {
+                    $affiliateController = new AffiliateController;
+                    $affiliateController->processAffiliateStats($referred_by_user->id, 1, 0, 0, 0);
+                }
             }
 
             if(get_setting('last_viewed_product_activation') == 1 && Auth::check() && auth()->user()->user_type == 'customer'){

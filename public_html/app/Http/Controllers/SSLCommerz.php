@@ -55,13 +55,7 @@ class SSLCommerz
                 if (isset($this->sslc_data['status']) && $this->sslc_data['status'] == 'SUCCESS') {
                     if (!$get_pay_options) {
                         if (isset($this->sslc_data['GatewayPageURL']) && $this->sslc_data['GatewayPageURL'] != '') {
-                            //header("Location: " . $this->sslc_data['GatewayPageURL']);
-                            echo "
-                                <script>
-                                    window.location.href = '" . $this->sslc_data['GatewayPageURL'] . "';
-                                </script>
-                            ";
-                            exit;
+                            return redirect()->away($this->sslc_data['GatewayPageURL']);
                         } else {
                             $this->error = "No redirect URL found!";
                             return $this->error;
@@ -261,13 +255,10 @@ class SSLCommerz
         curl_setopt($handle, CURLOPT_POSTFIELDS, $data);
         curl_setopt($handle, CURLOPT_RETURNTRANSFER, true);
 
-        if (SSLCZ_IS_LOCAL_HOST) {
-            curl_setopt($handle, CURLOPT_SSL_VERIFYHOST, false);
-            curl_setopt($handle, CURLOPT_SSL_VERIFYPEER, false);
-        } else {
-            curl_setopt($handle, CURLOPT_SSL_VERIFYHOST, 2); // Its default value is now 2
-            curl_setopt($handle, CURLOPT_SSL_VERIFYPEER, true);
-        }
+        curl_setopt($handle, CURLOPT_SSL_VERIFYHOST, 2);
+        curl_setopt($handle, CURLOPT_SSL_VERIFYPEER, true);
+        curl_setopt($handle, CURLOPT_CONNECTTIMEOUT, 5);
+        curl_setopt($handle, CURLOPT_TIMEOUT, 15);
 
 
         $content = curl_exec($handle);

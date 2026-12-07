@@ -139,9 +139,13 @@ class SslcommerzController extends Controller
 
         # initiate(Transaction Data , false: Redirect to SSLCOMMERZ gateway/ true: Show all the Payement gateway here )
         $payment_options = $sslc->initiate($post_data, false);
+        if ($payment_options instanceof \Symfony\Component\HttpFoundation\Response) {
+            return $payment_options;
+        }
         if (!is_array($payment_options)) {
-            print_r($payment_options);
-            $payment_options = array();
+            \Illuminate\Support\Facades\Log::warning('SSLCommerz initiate failed', ['response' => $payment_options]);
+            flash(translate('Payment initiation failed.'))->error();
+            return back();
         }
     }
 

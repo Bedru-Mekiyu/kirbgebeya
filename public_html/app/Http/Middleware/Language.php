@@ -19,15 +19,13 @@ class Language
      */
     public function handle($request, Closure $next)
     {
-        if(Session::has('locale')){
+        if (Session::has('locale')) {
             $locale = Session::get('locale');
-        }
-        else{
+        } else {
             $locale = config('app.default_language', 'en');
         }
 
         App::setLocale($locale);
-        $request->session()->put('locale', $locale);
 
         $langcode = Session::has('langcode') ? Session::get('langcode') : 'en';
         Carbon::setLocale($langcode);

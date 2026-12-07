@@ -314,4 +314,13 @@ class ProductionReadinessAndSecurityHardeningTest extends TestCase
                 ->assertStatus(200);
         }
     }
+
+    public function test_admin_delivery_boys_index_handles_missing_delivery_boys_table()
+    {
+        $admin = User::where('email', 'admin@example.com')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->get('/admin/delivery-boys')
+            ->assertStatus(200);
+    }
 }

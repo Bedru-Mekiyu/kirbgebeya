@@ -25,17 +25,22 @@ class Recaptcha implements Rule
      */
     public function passes($attribute, $value)
     {
-        $data = array(
-            'secret' => env('RECAPTCHA_SECRET_KEY'),
-            'response' => $value
-        );
+        $secret = (string) config('services.recaptcha.secret', '');
+        if ($secret === '' || empty($value)) {
+            return false;
+        }
+
+        $data = [
+            'secret' => $secret,
+            'response' => $value,
+        ];
 
         try {
             $verify = curl_init();
             curl_setopt(
                 $verify,
                 CURLOPT_URL,
-                "https://www.google.com/recaptcha/api/siteverify"
+                'https://www.google.com/recaptcha/api/siteverify'
             );
             curl_setopt($verify, CURLOPT_POST, true);
             curl_setopt(
@@ -43,12 +48,21 @@ class Recaptcha implements Rule
                 CURLOPT_POSTFIELDS,
                 http_build_query($data)
             );
-            curl_setopt($verify, CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($verify, CURLOPT_SSL_VERIFYPEER, true);
+            curl_setopt($verify, CURLOPT_SSL_VERIFYHOST, 2);
+            curl_setopt($verify, CURLOPT_CONNECTTIMEOUT, 5);
+            curl_setopt($verify, CURLOPT_TIMEOUT, 10);
             curl_setopt($verify, CURLOPT_RETURNTRANSFER, true);
             $response = curl_exec($verify);
+            curl_close($verify);
 
-            return json_decode($response)->success;
-        } catch (\Exception $e) {
+            if ($response === false) {
+                return false;
+            }
+            $decoded = json_decode($response);
+
+            return is_object($decoded) && !empty($decoded->success);
+        } catch (\Throwable $e) {
             return false;
         }
     }

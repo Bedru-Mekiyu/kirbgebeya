@@ -114,4 +114,12 @@ return [
         'country_iso' => env('MYFATOORAH_COUNTRY_ISO'),
     ],
 
+    'recaptcha' => [
+        'secret' => env('RECAPTCHA_SECRET_KEY'),
+    ],
+
+    'fcm' => [
+        'server_key' => env('FCM_SERVER_KEY'),
+    ],
+
 ];

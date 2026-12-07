@@ -6,9 +6,9 @@ use App\Http\Middleware\EnsureSystemKey;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix' => 'v2/auth', 'middleware' => ['app_language']], function () {
-    Route::post('login', [AuthController::class, 'login']);
-    Route::post('signup', [AuthController::class, 'signup']);
-    Route::post('social-login', [AuthController::class, 'socialLogin']);
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:auth-api');
+    Route::post('signup', [AuthController::class, 'signup'])->middleware('throttle:auth-api');
+    Route::post('social-login', [AuthController::class, 'socialLogin'])->middleware('throttle:auth-api');
     Route::post('password/forget_request', [PasswordResetController::class, 'forgetRequest'])->middleware('throttle:6,1');
     Route::post('password/confirm_reset', [PasswordResetController::class, 'confirmReset'])->middleware('throttle:10,1');
     Route::post('password/resend_code', [PasswordResetController::class, 'resendCode'])->middleware('throttle:6,1');

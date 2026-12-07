@@ -237,7 +237,9 @@ class IyzicoController extends Controller
 
                 return (new SellerPackageController)->purchase_payment_done($data, $payment);
             } else {
-                dd($payment_type);
+                \Illuminate\Support\Facades\Log::warning('Unknown Iyzico payment_type', ['payment_type' => $payment_type]);
+                flash(translate('Invalid payment type.'))->error();
+                return redirect()->route('home');
             }
         }
     }

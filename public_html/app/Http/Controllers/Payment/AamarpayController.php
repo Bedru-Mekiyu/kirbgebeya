@@ -95,11 +95,14 @@ class AamarpayController extends Controller
 
         curl_setopt($ch, CURLOPT_POSTFIELDS, $fields_string);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 15);
         $url_forward = str_replace('"', '', stripslashes(curl_exec($ch)));
         curl_close($ch);
 
-        $this->redirect_to_merchant($url_forward);
+        return $this->redirect_to_merchant($url_forward);
     }
 
     function redirect_to_merchant($url)
@@ -110,26 +113,10 @@ class AamarpayController extends Controller
             $base_url = 'https://secure.aamarpay.com/';
         }
 
-?>
-        <html xmlns="http://www.w3.org/1999/xhtml">
+        $actionUrl = htmlspecialchars($base_url . $url, ENT_QUOTES, 'UTF-8');
+        $html = '<!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml"><head><script type="text/javascript">function closethisasap(){document.forms["redirectpost"].submit();}</script></head><body onLoad="closethisasap();"><form name="redirectpost" method="post" action="' . $actionUrl . '"></form></body></html>';
 
-        <head>
-            <script type="text/javascript">
-                function closethisasap() {
-                    document.forms["redirectpost"].submit();
-                }
-            </script>
-        </head>
-
-        <body onLoad="closethisasap();">
-
-            <form name="redirectpost" method="post" action="<?php echo $base_url . $url; ?>"></form>
-
-        </body>
-
-        </html>
-<?php
-        exit;
+        return response($html, 200)->header('Content-Type', 'text/html; charset=UTF-8');
     }
 
 

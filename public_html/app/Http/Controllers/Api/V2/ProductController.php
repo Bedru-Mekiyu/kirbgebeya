@@ -25,7 +25,9 @@ class ProductController extends Controller
 {
     public function index()
     {
-        return new ProductMiniCollection(Product::latest()->paginate(10));
+        return new ProductMiniCollection(
+            Product::with(['thumbnail', 'stocks', 'taxes', 'product_translations'])->latest()->paginate(10)
+        );
     }
 
     private function findProductByIdOrSlug($identifier): ?Product
@@ -175,7 +177,9 @@ class ProductController extends Controller
     public function seller($id, Request $request)
     {
         $shop = Shop::findOrFail($id);
-        $products = Product::where('added_by', 'seller')->where('user_id', $shop->user_id);
+        $products = Product::with(['thumbnail', 'stocks', 'taxes', 'product_translations'])
+            ->where('added_by', 'seller')
+            ->where('user_id', $shop->user_id);
         if ($request->name != "" || $request->name != null) {
             $products = $products->where('name', 'like', '%' . $request->name . '%');
         }
@@ -194,7 +198,9 @@ class ProductController extends Controller
         $category_ids = CategoryUtility::children_ids($category->id);
         $category_ids[] = $category->id;
 
-        $products = Product::whereIn('category_id', $category_ids)->physical();
+        $products = Product::with(['thumbnail', 'stocks', 'taxes', 'product_translations'])
+            ->whereIn('category_id', $category_ids)
+            ->physical();
 
         if ($request->name != "" || $request->name != null) {
             $products = $products->where('name', 'like', '%' . $request->name . '%');
@@ -212,7 +218,9 @@ class ProductController extends Controller
             return response()->json(['data' => [], 'success' => false, 'status' => 404, 'message' => translate('Brand not found')], 404);
         }
 
-        $products = Product::where('brand_id', $brand->id)->physical();
+        $products = Product::with(['thumbnail', 'stocks', 'taxes', 'product_translations'])
+            ->where('brand_id', $brand->id)
+            ->physical();
         if ($request->name != "" || $request->name != null) {
             $products = $products->where('name', 'like', '%' . $request->name . '%');
         }
@@ -228,10 +236,12 @@ class ProductController extends Controller
 
     public function todaysDeal()
     {
-        // return Cache::remember('app.todays_deal', 86400, function () {
-        $products = Product::where('todays_deal', 1)->physical();
-        return new ProductMiniCollection(filter_products($products)->limit(20)->latest()->get());
-        // });
+        return Cache::remember('app.todays_deal_v1', 300, function () {
+            $products = Product::with(['thumbnail', 'stocks', 'taxes', 'product_translations'])
+                ->where('todays_deal', 1)
+                ->physical();
+            return new ProductMiniCollection(filter_products($products)->limit(20)->latest()->get());
+        });
     }
 
     public function flashDeal()
@@ -244,53 +254,59 @@ class ProductController extends Controller
 
     public function featured()
     {
-        $products = Product::where('featured', 1)->physical();
+        $products = Product::with(['thumbnail', 'stocks', 'taxes', 'product_translations'])
+            ->where('featured', 1)
+            ->physical();
         return new ProductMiniCollection(filter_products($products)->latest()->paginate(10));
     }
 
     public function inhouse()
     {
-        $products = Product::where('added_by', 'admin');
+        $products = Product::with(['thumbnail', 'stocks', 'taxes', 'product_translations'])
+            ->where('added_by', 'admin');
         return new ProductMiniCollection(filter_products($products)->latest()->paginate(12));
     }
 
     public function digital()
     {
-        $products = Product::digital();
+        $products = Product::with(['thumbnail', 'stocks', 'taxes', 'product_translations'])->digital();
         return new ProductMiniCollection(filter_products($products)->latest()->paginate(10));
     }
 
     public function bestSeller()
     {
-        // return Cache::remember('app.best_selling_products', 86400, function () {
-        $products = Product::orderBy('num_of_sale', 'desc')->physical();
-        return new ProductMiniCollection(filter_products($products)->limit(20)->get());
-        // });
+        return Cache::remember('app.best_selling_products_v1', 300, function () {
+            $products = Product::with(['thumbnail', 'stocks', 'taxes', 'product_translations'])
+                ->orderBy('num_of_sale', 'desc')
+                ->physical();
+            return new ProductMiniCollection(filter_products($products)->limit(20)->get());
+        });
     }
 
     public function related($slug)
     {
-        // return Cache::remember("app.related_products-$id", 86400, function () use ($id) {
         $product = $this->findProductByIdOrSlug($slug);
         if (!$product) {
             return response()->json(['data' => [], 'success' => false, 'status' => 404, 'message' => translate('Product not found')], 404);
         }
-        $products = Product::where('category_id', $product->category_id)->where('id', '!=', $product->id)->physical();
+        $products = Product::with(['thumbnail', 'stocks', 'taxes', 'product_translations'])
+            ->where('category_id', $product->category_id)
+            ->where('id', '!=', $product->id)
+            ->physical();
         return new ProductMiniCollection(filter_products($products)->limit(10)->get());
-
-        // });
     }
 
     public function topFromSeller($slug)
     {
-        // return Cache::remember("app.top_from_this_seller_products-$id", 86400, function () use ($id) {
         $product = $this->findProductByIdOrSlug($slug);
         if (!$product) {
             return response()->json(['data' => [], 'success' => false, 'status' => 404, 'message' => translate('Product not found')], 404);
         }
-        $products = Product::where('user_id', $product->user_id)->orderBy('num_of_sale', 'desc')->physical();
+        $products = Product::with(['thumbnail', 'stocks', 'taxes', 'product_translations'])
+            ->where('user_id', $product->user_id)
+            ->orderBy('num_of_sale', 'desc')
+            ->physical();
         return new ProductMiniCollection(filter_products($products)->limit(10)->get());
-        // });
     }
 
 
@@ -313,7 +329,7 @@ class ProductController extends Controller
         $max = $request->max;
 
 
-        $products = Product::query();
+        $products = Product::with(['thumbnail', 'stocks', 'taxes', 'product_translations']);
 
         $products->where('published', 1)->physical();
 
@@ -334,15 +350,19 @@ class ProductController extends Controller
             $products->whereIn('category_id', $category_ids);
         }
 
-        if ($name != null && $name != "") {
-            $products->where(function ($query) use ($name) {
-                foreach (explode(' ', trim($name)) as $word) {
-                    $query->where('name', 'like', '%' . $word . '%')->orWhere('tags', 'like', '%' . $word . '%')->orWhereHas('product_translations', function ($query) use ($word) {
-                        $query->where('name', 'like', '%' . $word . '%');
+        if ($name != null && trim((string) $name) !== '') {
+            $words = array_values(array_filter(explode(' ', trim((string) $name)), fn ($w) => $w !== ''));
+            $products->where(function ($query) use ($words) {
+                foreach ($words as $word) {
+                    $query->where(function ($sub) use ($word) {
+                        $sub->where('name', 'like', '%' . $word . '%')
+                            ->orWhere('tags', 'like', '%' . $word . '%')
+                            ->orWhereHas('product_translations', function ($tq) use ($word) {
+                                $tq->where('name', 'like', '%' . $word . '%');
+                            });
                     });
                 }
             });
-            SearchUtility::store($name);
             $case1 = $name . '%';
             $case2 = '%' . $name . '%';
 
@@ -399,7 +419,7 @@ class ProductController extends Controller
         $tax = 0;
 
         if ($request->has('color') && $request->color != "") {
-            $str = Color::where('code', '#' . $request->color)->first()->name;
+            $str = (string) (optional(Color::where('code', '#' . $request->color)->first())->name ?? '');
         }
 
         $var_str = str_replace(',', '-', $request->variants);
