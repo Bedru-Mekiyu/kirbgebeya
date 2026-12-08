@@ -396,7 +396,7 @@ class HomeController extends Controller
         if (get_setting('vendor_system_activation') != 1) {
             return redirect()->route('home');
         }
-        $shop  = Shop::where('slug', $slug)->first();
+        $shop = Shop::with('user')->where('slug', $slug)->first();
         if ($shop != null) {
             if ($shop->user == null || $shop->user->banned == 1) {
                 abort(404);
@@ -529,7 +529,20 @@ class HomeController extends Controller
 
     public function variant_price(Request $request)
     {
-        $product = Product::find($request->id);
+        $productId = (int) $request->id;
+        $product = null;
+        if ($productId > 0) {
+            $wholesaleActive = (int) addon_is_activated('wholesale');
+            $prodVer = (int) Cache::get('products_cache_ver', 1);
+            $cachedProduct = Cache::remember("variant_product_v1_{$prodVer}_{$wholesaleActive}_{$productId}", 300, function () use ($productId, $wholesaleActive) {
+                $relations = ['stocks', 'taxes'];
+                if ($wholesaleActive) {
+                    $relations[] = 'stocks.wholesalePrices';
+                }
+                return Product::with($relations)->find($productId) ?: false;
+            });
+            $product = $cachedProduct instanceof Product ? $cachedProduct : null;
+        }
         if ($product == null) {
             return response()->json([
                 'price' => single_price(0),
@@ -639,33 +652,40 @@ class HomeController extends Controller
         );
     }
 
+    private function getCachedPolicyPage(string $type)
+    {
+        return Cache::remember("policy_page_{$type}_v1", 600, function () use ($type) {
+            return Page::where('type', $type)->first();
+        });
+    }
+
     public function sellerpolicy()
     {
-        $page =  Page::where('type', 'seller_policy_page')->first();
+        $page = $this->getCachedPolicyPage('seller_policy_page');
         return view("frontend.policies.sellerpolicy", compact('page'));
     }
 
     public function returnpolicy()
     {
-        $page =  Page::where('type', 'return_policy_page')->first();
+        $page = $this->getCachedPolicyPage('return_policy_page');
         return view("frontend.policies.returnpolicy", compact('page'));
     }
 
     public function supportpolicy()
     {
-        $page =  Page::where('type', 'support_policy_page')->first();
+        $page = $this->getCachedPolicyPage('support_policy_page');
         return view("frontend.policies.supportpolicy", compact('page'));
     }
 
     public function terms()
     {
-        $page =  Page::where('type', 'terms_conditions_page')->first();
+        $page = $this->getCachedPolicyPage('terms_conditions_page');
         return view("frontend.policies.terms", compact('page'));
     }
 
     public function privacypolicy()
     {
-        $page =  Page::where('type', 'privacy_policy_page')->first();
+        $page = $this->getCachedPolicyPage('privacy_policy_page');
         return view("frontend.policies.privacypolicy", compact('page'));
     }
 
@@ -848,13 +868,15 @@ class HomeController extends Controller
 
     public function all_flash_deals()
     {
-        $today = strtotime(date('Y-m-d H:i:s'));
+        $data['all_flash_deals'] = Cache::remember('all_flash_deals_v1', 120, function () {
+            $today = strtotime(date('Y-m-d H:i:s'));
 
-        $data['all_flash_deals'] = FlashDeal::where('status', 1)
-            ->where('start_date', "<=", $today)
-            ->where('end_date', ">", $today)
-            ->orderBy('created_at', 'desc')
-            ->get();
+            return FlashDeal::where('status', 1)
+                ->where('start_date', "<=", $today)
+                ->where('end_date', ">", $today)
+                ->orderBy('created_at', 'desc')
+                ->get();
+        });
 
         return view("frontend.flash_deal.all_flash_deal_list", $data);
     }
@@ -892,7 +914,10 @@ class HomeController extends Controller
 
     public function inhouse_products(Request $request)
     {
-        $products = filter_products(Product::where('added_by', 'admin'))->with('taxes')->paginate(12)->appends(request()->query());
+        $products = filter_products(Product::where('added_by', 'admin'))
+            ->with(['taxes', 'thumbnail', 'stocks', 'product_translations'])
+            ->paginate(12)
+            ->appends(request()->query());
         return view('frontend.inhouse_products', compact('products'));
     }
 }

@@ -81,7 +81,7 @@ Route::get('/refresh-csrf', function () {
         ->header('Content-Type', 'text/plain; charset=UTF-8')
         ->header('Cache-Control', 'no-store, no-cache, must-revalidate, private')
         ->header('X-LiteSpeed-Cache-Control', 'no-cache');
-});
+})->middleware('throttle:60,1');
 
 Route::get('/health', function () {
     try {
@@ -151,7 +151,7 @@ Route::controller(HomeController::class)->group(function () {
     Route::post('/home/section/best-sellers', 'load_best_sellers_section')->name('home.section.best_sellers');
 
     //category dropdown menu ajax call
-    Route::post('/category/nav-element-list', 'get_category_items')->name('category.elements');
+    Route::match(['get', 'post'], '/category/nav-element-list', 'get_category_items')->name('category.elements');
 
     //Flash Deal Details Page
     Route::get('/flash-deals', 'all_flash_deals')->name('flash-deals');
@@ -160,8 +160,8 @@ Route::controller(HomeController::class)->group(function () {
     //Todays Deal Details Page
     Route::get('/todays-deal', 'todays_deal')->name('todays-deal');
 
+    Route::match(['get', 'post'], '/product/variant-price', 'variant_price')->name('products.variant_price');
     Route::get('/product/{slug}', 'product')->name('product');
-    Route::post('/product/variant-price', 'variant_price')->name('products.variant_price');
     Route::get('/shop/{slug}', 'shop')->name('shop.visit');
     Route::get('/shop/{slug}/{type}', 'filter_shop')->name('shop.visit.type');
 
@@ -207,9 +207,9 @@ Route::controller(CustomerProductController::class)->group(function () {
 
 // Search
 Route::controller(SearchController::class)->group(function () {
-    Route::get('/search', 'index')->name('search');
-    Route::get('/search?keyword={search}', 'index')->name('suggestion.search');
-    Route::post('/ajax-search', 'ajax_search')->name('search.ajax');
+    Route::get('/search', 'index')->name('search')->middleware('throttle:120,1');
+    Route::get('/search?keyword={search}', 'index')->name('suggestion.search')->middleware('throttle:120,1');
+    Route::match(['get', 'post'], '/ajax-search', 'ajax_search')->name('search.ajax')->middleware('throttle:120,1');
     Route::get('/category/{category_slug}', 'listingByCategory')->name('products.category');
     Route::get('/brand/{brand_slug}', 'listingByBrand')->name('products.brand');
 });

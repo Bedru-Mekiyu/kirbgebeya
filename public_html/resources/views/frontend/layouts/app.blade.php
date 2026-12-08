@@ -432,9 +432,6 @@
                 }
                 return csrfPromise;
             }
-            ['pointerdown', 'keydown', 'focusin'].forEach(function (evt) {
-                document.addEventListener(evt, function () { ensureCsrf(); }, { once: true, capture: true });
-            });
             document.addEventListener('submit', function (e) {
                 var form = e.target;
                 if (!form || hasXsrfCookie() || (form.method || 'get').toLowerCase() === 'get') {
@@ -523,19 +520,26 @@
 
     <script>
         $(document).ready(function() {
+            var categoryMenuCache = new Map();
             function loadSubCategories(el){
                 var $menu = $(el).find('.sub-cat-menu');
-                if(!$menu.hasClass('loaded') && !$menu.hasClass('loading')){
-                    $menu.addClass('loading');
-                    $.post('{{ route('category.elements') }}', {
-                        _token: AIZ.data.csrf,
-                        id: $(el).data('id')
-                    }, function(data){
-                        $menu.removeClass('loading').addClass('loaded').html(data);
-                    }).fail(function(){
-                        $menu.removeClass('loading');
-                    });
+                var catId = $(el).data('id');
+                if(!catId || $menu.hasClass('loaded') || $menu.hasClass('loading')){
+                    return;
                 }
+                if (categoryMenuCache.has(catId)) {
+                    $menu.addClass('loaded').html(categoryMenuCache.get(catId));
+                    return;
+                }
+                $menu.addClass('loading');
+                $.get('{{ route('category.elements') }}', {
+                    id: catId
+                }, function(data){
+                    categoryMenuCache.set(catId, data);
+                    $menu.removeClass('loading').addClass('loaded').html(data);
+                }).fail(function(){
+                    $menu.removeClass('loading');
+                });
             }
 
             // Mark one category as active so its subcategory panel stays visible
@@ -611,44 +615,89 @@
             });
         })();
 
-        $('.live-search-input').on('keyup focus', function(){
-            search($(this));
+        var searchDebounceTimer = null;
+        var activeSearchXhr = null;
+        var searchResultCache = new Map();
+
+        $('.live-search-input').on('keyup', function(){
+            var $input = $(this);
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(function () {
+                search($input, false);
+            }, 280);
+        });
+
+        $('.live-search-input').on('focus', function(){
+            var $input = $(this);
+            if ($input.val().trim().length >= 2) {
+                search($input, false);
+            }
         });
 
         // Arrow button: fetch and show the result list for the typed keyword
         $('.live-search-btn').on('click', function(e){
             e.preventDefault();
+            clearTimeout(searchDebounceTimer);
             var $input = $(this).closest('.live-search-scope').find('.live-search-input');
             $input.trigger('focus');
-            search($input);
+            search($input, true);
         });
 
-        function search($input){
+        function renderSearchResult($box, $nothing, $content, $loader, searchKey, data) {
+            if(data == '0'){
+                $content.html(null);
+                $nothing.removeClass('d-none').html('{{ translate('Sorry, nothing found for') }} <strong>"'+$('<div>').text(searchKey).html()+'"</strong>');
+                $loader.addClass('d-none');
+            }
+            else{
+                $nothing.addClass('d-none').html(null);
+                $content.html(data);
+                $loader.addClass('d-none');
+            }
+        }
+
+        function search($input, immediate){
             var $scope = $input.closest('.live-search-scope');
             var $box = $scope.find('.typed-search-box');
             var $nothing = $box.find('.search-nothing');
             var $content = $box.find('.search-content');
             var $loader = $box.find('.search-preloader');
-            var searchKey = $input.val();
-            if(searchKey.length > 0){
+            var searchKey = ($input.val() || '').trim();
+            var minLength = immediate ? 1 : 2;
+            if(searchKey.length >= minLength){
                 $('body').addClass("typed-search-box-shown");
-
                 $box.removeClass('d-none');
+
+                var cacheKey = searchKey.toLowerCase();
+                if (searchResultCache.has(cacheKey)) {
+                    renderSearchResult($box, $nothing, $content, $loader, searchKey, searchResultCache.get(cacheKey));
+                    return;
+                }
+
                 $loader.removeClass('d-none');
-                $.post('{{ route('search.ajax') }}', { _token: AIZ.data.csrf, search:searchKey}, function(data){
-                    if(data == '0'){
-                        $content.html(null);
-                        $nothing.removeClass('d-none').html('{{ translate('Sorry, nothing found for') }} <strong>"'+$('<div>').text(searchKey).html()+'"</strong>');
-                        $loader.addClass('d-none');
+                if (activeSearchXhr && activeSearchXhr.readyState !== 4) {
+                    activeSearchXhr.abort();
+                }
+                activeSearchXhr = $.get('{{ route('search.ajax') }}', { search: searchKey }, function(data){
+                    if (searchResultCache.size >= 30) {
+                        var oldestKey = searchResultCache.keys().next().value;
+                        searchResultCache.delete(oldestKey);
                     }
-                    else{
-                        $nothing.addClass('d-none').html(null);
-                        $content.html(data);
+                    searchResultCache.set(cacheKey, data);
+                    if (($input.val() || '').trim() !== searchKey) {
+                        return;
+                    }
+                    renderSearchResult($box, $nothing, $content, $loader, searchKey, data);
+                }).fail(function(jqXHR, textStatus){
+                    if (textStatus !== 'abort') {
                         $loader.addClass('d-none');
                     }
                 });
             }
             else {
+                if (activeSearchXhr && activeSearchXhr.readyState !== 4) {
+                    activeSearchXhr.abort();
+                }
                 $box.addClass('d-none');
                 $('body').removeClass("typed-search-box-shown");
             }
@@ -739,10 +788,16 @@
 
         function getVariantPrice(){
             if($('#option-choice-form input[name=quantity]').val() > 0 && checkAddToCartValidity()){
+                var params = new URLSearchParams();
+                $('#option-choice-form').serializeArray().forEach(function (item) {
+                    if (item && item.name && item.name !== '_token') {
+                        params.append(item.name, item.value);
+                    }
+                });
                 $.ajax({
-                    type:"POST",
+                    type:"GET",
                     url: '{{ route('products.variant_price') }}',
-                    data: $('#option-choice-form').serializeArray(),
+                    data: params.toString(),
                     success: function(data){
                         $('.product-gallery-thumb .carousel-box').each(function (i) {
                             if($(this).data('variation') && data.variation == $(this).data('variation')){

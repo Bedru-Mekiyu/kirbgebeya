@@ -186,7 +186,7 @@ class SearchController extends Controller
                 'vendor' => (int) get_setting('vendor_system_activation'),
                 'wholesale' => (int) addon_is_activated('wholesale'),
             ];
-            $ttl = $trimmedQuery === '' ? 300 : 60;
+            $ttl = $trimmedQuery === '' ? 300 : 180;
             $listingCacheKey = "search_listing_v1_{$prodVer}_{$searchVer}_{$catVer}_{$brandVer}_{$sellerVer}_" . md5(json_encode($cachePayload));
 
             $products = Cache::remember($listingCacheKey, $ttl, function () use ($products) {
@@ -243,7 +243,7 @@ class SearchController extends Controller
         $searchVer = (int) Cache::get('search_cache_ver', 1);
         $cacheKey = 'ajax_search_v1_' . $searchVer . '_' . $theme . '_' . $locale . '_' . $currency . '_' . md5(mb_strtolower($query));
 
-        return Cache::remember($cacheKey, 60, function () use ($query, $theme) {
+        return Cache::remember($cacheKey, 300, function () use ($query, $theme) {
             $keywords = array();
             $taggedProducts = Product::select(['tags'])
                 ->where('published', 1)

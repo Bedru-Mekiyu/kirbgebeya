@@ -14,12 +14,12 @@ class ResilientMySqlConnector extends MySqlConnector
     /** @var callable|null */
     protected $sleepCallback;
 
-    public function __construct(int $maxAttempts = 4, int $baseDelayMs = 60, ?callable $sleepCallback = null)
+    public function __construct(int $maxAttempts = 5, int $baseDelayMs = 50, ?callable $sleepCallback = null)
     {
         $this->maxAttempts = max(1, $maxAttempts);
         $this->baseDelayMs = max(1, $baseDelayMs);
         $this->sleepCallback = $sleepCallback;
-        $this->options[PDO::ATTR_TIMEOUT] = 5;
+        $this->options[PDO::ATTR_TIMEOUT] = 3;
     }
 
     public function connect(array $config)

@@ -59,8 +59,22 @@ class ConditionalStartSession extends StartSession
 
     protected function isStatelessPublicCatalogGet(Request $request): bool
     {
-        if (!in_array($request->method(), ['GET', 'HEAD'], true) || $request->ajax()) {
+        if (!in_array($request->method(), ['GET', 'HEAD'], true)) {
             return false;
+        }
+
+        $path = trim($request->path(), '/');
+        $isStatelessAjaxEndpoint = in_array($path, [
+            'ajax-search',
+            'category/nav-element-list',
+            'product/variant-price',
+        ], true);
+
+        if ($request->ajax() && !$isStatelessAjaxEndpoint) {
+            $type = (string) $request->query('type', '');
+            if (!(strpos($path, 'product/') === 0 && in_array($type, ['query', 'review'], true))) {
+                return false;
+            }
         }
 
         if ($request->query->has('product_referral_code') || $request->query->has('referral_code')) {
@@ -86,13 +100,15 @@ class ConditionalStartSession extends StartSession
             return false;
         }
 
-        $path = trim($request->path(), '/');
         if ($path === '') {
             return true;
         }
 
         $exactPaths = [
             'search',
+            'ajax-search',
+            'category/nav-element-list',
+            'product/variant-price',
             'flash-deals',
             'todays-deal',
             'brands',
@@ -100,6 +116,9 @@ class ConditionalStartSession extends StartSession
             'sellers',
             'coupons',
             'inhouse',
+            'blog',
+            'customer-packages',
+            'customer-products',
             'seller-policy',
             'return-policy',
             'support-policy',
@@ -112,7 +131,7 @@ class ConditionalStartSession extends StartSession
             return true;
         }
 
-        foreach (['product/', 'category/', 'brand/', 'flash-deal/', 'shop/'] as $prefix) {
+        foreach (['product/', 'category/', 'brand/', 'flash-deal/', 'shop/', 'blog/', 'customer-product/', 'size-charts-show/', 'mobile-page/'] as $prefix) {
             if (strpos($path, $prefix) === 0) {
                 return true;
             }

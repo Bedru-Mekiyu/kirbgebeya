@@ -24,8 +24,26 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')
-        //          ->hourly();
+        // Prune expired file sessions hourly so 10k+ user traffic does not stall GC lotteries
+        $schedule->call(function () {
+            if (config('session.driver') !== 'file') {
+                return;
+            }
+            $sessionPath = config('session.files');
+            if (!is_string($sessionPath) || !is_dir($sessionPath)) {
+                return;
+            }
+            $cutoff = time() - ((int) config('session.lifetime', 120) * 60);
+            $deleted = 0;
+            foreach (new \DirectoryIterator($sessionPath) as $file) {
+                if ($file->isFile() && $file->getFilename()[0] !== '.' && $file->getMTime() < $cutoff) {
+                    @unlink($file->getPathname());
+                    if (++$deleted >= 2000) {
+                        break;
+                    }
+                }
+            }
+        })->name('sessions-prune-expired')->hourly()->withoutOverlapping();
     }
 
     /**

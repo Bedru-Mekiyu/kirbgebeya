@@ -344,4 +344,62 @@ class HighConcurrencyOptimizationTest extends TestCase
             $this->assertCount(0, $nonTransientSleeps);
         }
     }
+
+    public function test_layout_avoids_eager_csrf_minting_and_uses_stateless_get_endpoints()
+    {
+        $response = $this->get('/');
+        $response->assertStatus(200);
+        $html = $response->getContent();
+
+        $this->assertStringNotContainsString("['pointerdown', 'keydown', 'focusin']", $html);
+        $this->assertStringContainsString("type:\"GET\"", $html);
+        $this->assertStringContainsString("item.name !== '_token'", $html);
+        $this->assertStringContainsString("searchResultCache", $html);
+        $this->assertStringContainsString("categoryMenuCache", $html);
+    }
+
+    public function test_stateless_get_ajax_endpoints_emit_lscache_headers_and_use_zero_queries_when_warm()
+    {
+        $product = Product::where('published', 1)->where('approved', 1)->where('auction_product', 0)->firstOrFail();
+        $category = Category::where('level', 0)->firstOrFail();
+        $keyword = mb_substr(trim((string) $product->name), 0, 8);
+
+        $ajaxHeaders = ['X-Requested-With' => 'XMLHttpRequest'];
+        $endpoints = [
+            '/ajax-search?search=' . urlencode($keyword),
+            '/category/nav-element-list?id=' . $category->id,
+            '/product/variant-price?id=' . $product->id . '&quantity=1',
+        ];
+
+        // Warm caches via stateless GET AJAX requests
+        foreach ($endpoints as $url) {
+            $res = $this->withHeaders($ajaxHeaders)->get($url);
+            $res->assertStatus(200);
+            $this->assertSame('public,max-age=120', $res->headers->get('X-LiteSpeed-Cache-Control'), "Missing LSCache header on {$url}");
+            $this->assertEmpty($res->headers->getCookies(), "Expected zero Set-Cookie headers on {$url}");
+        }
+
+        DB::enableQueryLog();
+        DB::flushQueryLog();
+        foreach ($endpoints as $url) {
+            $res = $this->withHeaders($ajaxHeaders)->get($url);
+            $res->assertStatus(200);
+            $this->assertSame('public,max-age=120', $res->headers->get('X-LiteSpeed-Cache-Control'));
+            $this->assertEmpty($res->headers->getCookies());
+        }
+        $queries = DB::getQueryLog();
+        DB::disableQueryLog();
+
+        $this->assertCount(0, $queries, 'Expected 0 SQL queries on warm GET ajax-search, category nav, and variant-price');
+    }
+
+    public function test_additional_public_catalog_routes_emit_lscache_headers_without_cookies()
+    {
+        foreach (['/blog', '/flash-deals', '/todays-deal', '/terms'] as $path) {
+            $res = $this->get($path);
+            $res->assertStatus(200);
+            $this->assertSame('public,max-age=120', $res->headers->get('X-LiteSpeed-Cache-Control'), "Missing LSCache header on {$path}");
+            $this->assertEmpty($res->headers->getCookies(), "Expected zero Set-Cookie headers on {$path}");
+        }
+    }
 }
