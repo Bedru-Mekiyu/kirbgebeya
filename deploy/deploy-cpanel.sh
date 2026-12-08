@@ -82,7 +82,7 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
 
   echo "[DRY-RUN] Previewing composer install --no-dev..."
   ssh -o BatchMode=yes -o ConnectTimeout=10 "$REMOTE_HOST" \
-    "cd '${REMOTE_APP_DIR}' && composer install --no-dev --optimize-autoloader --no-interaction --dry-run"
+    "cd '${REMOTE_APP_DIR}' && COMPOSER_FLAGS=''; php -m | grep -qi '^sodium\$' || COMPOSER_FLAGS='--ignore-platform-req=ext-sodium'; composer install --no-dev --optimize-autoloader --no-interaction \$COMPOSER_FLAGS --dry-run"
   exit 0
 fi
 
@@ -124,7 +124,11 @@ ssh -o BatchMode=yes -o ConnectTimeout=15 "$REMOTE_HOST" "
     rm -f sitemap.xml
   fi
 
-  composer install --no-dev --optimize-autoloader --no-interaction
+  COMPOSER_FLAGS=''
+  if ! php -m | grep -qi '^sodium\$'; then
+    COMPOSER_FLAGS='--ignore-platform-req=ext-sodium'
+  fi
+  composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction \${COMPOSER_FLAGS}
 
   php artisan migrate --path=database/migrations/2026_12_04_000001_add_high_concurrency_indexes.php --force
   php artisan migrate --path=database/migrations/2026_12_04_000002_create_jobs_and_failed_jobs_tables.php --force
