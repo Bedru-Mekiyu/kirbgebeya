@@ -2,14 +2,15 @@
 
 namespace App\Utility;
 
+use App\Jobs\SendFirebaseNotificationJob;
+use App\Jobs\SendOrderSmsJob;
 use App\Mail\InvoiceEmailManager;
 use App\Models\User;
 use App\Models\SmsTemplate;
-use App\Http\Controllers\OTPVerificationController;
 use Mail;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
 use App\Notifications\OrderNotification;
-use App\Models\FirebaseNotification;
 
 class NotificationUtility
 {
@@ -21,7 +22,7 @@ class NotificationUtility
         $array['from'] = config('mail.from.address');
         $array['order'] = $order;
         try {
-            if ($order->user->email != null) {
+            if ($order->user && $order->user->email != null) {
                 Mail::to($order->user->email)->queue(new InvoiceEmailManager($array));
             }
             if ($order->orderDetails->first() && $order->orderDetails->first()->product && $order->orderDetails->first()->product->user) {
@@ -31,10 +32,18 @@ class NotificationUtility
 
         }
 
-        if (addon_is_activated('otp_system') && SmsTemplate::where('identifier', 'order_placement')->first() && SmsTemplate::where('identifier', 'order_placement')->first()->status == 1) {
+        $orderPlacementSmsActive = addon_is_activated('otp_system') && Cache::remember('sms_template_order_placement_active', 300, function () {
             try {
-                $otpController = new OTPVerificationController;
-                $otpController->send_order_code($order);
+                $template = SmsTemplate::where('identifier', 'order_placement')->first();
+                return $template && (int) $template->status === 1;
+            } catch (\Throwable $e) {
+                return false;
+            }
+        });
+
+        if ($orderPlacementSmsActive) {
+            try {
+                SendOrderSmsJob::dispatch((int) $order->id);
             } catch (\Throwable $e) {
 
             }
@@ -42,7 +51,7 @@ class NotificationUtility
 
         //sends Notifications to user
         self::sendNotification($order, 'placed');
-        if ($request !=null && get_setting('google_firebase') == 1 && $order->user->device_token != null) {
+        if ($request != null && get_setting('google_firebase') == 1 && $order->user && $order->user->device_token != null) {
             $request->device_token = $order->user->device_token;
             $request->title = "Order placed !";
             $request->text = "An order {$order->code} has been placed";
@@ -77,51 +86,20 @@ class NotificationUtility
     }
 
     public static function sendFirebaseNotification($req)
-    {        
-        $url = 'https://fcm.googleapis.com/fcm/send';
+    {
+        $payload = [
+            'device_token' => (string) data_get($req, 'device_token', ''),
+            'title'        => (string) data_get($req, 'title', ''),
+            'text'         => (string) data_get($req, 'text', ''),
+            'type'         => (string) data_get($req, 'type', ''),
+            'id'           => data_get($req, 'id'),
+            'user_id'      => data_get($req, 'user_id'),
+        ];
 
-        $fields = array
-        (
-            'to' => $req->device_token,
-            'notification' => [
-                'body' => $req->text,
-                'title' => $req->title,
-                'sound' => 'default' /*Default sound*/
-            ],
-            'data' => [
-                'item_type' => $req->type,
-                'item_type_id' => $req->id,
-                'click_action' => 'FLUTTER_NOTIFICATION_CLICK'
-            ]
-        );
+        if ($payload['device_token'] === '') {
+            return;
+        }
 
-        //$fields = json_encode($arrayToSend);
-        $headers = array(
-            'Authorization: key=' . config('services.fcm.server_key'),
-            'Content-Type: application/json'
-        );
-
-        $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 3);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 5);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($fields));
-
-        $result = curl_exec($ch);
-        curl_close($ch);
-
-        $firebase_notification = new FirebaseNotification;
-        $firebase_notification->title = $req->title;
-        $firebase_notification->text = $req->text;
-        $firebase_notification->item_type = $req->type;
-        $firebase_notification->item_type_id = $req->id;
-        $firebase_notification->receiver_id = $req->user_id;
-
-        $firebase_notification->save();
+        SendFirebaseNotificationJob::dispatch($payload);
     }
 }

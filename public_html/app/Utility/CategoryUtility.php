@@ -3,6 +3,7 @@
 namespace App\Utility;
 
 use App\Models\Category;
+use Illuminate\Support\Facades\Cache;
 
 class CategoryUtility
 {
@@ -47,6 +48,14 @@ class CategoryUtility
     /*when with trashed is true id will get even the deleted items*/
     public static function children_ids($id, $with_trashed = false)
     {
+        if (!$with_trashed) {
+            $ver = (int) Cache::get('categories_cache_ver', 1);
+            return Cache::remember("cat_children_ids_v{$ver}_{$id}", 300, function () use ($id) {
+                $children = CategoryUtility::flat_children($id, false);
+                return !empty($children) ? array_column($children, 'id') : array();
+            });
+        }
+
         $children = CategoryUtility::flat_children($id, $with_trashed = false);
 
         return !empty($children) ? array_column($children, 'id') : array();

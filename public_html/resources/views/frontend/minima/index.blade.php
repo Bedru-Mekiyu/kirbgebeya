@@ -208,7 +208,7 @@
 
     <!-- Featured Products -->
     <div id="section_featured" class="">
-
+        @include('frontend.minima.partials.featured_products_section')
     </div>
 
     <!-- Banner Section 2 -->
@@ -247,13 +247,13 @@
             <div class="col-xl-6">
                 <!-- Best Selling  -->
                 <div id="section_best_selling">
-    
+                    @include('frontend.minima.partials.best_selling_section')
                 </div>
             </div>
             <div class="col-xl-6">
                 <!-- New Products -->
                 <div id="section_newest">
-    
+                    @include('frontend.minima.partials.newest_products_section', ['newest_products' => $newest_products])
                 </div>
             </div>
         </div>
@@ -293,13 +293,13 @@
     <!-- Auction Product -->
     @if (addon_is_activated('auction'))
         <div id="auction_products">
-
+            @include('auction.frontend.minima.auction_products_section')
         </div>
     @endif
 
     <!-- Category wise Products -->
     <div id="section_home_categories">
-
+        @include('frontend.minima.partials.home_categories_section')
     </div>
 
     <!-- Classified Product -->

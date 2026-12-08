@@ -116,8 +116,9 @@ if (!function_exists('convert_to_kes')) {
 if (!function_exists('get_active_countries')) {
     function get_active_countries()
     {
-        $country_query = Country::query();
-        return $country_query->isEnabled()->get();
+        return Cache::remember('active_countries_v1', 300, function () {
+            return Country::query()->isEnabled()->get();
+        });
     }
 }
 
@@ -840,12 +841,15 @@ function translate($key, $lang = null, $addslashes = false)
         $enMap = $cached_translations['en'];
         $enMap[$lang_key] = $val;
         $cached_translations['en'] = $enMap;
-        try {
-            Translation::firstOrCreate(
-                ['lang' => 'en', 'lang_key' => $lang_key],
-                ['lang_value' => $val]
-            );
-        } catch (\Throwable $e) {}
+        if ($lang_key !== '') {
+            try {
+                Translation::firstOrCreate(
+                    ['lang' => 'en', 'lang_key' => $lang_key],
+                    ['lang_value' => $val]
+                );
+            } catch (\Throwable $e) {}
+            Cache::forever('translations-en', $enMap);
+        }
     }
 
     $translations_en = $cached_translations['en'];
@@ -1726,10 +1730,9 @@ if (!function_exists('get_active_flash_deals')) {
 if (!function_exists('get_active_taxes')) {
     function get_active_taxes()
     {
-        $activated_tax_query = Tax::query();
-        $activated_tax_query = $activated_tax_query->where("tax_status", 1);
-
-        return $activated_tax_query->get();
+        return Cache::remember('active_taxes_v1', 300, function () {
+            return Tax::query()->where('tax_status', 1)->get();
+        });
     }
 }
 
@@ -1768,7 +1771,14 @@ if (!function_exists('get_system_currency')) {
     function get_system_currency()
     {
         if (Session::has('currency_code')) {
-            $currency = Currency::where('code', Session::get('currency_code'))->first();
+            if (!app()->bound('kirb_currencies_by_code')) {
+                app()->scoped('kirb_currencies_by_code', function () {
+                    return Cache::remember('all_currencies_by_code_v1', 300, function () {
+                        return Currency::all()->keyBy('code');
+                    });
+                });
+            }
+            $currency = app('kirb_currencies_by_code')->get(Session::get('currency_code'));
             if ($currency) {
                 return $currency;
             }
@@ -1781,10 +1791,9 @@ if (!function_exists('get_system_currency')) {
 if (!function_exists('get_all_active_currency')) {
     function get_all_active_currency()
     {
-        $currency_query = Currency::query();
-        $currency_query->where('status', 1);
-
-        return $currency_query->get();
+        return Cache::remember('active_currencies_v1', 300, function () {
+            return Currency::query()->where('status', 1)->get();
+        });
     }
 }
 
@@ -1898,19 +1907,24 @@ if (!function_exists('get_shop_best_selling_products')) {
 if (!function_exists('get_all_auction_products')) {
     function get_auction_products($limit = null, $paginate = null)
     {
-        $product_query = Product::query();
-        $products = $product_query->latest()->isApprovedPublished()->where('auction_product', 1);
-        if (get_setting('seller_auction_product') == 0) {
-            $products = $products->where('added_by', 'admin');
-        }
-        $products = $products->where('auction_start_date', '<=', strtotime("now"))->where('auction_end_date', '>=', strtotime("now"));
+        $buildQuery = function () {
+            $product_query = Product::query()->with(['thumbnail', 'taxes', 'product_translations', 'bids']);
+            $products = $product_query->latest()->isApprovedPublished()->where('auction_product', 1);
+            if (get_setting('seller_auction_product') == 0) {
+                $products = $products->where('added_by', 'admin');
+            }
+            return $products->where('auction_start_date', '<=', strtotime('now'))
+                ->where('auction_end_date', '>=', strtotime('now'));
+        };
 
         if ($limit) {
-            $products = $products->limit($limit);
+            return Cache::remember("auction_products_v1_{$limit}", 60, function () use ($buildQuery, $limit) {
+                return $buildQuery()->limit($limit)->get();
+            });
         } elseif ($paginate) {
-            return $products->paginate($paginate);
+            return $buildQuery()->paginate($paginate);
         }
-        return $products->get();
+        return $buildQuery()->get();
     }
 }
 
@@ -1938,13 +1952,15 @@ if (!function_exists('get_similiar_classified_products')) {
 if (!function_exists('get_home_page_classified_products')) {
     function get_home_page_classified_products($limit = '')
     {
-        $classified_product_query = CustomerProduct::query()->with('user', 'thumbnail');
-        $classified_product_query->isActiveAndApproval();
-        if ($limit) {
-            $classified_product_query->take($limit);
-        }
+        return Cache::remember("home_classified_products_v1_{$limit}", 300, function () use ($limit) {
+            $classified_product_query = CustomerProduct::query()->with('user', 'thumbnail');
+            $classified_product_query->isActiveAndApproval();
+            if ($limit) {
+                $classified_product_query->take($limit);
+            }
 
-        return $classified_product_query->get();
+            return $classified_product_query->get();
+        });
     }
 }
 
@@ -2040,10 +2056,15 @@ if (!function_exists('get_all_brands')) {
 if (!function_exists('get_brands')) {
     function get_brands($brand_ids)
     {
-        $brand_query = Brand::query();
-        $brand_query->with('brandLogo');
-        $brands = $brand_query->whereIn('id', $brand_ids)->get();
-        return $brands;
+        $ids = array_values(array_unique(array_filter((array) $brand_ids)));
+        if (empty($ids)) {
+            return collect();
+        }
+        $ver = (int) Cache::get('brands_cache_ver', 1);
+        $cacheKey = "brands_by_ids_v{$ver}_" . md5(json_encode($ids));
+        return Cache::remember($cacheKey, 300, function () use ($ids) {
+            return Brand::query()->with('brandLogo')->whereIn('id', $ids)->get();
+        });
     }
 }
 
@@ -2072,13 +2093,15 @@ if (!function_exists('get_brands_by_products')) {
 if (!function_exists('get_category')) {
     function get_category($category_ids)
     {
-        $category_query = Category::query();
-        $category_query->with('coverImage');
-
-        $category_query->whereIn('id', $category_ids);
-
-        $categories = $category_query->get();
-        return $categories;
+        $ids = array_values(array_unique(array_filter((array) $category_ids)));
+        if (empty($ids)) {
+            return collect();
+        }
+        $ver = (int) Cache::get('categories_cache_ver', 1);
+        $cacheKey = "categories_by_ids_v{$ver}_" . md5(json_encode($ids));
+        return Cache::remember($cacheKey, 300, function () use ($ids) {
+            return Category::query()->with('coverImage')->whereIn('id', $ids)->get();
+        });
     }
 }
 
@@ -2166,8 +2189,14 @@ if (!function_exists('get_user_wishlist')) {
 if (!function_exists('get_best_sellers')) {
     function get_best_sellers($limit = '')
     {
-        return Cache::remember('best_selers', 86400, function () use ($limit) {
-            return Shop::where('verification_status', 1)->orderBy('num_of_sale', 'desc')->take($limit)->get();
+        $ver = (int) Cache::get('best_sellers_cache_ver', 1);
+        $cacheKey = "best_selers_v{$ver}_{$limit}";
+        return Cache::remember($cacheKey, 300, function () use ($limit) {
+            $query = Shop::where('verification_status', 1)->orderBy('num_of_sale', 'desc');
+            if ($limit !== '' && $limit !== null) {
+                $query->take((int) $limit);
+            }
+            return $query->get();
         });
     }
 }

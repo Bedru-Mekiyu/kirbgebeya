@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use App;
 
 class Brand extends Model
@@ -10,6 +11,17 @@ class Brand extends Model
 
     protected $with = ['brand_translations'];
     protected $fillable = ['name', 'logo', 'slug', 'meta_title', 'meta_description'];
+
+    protected static function booted()
+    {
+        $flush = function () {
+            Cache::forget('all_brands_v1');
+            Cache::forever('brands_cache_ver', (int) Cache::get('brands_cache_ver', 1) + 1);
+        };
+
+        static::saved($flush);
+        static::deleted($flush);
+    }
     
     public function getTranslation($field = '', $lang = false)
     {

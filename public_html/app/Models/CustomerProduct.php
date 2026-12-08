@@ -3,11 +3,23 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use App;
 
 class CustomerProduct extends Model
 {
     protected $with = ['customer_product_translations'];
+
+    protected static function booted()
+    {
+        $flush = function () {
+            Cache::forget('home_classified_products_v1_');
+            Cache::forget('home_classified_products_v1_6');
+        };
+
+        static::saved($flush);
+        static::deleted($flush);
+    }
 
     public function getTranslation($field = '', $lang = false)
     {

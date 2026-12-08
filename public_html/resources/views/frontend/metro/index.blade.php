@@ -282,7 +282,7 @@
 
     <!-- Featured Products -->
     <div id="section_featured" class="pt-2 pt-md-3" style="background: #f5f5fa;">
-
+        @include('frontend.metro.partials.featured_products_section')
     </div>
 
     <!-- Banner Section 2 -->
@@ -318,12 +318,12 @@
 
     <!-- Best Selling  -->
     <div id="section_best_selling">
-
+        @include('frontend.metro.partials.best_selling_section')
     </div>
 
     <!-- New Products -->
     <div id="section_newest">
-
+        @include('frontend.metro.partials.newest_products_section', ['newest_products' => $newest_products])
     </div>
 
     <!-- Banner Section 3 -->
@@ -360,7 +360,7 @@
     <!-- Auction Product -->
     @if (addon_is_activated('auction'))
         <div id="auction_products">
-
+            @include('auction.frontend.metro.auction_products_section')
         </div>
     @endif
 
@@ -448,7 +448,7 @@
 
     <!-- Category wise Products -->
     <div id="section_home_categories" style="background: #f5f5fa;">
-
+        @include('frontend.metro.partials.home_categories_section')
     </div>
 
     <!-- Classified Product -->

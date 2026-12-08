@@ -133,7 +133,8 @@ class OTPVerificationController extends Controller
      * @return void
      */
     public function send_order_code($order){
-        $phone = json_decode($order->shipping_address)->phone;
+        $shipping = json_decode((string) $order->shipping_address);
+        $phone = is_object($shipping) ? ($shipping->phone ?? null) : null;
         if($phone != null){
             SmsUtility::order_placement($phone, $order);
         }
@@ -144,7 +145,8 @@ class OTPVerificationController extends Controller
      * @return void
      */
     public function send_delivery_status($order){
-        $phone = json_decode($order->shipping_address)->phone;
+        $shipping = json_decode((string) $order->shipping_address);
+        $phone = is_object($shipping) ? ($shipping->phone ?? null) : null;
         if($phone != null){
             SmsUtility::delivery_status_change($phone, $order);
         }
@@ -155,7 +157,8 @@ class OTPVerificationController extends Controller
      * @return void
      */
     public function send_payment_status($order){
-        $phone = json_decode($order->shipping_address)->phone;
+        $shipping = json_decode((string) $order->shipping_address);
+        $phone = is_object($shipping) ? ($shipping->phone ?? null) : null;
         if($phone != null){
             SmsUtility::payment_status_change($phone, $order);
         }

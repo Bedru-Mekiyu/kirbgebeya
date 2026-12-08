@@ -282,7 +282,7 @@
 
     <!-- Featured Products -->
     <div id="section_featured">
-
+        @include('frontend.classic.partials.featured_products_section')
     </div>
 
     <!-- Banner Section 2 -->
@@ -321,12 +321,12 @@
 
     <!-- Best Selling  -->
     <div id="section_best_selling">
-
+        @include('frontend.classic.partials.best_selling_section')
     </div>
 
     <!-- New Products -->
     <div id="section_newest">
-
+        @include('frontend.classic.partials.newest_products_section', ['newest_products' => $newest_products])
     </div>
 
     <!-- Banner Section 3 -->
@@ -366,7 +366,7 @@
     <!-- Auction Product -->
     @if (addon_is_activated('auction'))
         <div id="auction_products">
-
+            @include('auction.frontend.classic.auction_products_section')
         </div>
     @endif
 
@@ -449,7 +449,7 @@
 
     <!-- Category wise Products -->
     <div id="section_home_categories" class="mb-2 mb-md-3 mt-2 mt-md-3">
-
+        @include('frontend.classic.partials.home_categories_section')
     </div>
 
     <!-- Classified Product -->

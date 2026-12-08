@@ -41,14 +41,22 @@ class HomeController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
+    private function getCachedNewestProducts()
+    {
+        return Cache::remember('newest_products', 3600, function () {
+            return filter_products(Product::with(['thumbnail', 'taxes', 'product_translations'])->latest())->limit(12)->get();
+        });
+    }
+
     public function index()
     {
         $lang = get_system_language() ? get_system_language()->code : null;
         $featured_categories = Cache::rememberForever('featured_categories_v2', function () {
             return Category::with(['bannerImage', 'childrenCategories'])->where('featured', 1)->where('level', 0)->orderBy('order_level', 'desc')->get();
         });
+        $newest_products = $this->getCachedNewestProducts();
 
-        return view('frontend.' . get_setting('homepage_select') . '.index', compact('featured_categories', 'lang'));
+        return view('frontend.' . get_setting('homepage_select') . '.index', compact('featured_categories', 'lang', 'newest_products'));
     }
 
     public function load_todays_deal_section()
@@ -64,9 +72,7 @@ class HomeController extends Controller
 
     public function load_newest_product_section()
     {
-        $newest_products = Cache::remember('newest_products', 3600, function () {
-            return filter_products(Product::latest())->limit(12)->get();
-        });
+        $newest_products = $this->getCachedNewestProducts();
 
         return view('frontend.' . get_setting('homepage_select') . '.partials.newest_products_section', compact('newest_products'));
     }
@@ -418,15 +424,18 @@ class HomeController extends Controller
 
     public function all_categories(Request $request)
     {
-        $categories = Category::with('childrenCategories')->where('parent_id', 0)->orderBy('order_level', 'desc')->get();
+        $categories = Cache::remember('all_root_categories_v1', 300, function () {
+            return Category::with('childrenCategories')->where('parent_id', 0)->orderBy('order_level', 'desc')->get();
+        });
 
-        // dd($categories);
         return view('frontend.all_category', compact('categories'));
     }
 
     public function all_brands(Request $request)
     {
-        $brands = Brand::all();
+        $brands = Cache::remember('all_brands_v1', 300, function () {
+            return Brand::with('brandLogo')->get();
+        });
         return view('frontend.all_brand', compact('brands'));
     }
 

@@ -209,7 +209,7 @@
 
     <!-- Featured Products -->
     <div id="section_featured">
-
+        @include('frontend.megamart.partials.featured_products_section')
     </div>
 
     <!-- Banner section 2 -->
@@ -256,14 +256,14 @@
             <div class="col-xl-{{ $col_val }} mb-2 mb-md-3 mt-2 mt-md-3">
                 <!-- Best Selling  -->
                 <div id="section_best_selling">
-    
+                    @include('frontend.megamart.partials.best_selling_section')
                 </div>
             </div>
 
             <div class="col-xl-{{ $col_val }} mb-2 mb-md-3 mt-2 mt-md-3">
                 <!-- New Products -->
                 <div id="section_newest">
-    
+                    @include('frontend.megamart.partials.newest_products_section', ['newest_products' => $newest_products])
                 </div>
             </div>
             
@@ -525,7 +525,7 @@
     <!-- Auction Product -->
     @if (addon_is_activated('auction'))
         <div id="auction_products">
-
+            @includeIf('auction.frontend.megamart.auction_products_section')
         </div>
     @endif
 
@@ -667,7 +667,7 @@
 
     <!-- Category wise Products -->
     <div id="section_home_categories">
-
+        @include('frontend.megamart.partials.home_categories_section')
     </div>
 
 @endsection

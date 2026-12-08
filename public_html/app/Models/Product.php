@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class Product extends Model
 {
@@ -11,6 +12,24 @@ class Product extends Model
     protected $guarded = ['choice_attributes'];
 
     protected $with = ['product_translations', 'taxes', 'thumbnail'];
+
+    protected static function booted()
+    {
+        $flush = function (Product $product) {
+            Cache::forget('featured_products');
+            Cache::forget('newest_products');
+            Cache::forget('todays_deal_products_v1');
+            Cache::forget('best_selling_products_v1_20');
+            Cache::forget('auction_products_v1_6');
+            Cache::forever('search_cache_ver', (int) Cache::get('search_cache_ver', 1) + 1);
+            if ($product->category_id) {
+                Cache::forget('products-category-' . $product->category_id);
+            }
+        };
+
+        static::saved($flush);
+        static::deleted($flush);
+    }
 
     public function getTranslation($field = '', $lang = false)
     {

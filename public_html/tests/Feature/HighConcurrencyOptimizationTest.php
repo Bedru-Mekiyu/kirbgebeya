@@ -1,0 +1,188 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Http\Controllers\SearchController;
+use App\Jobs\SendFirebaseNotificationJob;
+use App\Jobs\SendOrderSmsJob;
+use App\Models\Brand;
+use App\Models\Category;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\Search;
+use App\Models\User;
+use App\Notifications\OrderNotification;
+use App\Utility\CategoryUtility;
+use App\Utility\NotificationUtility;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Session;
+use Tests\TestCase;
+
+class HighConcurrencyOptimizationTest extends TestCase
+{
+    use DatabaseTransactions;
+
+    public function test_homepage_renders_sections_server_side_without_post_ajax_amplification()
+    {
+        $response = $this->get('/');
+        $response->assertStatus(200);
+
+        $html = $response->getContent();
+        $this->assertStringContainsString('id="section_featured"', $html);
+        $this->assertStringContainsString('id="section_best_selling"', $html);
+        $this->assertStringContainsString('id="section_newest"', $html);
+        $this->assertStringContainsString('id="section_home_categories"', $html);
+
+        $this->assertStringNotContainsString('/home/section/featured', $html);
+        $this->assertStringNotContainsString('/home/section/best-selling', $html);
+        $this->assertStringNotContainsString('/home/section/newest-products', $html);
+        $this->assertStringNotContainsString('/home/section/auction_products', $html);
+        $this->assertStringNotContainsString('/home/section/home-categories', $html);
+
+        $this->assertMatchesRegularExpression('/assets\/js\/aiz-core\.js\?v=\d+/', $html);
+    }
+
+    public function test_translate_updates_shared_cache_so_missing_key_does_not_repeat_db_writes()
+    {
+        Cache::forget('translations-en');
+        app()->forgetScopedInstances();
+
+        $key = '__concurrency_test_key_' . uniqid() . '__';
+        $first = translate($key);
+        $this->assertSame($key, $first);
+
+        $cachedMap = Cache::get('translations-en');
+        $langKey = preg_replace('/[^A-Za-z0-9\_]/', '', str_replace(' ', '_', strtolower($key)));
+        $this->assertIsArray($cachedMap);
+        $this->assertArrayHasKey($langKey, $cachedMap);
+
+        app()->forgetScopedInstances();
+        DB::enableQueryLog();
+        DB::flushQueryLog();
+        $second = translate($key);
+        $queries = DB::getQueryLog();
+        DB::disableQueryLog();
+
+        $this->assertSame($key, $second);
+        $this->assertCount(0, $queries);
+    }
+
+    public function test_catalog_and_locale_helpers_use_cache_with_zero_queries_when_warm()
+    {
+        Session::put('currency_code', 'ETB');
+
+        // Warm caches
+        get_active_countries();
+        get_active_taxes();
+        get_all_active_currency();
+        get_system_currency();
+        get_best_sellers(10);
+
+        $brandIds = Brand::limit(3)->pluck('id')->toArray();
+        if (!empty($brandIds)) {
+            get_brands($brandIds);
+        }
+        $catIds = Category::limit(3)->pluck('id')->toArray();
+        if (!empty($catIds)) {
+            get_category($catIds);
+            CategoryUtility::children_ids($catIds[0]);
+        }
+
+        app()->forgetScopedInstances();
+        DB::enableQueryLog();
+        DB::flushQueryLog();
+
+        get_active_countries();
+        get_active_taxes();
+        get_all_active_currency();
+        get_system_currency();
+        get_best_sellers(10);
+        if (!empty($brandIds)) {
+            get_brands($brandIds);
+        }
+        if (!empty($catIds)) {
+            get_category($catIds);
+            CategoryUtility::children_ids($catIds[0]);
+        }
+
+        $queries = DB::getQueryLog();
+        DB::disableQueryLog();
+
+        $this->assertCount(0, $queries);
+    }
+
+    public function test_checkout_notifications_sms_and_fcm_are_queued()
+    {
+        $this->assertTrue(is_subclass_of(OrderNotification::class, ShouldQueue::class));
+
+        Queue::fake();
+        Notification::fake();
+
+        $customer = User::where('user_type', 'customer')->firstOrFail();
+        $customer->device_token = 'test-fcm-device-token';
+
+        $order = new Order();
+        $order->id = 999999;
+        $order->user_id = $customer->id;
+        $order->seller_id = $customer->id;
+        $order->code = 'TEST-Q-' . uniqid();
+        $order->setRelation('user', $customer);
+        $order->setRelation('orderDetails', collect());
+
+        $firebaseSetting = \App\Models\BusinessSetting::where('type', 'google_firebase')->first() ?? new \App\Models\BusinessSetting();
+        $firebaseSetting->type = 'google_firebase';
+        $firebaseSetting->value = '1';
+        $firebaseSetting->save();
+
+        Cache::put('addons_map_v1', ['otp_system' => true], 60);
+        Cache::put('sms_template_order_placement_active', true, 60);
+        app()->forgetScopedInstances();
+
+        $req = Request::create('/checkout', 'POST');
+        NotificationUtility::sendOrderPlacedNotification($order, $req);
+
+        Notification::assertSentTo($customer, OrderNotification::class);
+        Queue::assertPushed(SendFirebaseNotificationJob::class, function ($job) use ($order) {
+            return $job->payload['device_token'] === 'test-fcm-device-token'
+                && $job->payload['id'] === $order->id;
+        });
+        Queue::assertPushed(SendOrderSmsJob::class, function ($job) use ($order) {
+            return $job->orderId === $order->id;
+        });
+    }
+
+    public function test_ajax_search_caches_results_and_search_store_is_atomic()
+    {
+        $product = Product::where('published', 1)->where('approved', 1)->firstOrFail();
+        $keyword = mb_substr(trim((string) $product->name), 0, 12);
+
+        $first = $this->post('/ajax-search', ['search' => $keyword]);
+        $first->assertStatus(200);
+
+        DB::enableQueryLog();
+        DB::flushQueryLog();
+        $second = $this->post('/ajax-search', ['search' => $keyword]);
+        $queries = DB::getQueryLog();
+        DB::disableQueryLog();
+
+        $second->assertStatus(200);
+        $this->assertSame($first->getContent(), $second->getContent());
+        $this->assertCount(0, $queries);
+
+        $ctrl = new SearchController();
+        $term = 'uniq_search_' . uniqid();
+        $ctrl->store(Request::create('/search', 'POST', ['keyword' => $term]));
+        $ctrl->store(Request::create('/search', 'POST', ['keyword' => $term]));
+        $ctrl->store(Request::create('/search', 'POST', ['keyword' => '   ']));
+
+        $row = Search::where('query', $term)->first();
+        $this->assertNotNull($row);
+        $this->assertSame(2, (int) $row->count);
+    }
+}

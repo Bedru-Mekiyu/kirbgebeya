@@ -47,7 +47,15 @@ class CurrencyController extends Controller
     private function clearCurrencyCache(): void
     {
         Cache::forget('active_currencies_by_code_v1');
+        Cache::forget('all_currencies_by_code_v1');
+        Cache::forget('active_currencies_v1');
         Cache::forget('system_default_currency');
+        if (app()->bound('kirb_default_currency')) {
+            app()->forgetInstance('kirb_default_currency');
+        }
+        if (app()->bound('kirb_currencies_by_code')) {
+            app()->forgetInstance('kirb_currencies_by_code');
+        }
     }
 
     public function updateYourCurrency(Request $request)
