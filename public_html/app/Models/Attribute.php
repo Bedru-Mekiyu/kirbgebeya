@@ -3,11 +3,22 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use App;
 
 class Attribute extends Model
 {
     protected $with = ['attribute_translations'];
+
+    protected static function booted()
+    {
+        $flush = function () {
+            Cache::forever('attributes_cache_ver', (int) Cache::get('attributes_cache_ver', 1) + 1);
+        };
+
+        static::saved($flush);
+        static::deleted($flush);
+    }
 
     public function getTranslation($field = '', $lang = false){
       $lang = $lang == false ? App::getLocale() : $lang;

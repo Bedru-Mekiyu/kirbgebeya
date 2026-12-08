@@ -21,6 +21,7 @@ class Product extends Model
             Cache::forget('todays_deal_products_v1');
             Cache::forget('best_selling_products_v1_20');
             Cache::forget('auction_products_v1_6');
+            Cache::forever('products_cache_ver', (int) Cache::get('products_cache_ver', 1) + 1);
             Cache::forever('search_cache_ver', (int) Cache::get('search_cache_ver', 1) + 1);
             if ($product->category_id) {
                 Cache::forget('products-category-' . $product->category_id);

@@ -1814,15 +1814,37 @@ if (!function_exists('get_multiple_products')) {
     }
 }
 
+// get cached product count and min/max unit price stats in a single query
+if (!function_exists('get_product_price_stats')) {
+    function get_product_price_stats($user_id = null)
+    {
+        $ver = (int) Cache::get('products_cache_ver', 1);
+        $scope = $user_id ? "user_{$user_id}" : 'all';
+        $cacheKey = "product_price_stats_v{$ver}_{$scope}";
+
+        return Cache::remember($cacheKey, 300, function () use ($user_id) {
+            $product_query = Product::query();
+            if ($user_id) {
+                $product_query->where('user_id', $user_id);
+            }
+            $row = $product_query->isApprovedPublished()
+                ->selectRaw('COUNT(*) as product_count, MIN(unit_price) as min_price, MAX(unit_price) as max_price')
+                ->first();
+
+            return [
+                'count' => (int) ($row->product_count ?? 0),
+                'min_price' => $row->min_price ?? 0,
+                'max_price' => $row->max_price ?? 0,
+            ];
+        });
+    }
+}
+
 // get count of products
 if (!function_exists('get_products_count')) {
     function get_products_count($user_id = null)
     {
-        $products_query = Product::query();
-        if ($user_id) {
-            $products_query = $products_query->where('user_id', $user_id);
-        }
-        return $products_query->isApprovedPublished()->count();
+        return get_product_price_stats($user_id)['count'];
     }
 }
 
@@ -1830,11 +1852,7 @@ if (!function_exists('get_products_count')) {
 if (!function_exists('get_product_min_unit_price')) {
     function get_product_min_unit_price($user_id = null)
     {
-        $product_query = Product::query();
-        if ($user_id) {
-            $product_query = $product_query->where('user_id', $user_id);
-        }
-        return $product_query->isApprovedPublished()->min('unit_price');
+        return get_product_price_stats($user_id)['min_price'];
     }
 }
 
@@ -1842,11 +1860,7 @@ if (!function_exists('get_product_min_unit_price')) {
 if (!function_exists('get_product_max_unit_price')) {
     function get_product_max_unit_price($user_id = null)
     {
-        $product_query = Product::query();
-        if ($user_id) {
-            $product_query = $product_query->where('user_id', $user_id);
-        }
-        return $product_query->isApprovedPublished()->max('unit_price');
+        return get_product_price_stats($user_id)['max_price'];
     }
 }
 
@@ -1863,13 +1877,16 @@ if (!function_exists('get_featured_products')) {
 if (!function_exists('get_best_selling_products')) {
     function get_best_selling_products($limit, $user_id = null)
     {
-        if ($user_id) {
-            $product_query = Product::query()->where('user_id', $user_id);
-            return filter_products($product_query->orderBy('num_of_sale', 'desc'))->limit($limit)->get();
-        }
+        $ver = (int) Cache::get('products_cache_ver', 1);
+        $scope = $user_id ? "user_{$user_id}" : 'all';
+        $cacheKey = "best_selling_products_v{$ver}_{$limit}_{$scope}";
 
-        return Cache::remember("best_selling_products_v1_{$limit}", 300, function () use ($limit) {
-            return filter_products(Product::query()->with(['thumbnail', 'taxes'])->orderBy('num_of_sale', 'desc'))
+        return Cache::remember($cacheKey, 300, function () use ($limit, $user_id) {
+            $product_query = Product::query()->with(['thumbnail', 'taxes', 'stocks', 'product_translations']);
+            if ($user_id) {
+                $product_query->where('user_id', $user_id);
+            }
+            return filter_products($product_query->orderBy('num_of_sale', 'desc'))
                 ->limit($limit)
                 ->get();
         });
@@ -2021,25 +2038,57 @@ if (!function_exists('get_related_products')) {
     function get_related_products($product)
     {
         $productSelectionType = $product->frequently_bought_selection_type;
-        $fqbProducts = [];
-        if($productSelectionType == 'product'){
-            $fqbProductIds = $product->frequently_bought_products()->where('category_id', null)->pluck('frequently_bought_product_id')->toArray();
-            $fqbProducts = filter_products(Product::whereIn('id', $fqbProductIds))->get();
+        if (!in_array($productSelectionType, ['product', 'category'], true)) {
+            return collect();
         }
-        elseif($productSelectionType == 'category'){
-            $fqb_product_category = $product->frequently_bought_products()->where('category_id','!=', null)->first(); 
-            $fqbCategoryID = $fqb_product_category != null ? $fqb_product_category->category_id : null;
-            if($fqbCategoryID != null){
-                $category = Category::with('childrenCategories')->find($fqbCategoryID);
-                if ($category != null) {
-                    $fqbProducts = $category->products()->where('id','!=',$product->id);
-                    $fqbProducts = $product->added_by == 'admin' ? $fqbProducts->where('added_by', 'admin') : $fqbProducts->where('user_id', $product->user_id);
 
-                    $fqbProducts = filter_products($fqbProducts)->latest('id')->take(30)->get()->shuffle()->take(10);
+        $ver = (int) Cache::get('products_cache_ver', 1);
+        $cacheKey = "related_products_pool_v{$ver}_{$productSelectionType}_{$product->id}";
+
+        $pool = Cache::remember($cacheKey, 300, function () use ($product, $productSelectionType) {
+            if ($productSelectionType === 'product') {
+                $fqbProductIds = $product->frequently_bought_products()
+                    ->whereNull('category_id')
+                    ->pluck('frequently_bought_product_id')
+                    ->filter()
+                    ->values()
+                    ->toArray();
+
+                if (empty($fqbProductIds)) {
+                    return collect();
                 }
+
+                return filter_products(
+                    Product::query()->with(['thumbnail', 'taxes', 'stocks', 'product_translations'])->whereIn('id', $fqbProductIds)
+                )->get();
             }
+
+            $fqb_product_category = $product->frequently_bought_products()->whereNotNull('category_id')->first();
+            $fqbCategoryID = $fqb_product_category ? $fqb_product_category->category_id : null;
+            if ($fqbCategoryID === null) {
+                return collect();
+            }
+
+            $category = Category::with('childrenCategories')->find($fqbCategoryID);
+            if ($category === null) {
+                return collect();
+            }
+
+            $fqbProducts = $category->products()
+                ->with(['thumbnail', 'taxes', 'stocks', 'product_translations'])
+                ->where('products.id', '!=', $product->id);
+            $fqbProducts = $product->added_by == 'admin'
+                ? $fqbProducts->where('added_by', 'admin')
+                : $fqbProducts->where('user_id', $product->user_id);
+
+            return filter_products($fqbProducts)->latest('products.id')->take(30)->get();
+        });
+
+        if ($productSelectionType === 'category' && $pool->isNotEmpty()) {
+            return $pool->shuffle()->take(10);
         }
-        return $fqbProducts;
+
+        return $pool;
     }
 }
 
@@ -2047,8 +2096,10 @@ if (!function_exists('get_related_products')) {
 if (!function_exists('get_all_brands')) {
     function get_all_brands()
     {
-        $brand_query = Brand::query();
-        return  $brand_query->get();
+        $ver = (int) Cache::get('brands_cache_ver', 1);
+        return Cache::remember("all_brands_list_v{$ver}", 300, function () {
+            return Brand::query()->with('brand_translations')->get();
+        });
     }
 }
 

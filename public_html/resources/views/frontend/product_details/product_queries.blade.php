@@ -2,7 +2,7 @@
     <div class="bg-white border mt-4 mb-4" id="product_query">
         <div class="p-3 p-sm-4">
             <h3 class="fs-16 fw-700 mb-0">
-                <span>{{ translate(' Product Queries ') }} ({{ count($detailedProduct->product_queries) }})</span>
+                <span>{{ translate(' Product Queries ') }} ({{ $total_query ?? count($detailedProduct->product_queries) }})</span>
             </h3>
         </div>
 

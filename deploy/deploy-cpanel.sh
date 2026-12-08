@@ -134,6 +134,7 @@ ssh -o BatchMode=yes -o ConnectTimeout=15 "$REMOTE_HOST" "
   php artisan migrate --path=database/migrations/2026_12_04_000002_create_jobs_and_failed_jobs_tables.php --force
   php artisan migrate --path=database/migrations/2026_12_04_000003_add_chapa_tx_ref_index_to_orders_table.php --force
   php artisan migrate --path=database/migrations/2026_12_07_000001_add_manual_payment_data_to_orders_table.php --force
+  php artisan migrate --path=database/migrations/2026_12_08_000001_add_catalog_and_relation_indexes.php --force
   if [ '${WITH_HALAL_MIGRATION}' -eq 1 ]; then
     php artisan migrate --path=database/migrations/2026_11_23_201000_create_halal_products_categories.php --force
   fi

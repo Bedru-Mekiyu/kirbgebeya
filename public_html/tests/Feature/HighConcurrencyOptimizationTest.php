@@ -185,4 +185,74 @@ class HighConcurrencyOptimizationTest extends TestCase
         $this->assertNotNull($row);
         $this->assertSame(2, (int) $row->count);
     }
+
+    public function test_best_selling_related_and_price_stats_helpers_cache_and_invalidate()
+    {
+        $product = Product::where('published', 1)->where('approved', 1)->firstOrFail();
+
+        // Warm seller-scoped best selling and price stats caches
+        get_best_selling_products(6, $product->user_id);
+        $count = get_products_count();
+        $minPrice = get_product_min_unit_price();
+        $maxPrice = get_product_max_unit_price();
+
+        $this->assertGreaterThan(0, $count);
+        $this->assertNotNull($minPrice);
+        $this->assertNotNull($maxPrice);
+
+        // Warm related products cache (empty FQB list should still cache empty collection cleanly)
+        $product->frequently_bought_selection_type = 'product';
+        get_related_products($product);
+
+        DB::enableQueryLog();
+        DB::flushQueryLog();
+
+        get_best_selling_products(6, $product->user_id);
+        $this->assertSame($count, get_products_count());
+        $this->assertSame($minPrice, get_product_min_unit_price());
+        $this->assertSame($maxPrice, get_product_max_unit_price());
+        $related = get_related_products($product);
+
+        $queries = DB::getQueryLog();
+        DB::disableQueryLog();
+
+        $this->assertCount(0, $queries);
+        $this->assertCount(0, $related);
+
+        // Saving a product must bump products_cache_ver
+        $verBefore = (int) Cache::get('products_cache_ver', 1);
+        $product->touch();
+        $verAfter = (int) Cache::get('products_cache_ver', 1);
+        $this->assertGreaterThan($verBefore, $verAfter);
+    }
+
+    public function test_warm_product_category_and_search_routes_avoid_redundant_queries()
+    {
+        $product = Product::where('published', 1)->where('approved', 1)->where('auction_product', 0)->firstOrFail();
+        $category = Category::firstOrFail();
+
+        $productPath = '/product/' . $product->slug;
+        $categoryPath = '/category/' . $category->slug;
+        $searchPath = '/search?keyword=' . urlencode(mb_substr((string) $product->name, 0, 8));
+
+        // Warm caches
+        $this->get($productPath)->assertStatus(200);
+        $this->get($categoryPath)->assertStatus(200);
+        $this->get($searchPath)->assertStatus(200);
+
+        DB::enableQueryLog();
+        DB::flushQueryLog();
+
+        $this->get($productPath)->assertStatus(200);
+        $this->get($categoryPath)->assertStatus(200);
+        $this->get($searchPath)->assertStatus(200);
+
+        $queries = collect(DB::getQueryLog())->pluck('query')->implode("\n");
+        DB::disableQueryLog();
+
+        $this->assertStringNotContainsString('from `attribute_values`', $queries);
+        $this->assertStringNotContainsString('min(`unit_price`)', $queries);
+        $this->assertStringNotContainsString('max(`unit_price`)', $queries);
+        $this->assertStringNotContainsString('from `frequently_bought_products`', $queries);
+    }
 }

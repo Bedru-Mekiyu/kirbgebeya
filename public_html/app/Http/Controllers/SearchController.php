@@ -25,7 +25,8 @@ class SearchController extends Controller
         $min_price = $request->min_price;
         $max_price = $request->max_price;
         $seller_id = $request->seller_id;
-        $attributes = Cache::remember('search_attributes_v1', 300, fn () => Attribute::all());
+        $attrVer = (int) Cache::get('attributes_cache_ver', 1);
+        $attributes = Cache::remember("search_attributes_v{$attrVer}", 300, fn () => Attribute::with('attribute_values')->get());
         $selected_attribute_values = array();
         $colors = Cache::remember('search_colors_v1', 300, fn () => Color::all());
         $selected_color = null;
@@ -63,9 +64,9 @@ class SearchController extends Controller
                   });
             });
 
-            $attributes = Cache::remember("search_cat_attrs_v{$catVer}_{$category_id}", 300, function () use ($category_ids) {
+            $attributes = Cache::remember("search_cat_attrs_v{$catVer}_{$attrVer}_{$category_id}", 300, function () use ($category_ids) {
                 $attribute_ids = AttributeCategory::whereIn('category_id', $category_ids)->pluck('attribute_id')->toArray();
-                return empty($attribute_ids) ? collect() : Attribute::whereIn('id', $attribute_ids)->get();
+                return empty($attribute_ids) ? collect() : Attribute::with('attribute_values')->whereIn('id', $attribute_ids)->get();
             });
         } else {
             $categories = Cache::remember('search_root_categories_v1', 300, function () {
@@ -168,18 +169,24 @@ class SearchController extends Controller
 
     public function listingByCategory(Request $request, $category_slug)
     {
-        $category = Category::where('slug', $category_slug)->first();
-        if ($category != null) {
-            return $this->index($request, $category->id);
+        $catVer = (int) Cache::get('categories_cache_ver', 1);
+        $categoryId = Cache::remember("category_id_by_slug_v{$catVer}_" . md5((string) $category_slug), 300, function () use ($category_slug) {
+            return (int) (Category::where('slug', $category_slug)->value('id') ?? 0);
+        });
+        if ($categoryId > 0) {
+            return $this->index($request, $categoryId);
         }
         abort(404);
     }
 
     public function listingByBrand(Request $request, $brand_slug)
     {
-        $brand = Brand::where('slug', $brand_slug)->first();
-        if ($brand != null) {
-            return $this->index($request, null, $brand->id);
+        $brandVer = (int) Cache::get('brands_cache_ver', 1);
+        $brandId = Cache::remember("brand_id_by_slug_v{$brandVer}_" . md5((string) $brand_slug), 300, function () use ($brand_slug) {
+            return (int) (Brand::where('slug', $brand_slug)->value('id') ?? 0);
+        });
+        if ($brandId > 0) {
+            return $this->index($request, null, $brandId);
         }
         abort(404);
     }
