@@ -2,7 +2,7 @@
     CacheLookup on
     RewriteEngine On
     RewriteCond %{REQUEST_METHOD} !^(GET|HEAD)$ [OR]
-    RewriteCond %{HTTP_COOKIE} (laravel_session|XSRF-TOKEN|remember_) [NC,OR]
+    RewriteCond %{HTTP_COOKIE} (kirb_gebeya_session|laravel_session|XSRF-TOKEN|remember_) [NC,OR]
     RewriteCond %{QUERY_STRING} (product_referral_code=|referral_code=) [NC]
     RewriteRule .* - [E=Cache-Control:no-cache]
 </IfModule>
