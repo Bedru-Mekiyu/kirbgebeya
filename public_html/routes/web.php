@@ -77,7 +77,10 @@ Route::group(['middleware' => ['auth', 'admin']], function () {
 });
 
 Route::get('/refresh-csrf', function () {
-    return csrf_token();
+    return response(csrf_token(), 200)
+        ->header('Content-Type', 'text/plain; charset=UTF-8')
+        ->header('Cache-Control', 'no-store, no-cache, must-revalidate, private')
+        ->header('X-LiteSpeed-Cache-Control', 'no-cache');
 });
 
 Route::get('/health', function () {

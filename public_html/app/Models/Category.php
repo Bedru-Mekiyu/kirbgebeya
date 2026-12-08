@@ -20,6 +20,7 @@ class Category extends Model
             Cache::forget('search_root_categories_v1');
             Cache::forever('categories_cache_ver', (int) Cache::get('categories_cache_ver', 1) + 1);
             Cache::forever('search_cache_ver', (int) Cache::get('search_cache_ver', 1) + 1);
+            Cache::forever('products_cache_ver', (int) Cache::get('products_cache_ver', 1) + 1);
             if (app()->bound('kirb_level_zero_categories')) {
                 app()->forgetInstance('kirb_level_zero_categories');
             }

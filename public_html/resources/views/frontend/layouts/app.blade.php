@@ -70,7 +70,7 @@
     @if ($rtl == 1)
         <link rel="stylesheet" href="{{ static_asset('assets/css/bootstrap-rtl.min.css') }}">
     @endif
-    <link rel="stylesheet" href="{{ static_asset('assets/css/aiz-core.css?v=') }}{{ rand(1000, 9999) }}">
+    <link rel="stylesheet" href="{{ static_asset('assets/css/aiz-core.css?v=') }}{{ @filemtime(public_path('assets/css/aiz-core.css')) ?: '1' }}">
     <link rel="stylesheet" href="{{ static_asset('assets/css/custom-style.css') }}">
 
 
@@ -385,6 +385,108 @@
     <!-- SCRIPTS -->
     <script src="{{ static_asset('assets/js/vendors.js') }}"></script>
     <script src="{{ static_asset('assets/js/aiz-core.js?v=') }}{{ @filemtime(public_path('assets/js/aiz-core.js')) ?: '1' }}"></script>
+    <script>
+        (function () {
+            function hasXsrfCookie() {
+                return document.cookie.indexOf('XSRF-TOKEN=') !== -1;
+            }
+            if (hasXsrfCookie()) {
+                return;
+            }
+            var csrfPromise = null;
+            function applyToken(token) {
+                if (!token) return;
+                if (window.AIZ && AIZ.data) {
+                    AIZ.data.csrf = token;
+                }
+                var meta = document.querySelector('meta[name="csrf-token"]');
+                if (meta) meta.setAttribute('content', token);
+                var inputs = document.querySelectorAll('input[name="_token"]');
+                for (var i = 0; i < inputs.length; i++) {
+                    inputs[i].value = token;
+                }
+                if (window.jQuery) {
+                    jQuery.ajaxSetup({ headers: { 'X-CSRF-TOKEN': token } });
+                }
+            }
+            function ensureCsrf() {
+                if (hasXsrfCookie()) {
+                    return Promise.resolve(window.AIZ && AIZ.data ? AIZ.data.csrf : '');
+                }
+                if (!csrfPromise) {
+                    csrfPromise = fetch('{{ url('/refresh-csrf') }}', { credentials: 'same-origin' })
+                        .then(function (r) { return r.ok ? r.text() : ''; })
+                        .then(function (token) {
+                            token = (token || '').trim();
+                            if (!token) {
+                                csrfPromise = null;
+                                return '';
+                            }
+                            applyToken(token);
+                            return token;
+                        })
+                        .catch(function () {
+                            csrfPromise = null;
+                            return '';
+                        });
+                }
+                return csrfPromise;
+            }
+            ['pointerdown', 'keydown', 'focusin'].forEach(function (evt) {
+                document.addEventListener(evt, function () { ensureCsrf(); }, { once: true, capture: true });
+            });
+            document.addEventListener('submit', function (e) {
+                var form = e.target;
+                if (!form || hasXsrfCookie() || (form.method || 'get').toLowerCase() === 'get') {
+                    return;
+                }
+                e.preventDefault();
+                ensureCsrf().then(function (token) {
+                    var tokInput = form.querySelector('input[name="_token"]');
+                    if (tokInput && token) tokInput.value = token;
+                    HTMLFormElement.prototype.submit.call(form);
+                });
+            }, true);
+            if (window.jQuery) {
+                var origAjax = jQuery.ajax;
+                jQuery.ajax = function (url, options) {
+                    var settings = typeof url === 'object' ? jQuery.extend({}, url) : jQuery.extend({}, options, { url: url });
+                    var method = (settings.type || settings.method || 'GET').toUpperCase();
+                    if (method === 'GET' || method === 'HEAD' || hasXsrfCookie()) {
+                        return origAjax.apply(this, arguments);
+                    }
+                    var dfd = jQuery.Deferred();
+                    var jqXhr = null;
+                    ensureCsrf().then(function (token) {
+                        if (token) {
+                            settings.headers = jQuery.extend({}, settings.headers, { 'X-CSRF-TOKEN': token });
+                            if (settings.data instanceof FormData) {
+                                settings.data.set('_token', token);
+                            } else if (Array.isArray(settings.data)) {
+                                var updated = false;
+                                settings.data.forEach(function (item) {
+                                    if (item && item.name === '_token') { item.value = token; updated = true; }
+                                });
+                                if (!updated) settings.data.push({ name: '_token', value: token });
+                            } else if (settings.data && typeof settings.data === 'object') {
+                                settings.data._token = token;
+                            } else if (typeof settings.data === 'string' && settings.data.indexOf('_token=') !== -1) {
+                                settings.data = settings.data.replace(/(_token=)[^&]*/g, '$1' + encodeURIComponent(token));
+                            }
+                        }
+                        jqXhr = origAjax.call(jQuery, settings).done(dfd.resolve).fail(dfd.reject);
+                    });
+                    return dfd.promise({
+                        abort: function () {
+                            if (jqXhr && jqXhr.abort) {
+                                jqXhr.abort();
+                            }
+                        }
+                    });
+                };
+            }
+        })();
+    </script>
 
 
 

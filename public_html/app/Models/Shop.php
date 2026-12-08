@@ -16,6 +16,7 @@ class Shop extends Model
           Cache::forget('verified_sellers_id');
           Cache::forever('best_sellers_cache_ver', (int) Cache::get('best_sellers_cache_ver', 1) + 1);
           Cache::forever('search_cache_ver', (int) Cache::get('search_cache_ver', 1) + 1);
+          Cache::forever('products_cache_ver', (int) Cache::get('products_cache_ver', 1) + 1);
       };
 
       static::saved($flush);

@@ -38,8 +38,12 @@ class SearchController extends Controller
         if ($brand_id != null) {
             $conditions = array_merge($conditions, ['brand_id' => $brand_id]);
         } elseif ($request->brand != null) {
-            $brandModel = Brand::where('slug', $request->brand)->first();
-            $brand_id = $brandModel ? $brandModel->id : null;
+            $brandVer = (int) Cache::get('brands_cache_ver', 1);
+            $brandSlug = (string) $request->brand;
+            $cachedBrandId = Cache::remember("brand_id_by_slug_v{$brandVer}_" . md5($brandSlug), 300, function () use ($brandSlug) {
+                return (int) (Brand::where('slug', $brandSlug)->value('id') ?? 0);
+            });
+            $brand_id = $cachedBrandId > 0 ? $cachedBrandId : null;
             $conditions = array_merge($conditions, ['brand_id' => $brand_id]);
         }
 
@@ -157,7 +161,41 @@ class SearchController extends Controller
             });
         }
 
-        $products = filter_products($products)->with(['taxes', 'thumbnail', 'stocks', 'product_translations'])->paginate(24)->appends(request()->query());
+        $page = max(1, (int) $request->query('page', 1));
+        $trimmedQuery = $query !== null ? trim((string) $query) : '';
+        $shouldCacheListing = $page <= 5 && mb_strlen($trimmedQuery) <= 64;
+
+        if ($shouldCacheListing) {
+            $prodVer = (int) Cache::get('products_cache_ver', 1);
+            $searchVer = (int) Cache::get('search_cache_ver', 1);
+            $catVer = (int) Cache::get('categories_cache_ver', 1);
+            $brandVer = (int) Cache::get('brands_cache_ver', 1);
+            $sellerVer = (int) Cache::get('best_sellers_cache_ver', 1);
+            $attrValues = is_array($selected_attribute_values) ? array_values(array_filter($selected_attribute_values, 'is_scalar')) : [];
+            sort($attrValues);
+            $cachePayload = [
+                'category_id' => $category_id,
+                'brand_id' => $brand_id,
+                'min_price' => $min_price,
+                'max_price' => $max_price,
+                'query' => mb_strtolower($trimmedQuery),
+                'sort_by' => (string) $sort_by,
+                'color' => (string) $selected_color,
+                'attrs' => $attrValues,
+                'page' => $page,
+                'vendor' => (int) get_setting('vendor_system_activation'),
+                'wholesale' => (int) addon_is_activated('wholesale'),
+            ];
+            $ttl = $trimmedQuery === '' ? 300 : 60;
+            $listingCacheKey = "search_listing_v1_{$prodVer}_{$searchVer}_{$catVer}_{$brandVer}_{$sellerVer}_" . md5(json_encode($cachePayload));
+
+            $products = Cache::remember($listingCacheKey, $ttl, function () use ($products) {
+                return filter_products($products)->with(['taxes', 'thumbnail', 'stocks', 'product_translations'])->paginate(24);
+            });
+            $products->withPath($request->url())->appends($request->query());
+        } else {
+            $products = filter_products($products)->with(['taxes', 'thumbnail', 'stocks', 'product_translations'])->paginate(24)->appends(request()->query());
+        }
 
         return view('frontend.product_listing', compact('products', 'query', 'category', 'categories', 'category_id', 'brand_id', 'sort_by', 'seller_id', 'min_price', 'max_price', 'attributes', 'selected_attribute_values', 'colors', 'selected_color'));
     }

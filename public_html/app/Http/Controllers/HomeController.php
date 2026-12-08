@@ -266,15 +266,38 @@ class HomeController extends Controller
 
     public function product(Request $request, $slug)
     {
-        if (!Auth::check()) {
+        if (!Auth::check() && !$request->attributes->get('stateless_public_cache', false)) {
             session(['link' => url()->current()]);
         }
 
-        $detailedProduct = Product::with('reviews', 'brand', 'stocks', 'user', 'user.shop', 'product_translations', 'taxes', 'thumbnail', 'main_category')
-            ->where('auction_product', 0)
-            ->where('slug', $slug)
-            ->where('approved', 1)
-            ->first();
+        $wholesaleActive = (int) addon_is_activated('wholesale');
+        $prodVer = (int) Cache::get('products_cache_ver', 1);
+        $productCacheKey = "product_detail_v1_{$prodVer}_{$wholesaleActive}_" . md5((string) $slug);
+        $cachedProduct = Cache::remember($productCacheKey, 300, function () use ($slug, $wholesaleActive) {
+            $relations = [
+                'reviews',
+                'brand',
+                'stocks',
+                'user',
+                'user.shop',
+                'product_translations',
+                'taxes',
+                'thumbnail',
+                'main_category',
+                'main_category.sizeChart',
+            ];
+            if ($wholesaleActive) {
+                $relations[] = 'stocks.wholesalePrices';
+            }
+            $product = Product::with($relations)
+                ->where('auction_product', 0)
+                ->where('slug', $slug)
+                ->where('approved', 1)
+                ->first();
+
+            return $product ?: false;
+        });
+        $detailedProduct = $cachedProduct instanceof Product ? $cachedProduct : null;
 
         if ($detailedProduct != null && $detailedProduct->published) {
             if ((get_setting('vendor_system_activation') != 1) && $detailedProduct->added_by == 'seller') {
@@ -289,9 +312,39 @@ class HomeController extends Controller
                 abort(404);
             }
 
-            $product_queries = ProductQuery::where('product_id', $detailedProduct->id)->where('customer_id', '!=', Auth::id())->latest('id')->paginate(3);
-            $total_query = ProductQuery::where('product_id', $detailedProduct->id)->count();
-            $reviews = $detailedProduct->reviews()->paginate(3);
+            $page = max(1, (int) $request->query('page', 1));
+            $queryVer = (int) Cache::get('product_queries_cache_ver', 1);
+            $reviewVer = (int) Cache::get('reviews_cache_ver', 1);
+
+            $total_query = Cache::remember("product_total_query_v1_{$queryVer}_{$detailedProduct->id}", 300, function () use ($detailedProduct) {
+                return ProductQuery::where('product_id', $detailedProduct->id)->count();
+            });
+
+            if (!Auth::check() && $page <= 5) {
+                $product_queries = Cache::remember("product_queries_v1_{$queryVer}_{$detailedProduct->id}_p{$page}", 300, function () use ($detailedProduct) {
+                    return ProductQuery::with('user')
+                        ->where('product_id', $detailedProduct->id)
+                        ->whereNotNull('customer_id')
+                        ->latest('id')
+                        ->paginate(3);
+                });
+                $product_queries->withPath($request->url());
+            } else {
+                $product_queries = ProductQuery::with('user')
+                    ->where('product_id', $detailedProduct->id)
+                    ->where('customer_id', '!=', Auth::id())
+                    ->latest('id')
+                    ->paginate(3);
+            }
+
+            if ($page <= 5) {
+                $reviews = Cache::remember("product_reviews_v1_{$reviewVer}_{$detailedProduct->id}_p{$page}", 300, function () use ($detailedProduct) {
+                    return $detailedProduct->reviews()->with('user')->paginate(3);
+                });
+                $reviews->withPath($request->url());
+            } else {
+                $reviews = $detailedProduct->reviews()->with('user')->paginate(3);
+            }
 
             // Pagination using Ajax
             if (request()->ajax()) {
@@ -619,20 +672,33 @@ class HomeController extends Controller
 
     public function get_category_items(Request $request)
     {
-        $categories = Category::with('childrenCategories')->findOrFail($request->id);
+        $categoryId = (int) $request->id;
+        if ($categoryId <= 0) {
+            abort(404);
+        }
 
-        // Products of this category and all its subcategories, shown as round images in the "All" menu panel
-        $category_ids = array_merge([$categories->id], \App\Utility\CategoryUtility::children_ids($categories->id));
-        $category_products = filter_products(
-            Product::where(function ($q) use ($category_ids) {
-                $q->whereIn('category_id', $category_ids)
-                    ->orWhereHas('categories', function ($c) use ($category_ids) {
-                        $c->whereIn('categories.id', $category_ids);
-                    });
-            })
-        )->latest()->take(18)->get();
+        $catVer = (int) Cache::get('categories_cache_ver', 1);
+        $prodVer = (int) Cache::get('products_cache_ver', 1);
+        $theme = (string) get_setting('homepage_select', 'classic');
+        $locale = (string) app()->getLocale();
+        $cacheKey = "category_elements_v1_{$catVer}_{$prodVer}_{$theme}_{$locale}_{$categoryId}";
 
-        return view('frontend.' . get_setting('homepage_select') . '.partials.category_elements', compact('categories', 'category_products'));
+        return Cache::remember($cacheKey, 300, function () use ($categoryId, $theme) {
+            $categories = Category::with('childrenCategories')->findOrFail($categoryId);
+
+            // Products of this category and all its subcategories, shown as round images in the "All" menu panel
+            $category_ids = array_merge([$categories->id], \App\Utility\CategoryUtility::children_ids($categories->id));
+            $category_products = filter_products(
+                Product::where(function ($q) use ($category_ids) {
+                    $q->whereIn('category_id', $category_ids)
+                        ->orWhereHas('categories', function ($c) use ($category_ids) {
+                            $c->whereIn('categories.id', $category_ids);
+                        });
+                })
+            )->latest()->take(18)->get();
+
+            return view('frontend.' . $theme . '.partials.category_elements', compact('categories', 'category_products'))->render();
+        });
     }
 
     public function premium_package_index()

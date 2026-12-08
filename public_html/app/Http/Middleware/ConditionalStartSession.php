@@ -1,0 +1,123 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Auth;
+
+class ConditionalStartSession extends StartSession
+{
+    public function handle($request, Closure $next)
+    {
+        if (!$this->sessionConfigured()) {
+            return $next($request);
+        }
+
+        if ($this->isStatelessPublicCatalogGet($request)) {
+            $request->attributes->set('stateless_public_cache', true);
+
+            $previousDriver = $this->manager->getDefaultDriver();
+            $this->manager->setDefaultDriver('null');
+            $this->manager->forgetDrivers();
+
+            $ephemeralSession = $this->manager->driver();
+            $ephemeralSession->setRequestOnHandler($request);
+            $ephemeralSession->start();
+
+            $request->setLaravelSession($ephemeralSession);
+
+            try {
+                $response = $next($request);
+
+                $hasQueuedCookies = app()->resolved('cookie') && !empty(app('cookie')->getQueuedCookies());
+                $hasSetCookie = method_exists($response, 'headers') && $response->headers->has('Set-Cookie');
+                $isAuthenticated = Auth::hasUser() || (app()->runningUnitTests() && Auth::check());
+
+                if (
+                    method_exists($response, 'getStatusCode')
+                    && $response->getStatusCode() === 200
+                    && !$isAuthenticated
+                    && !$hasQueuedCookies
+                    && !$hasSetCookie
+                ) {
+                    $response->headers->set('X-LiteSpeed-Cache-Control', 'public,max-age=120');
+                    $response->headers->set('Cache-Control', 'no-cache, must-revalidate');
+                    $response->headers->set('Vary', 'Accept-Encoding');
+                }
+
+                return $response;
+            } finally {
+                $this->manager->forgetDrivers();
+                $this->manager->setDefaultDriver($previousDriver);
+            }
+        }
+
+        return parent::handle($request, $next);
+    }
+
+    protected function isStatelessPublicCatalogGet(Request $request): bool
+    {
+        if (!in_array($request->method(), ['GET', 'HEAD'], true) || $request->ajax()) {
+            return false;
+        }
+
+        if ($request->query->has('product_referral_code') || $request->query->has('referral_code')) {
+            return false;
+        }
+
+        $sessionCookie = (string) ($this->manager->getSessionConfig()['cookie'] ?? 'laravel_session');
+        if ($request->cookies->has($sessionCookie) || $request->cookies->has('XSRF-TOKEN')) {
+            return false;
+        }
+
+        foreach ($request->cookies->keys() as $cookieKey) {
+            if (strpos((string) $cookieKey, 'remember_') === 0) {
+                return false;
+            }
+        }
+
+        if (Auth::hasUser()) {
+            return false;
+        }
+
+        if (app()->runningUnitTests() && (Auth::check() || !empty($this->manager->driver()->all()))) {
+            return false;
+        }
+
+        $path = trim($request->path(), '/');
+        if ($path === '') {
+            return true;
+        }
+
+        $exactPaths = [
+            'search',
+            'flash-deals',
+            'todays-deal',
+            'brands',
+            'categories',
+            'sellers',
+            'coupons',
+            'inhouse',
+            'seller-policy',
+            'return-policy',
+            'support-policy',
+            'terms',
+            'privacy-policy',
+            'sitemap.xml',
+            'robots.txt',
+        ];
+        if (in_array($path, $exactPaths, true)) {
+            return true;
+        }
+
+        foreach (['product/', 'category/', 'brand/', 'flash-deal/', 'shop/'] as $prefix) {
+            if (strpos($path, $prefix) === 0) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}

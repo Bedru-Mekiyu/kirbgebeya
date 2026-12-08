@@ -17,6 +17,8 @@ class Brand extends Model
         $flush = function () {
             Cache::forget('all_brands_v1');
             Cache::forever('brands_cache_ver', (int) Cache::get('brands_cache_ver', 1) + 1);
+            Cache::forever('products_cache_ver', (int) Cache::get('products_cache_ver', 1) + 1);
+            Cache::forever('search_cache_ver', (int) Cache::get('search_cache_ver', 1) + 1);
         };
 
         static::saved($flush);

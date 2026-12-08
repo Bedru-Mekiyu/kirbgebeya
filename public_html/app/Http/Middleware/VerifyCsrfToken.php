@@ -13,6 +13,16 @@ class VerifyCsrfToken extends Middleware
      */
     protected $addHttpCookie = true;
 
+    public function shouldAddXsrfTokenCookie()
+    {
+        $request = request();
+        if ($request && $request->attributes->get('stateless_public_cache', false)) {
+            return false;
+        }
+
+        return parent::shouldAddXsrfTokenCookie();
+    }
+
     /**
      * The URIs that should be excluded from CSRF verification.
      *

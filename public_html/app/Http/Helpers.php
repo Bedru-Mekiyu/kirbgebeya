@@ -2123,8 +2123,14 @@ if (!function_exists('get_brands')) {
 if (!function_exists('get_single_brand')) {
     function get_single_brand($brand_id)
     {
-        $brand_query = Brand::query();
-        return $brand_query->find($brand_id);
+        if (!$brand_id) {
+            return null;
+        }
+        $ver = (int) Cache::get('brands_cache_ver', 1);
+        $cached = Cache::remember("single_brand_v{$ver}_{$brand_id}", 300, function () use ($brand_id) {
+            return Brand::query()->find($brand_id) ?: false;
+        });
+        return $cached instanceof Brand ? $cached : null;
     }
 }
 
@@ -2160,8 +2166,14 @@ if (!function_exists('get_category')) {
 if (!function_exists('get_single_category')) {
     function get_single_category($category_id)
     {
-        $category_query = Category::query()->with('coverImage');
-        return $category_query->find($category_id);
+        if (!$category_id) {
+            return null;
+        }
+        $ver = (int) Cache::get('categories_cache_ver', 1);
+        $cached = Cache::remember("single_category_v{$ver}_{$category_id}", 300, function () use ($category_id) {
+            return Category::query()->with('coverImage')->find($category_id) ?: false;
+        });
+        return $cached instanceof Category ? $cached : null;
     }
 }
 
@@ -2283,10 +2295,17 @@ if (!function_exists('get_order_details_by_product')) {
 if (!function_exists('get_order_details_by_review')) {
     function get_order_details_by_review($review)
     {
-        $order_detail_query = OrderDetail::query();
-        return $order_detail_query->with(['order' => function ($q) use ($review) {
-            $q->where('user_id', $review->user_id);
-        }])->where('product_id', $review->product_id)->where('delivery_status', 'delivered')->first();
+        if (!$review || !$review->product_id || !$review->user_id) {
+            return null;
+        }
+        $ver = (int) Cache::get('reviews_cache_ver', 1);
+        $cacheKey = "order_detail_review_v{$ver}_{$review->product_id}_{$review->user_id}";
+        $cached = Cache::remember($cacheKey, 300, function () use ($review) {
+            return OrderDetail::query()->with(['order' => function ($q) use ($review) {
+                $q->where('user_id', $review->user_id);
+            }])->where('product_id', $review->product_id)->where('delivery_status', 'delivered')->first() ?: false;
+        });
+        return $cached instanceof OrderDetail ? $cached : null;
     }
 }
 

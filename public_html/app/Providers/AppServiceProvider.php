@@ -35,6 +35,8 @@ class AppServiceProvider extends ServiceProvider
    */
   public function register()
   {
-    //
+      $this->app->bind('db.connector.mysql', function () {
+          return new \App\Database\Connectors\ResilientMySqlConnector();
+      });
   }
 }

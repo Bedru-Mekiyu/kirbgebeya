@@ -254,5 +254,94 @@ class HighConcurrencyOptimizationTest extends TestCase
         $this->assertStringNotContainsString('min(`unit_price`)', $queries);
         $this->assertStringNotContainsString('max(`unit_price`)', $queries);
         $this->assertStringNotContainsString('from `frequently_bought_products`', $queries);
+        $this->assertStringNotContainsString('from `products`', $queries);
+        $this->assertStringNotContainsString('from `product_queries`', $queries);
+        $this->assertStringNotContainsString('from `reviews`', $queries);
+    }
+
+    public function test_public_catalog_guest_requests_are_stateless_and_emit_lscache_headers()
+    {
+        $product = Product::where('published', 1)->where('approved', 1)->where('auction_product', 0)->firstOrFail();
+
+        foreach (['/', '/product/' . $product->slug, '/search'] as $path) {
+            $res = $this->get($path);
+            $res->assertStatus(200);
+            $this->assertSame('public,max-age=120', $res->headers->get('X-LiteSpeed-Cache-Control'), "Missing LSCache header on {$path}");
+            $this->assertEmpty($res->headers->getCookies(), "Expected zero Set-Cookie headers on stateless {$path}");
+        }
+
+        $csrfRes = $this->get('/refresh-csrf');
+        $csrfRes->assertStatus(200);
+        $this->assertNotEmpty(trim($csrfRes->getContent()));
+        $this->assertSame('no-cache', $csrfRes->headers->get('X-LiteSpeed-Cache-Control'));
+
+        $customer = User::where('user_type', 'customer')->firstOrFail();
+        $authRes = $this->actingAs($customer)->get('/');
+        $authRes->assertStatus(200);
+        $this->assertNull($authRes->headers->get('X-LiteSpeed-Cache-Control'));
+    }
+
+    public function test_category_nav_element_list_is_cached()
+    {
+        $category = Category::where('level', 0)->firstOrFail();
+
+        $first = $this->post('/category/nav-element-list', ['id' => $category->id]);
+        $first->assertStatus(200);
+
+        DB::enableQueryLog();
+        DB::flushQueryLog();
+
+        $second = $this->post('/category/nav-element-list', ['id' => $category->id]);
+        $queries = DB::getQueryLog();
+        DB::disableQueryLog();
+
+        $second->assertStatus(200);
+        $this->assertSame($first->getContent(), $second->getContent());
+        $this->assertCount(0, $queries);
+    }
+
+    public function test_resilient_mysql_connector_retries_transient_connection_limit_errors()
+    {
+        $connector = app('db.connector.mysql');
+        $this->assertInstanceOf(\App\Database\Connectors\ResilientMySqlConnector::class, $connector);
+
+        $sleeps = [];
+        $testConnector = new \App\Database\Connectors\ResilientMySqlConnector(4, 10, function (int $ms) use (&$sleeps) {
+            $sleeps[] = $ms;
+        });
+
+        $attempts = 0;
+        $result = $testConnector->connectWithRetry(function () use (&$attempts) {
+            $attempts++;
+            if ($attempts < 3) {
+                $e = new \PDOException("SQLSTATE[HY000] [1203] User kirbgebeyacom already has more than 'max_user_connections' active connections");
+                $e->errorInfo = ['HY000', 1203, 'max_user_connections'];
+                throw $e;
+            }
+            return 'connected';
+        });
+
+        $this->assertSame('connected', $result);
+        $this->assertSame(3, $attempts);
+        $this->assertCount(2, $sleeps);
+
+        $nonTransientAttempts = 0;
+        $nonTransientSleeps = [];
+        $nonTransientConnector = new \App\Database\Connectors\ResilientMySqlConnector(4, 10, function (int $ms) use (&$nonTransientSleeps) {
+            $nonTransientSleeps[] = $ms;
+        });
+
+        try {
+            $nonTransientConnector->connectWithRetry(function () use (&$nonTransientAttempts) {
+                $nonTransientAttempts++;
+                $e = new \PDOException('SQLSTATE[HY000] [1045] Access denied for user');
+                $e->errorInfo = ['HY000', 1045, 'Access denied'];
+                throw $e;
+            });
+            $this->fail('Expected PDOException to be thrown immediately');
+        } catch (\PDOException $e) {
+            $this->assertSame(1, $nonTransientAttempts);
+            $this->assertCount(0, $nonTransientSleeps);
+        }
     }
 }
