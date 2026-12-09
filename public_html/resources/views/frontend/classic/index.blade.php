@@ -48,6 +48,9 @@
             .kg-hero .kg-hero-frame { border-radius: 10px; }
         }
     </style>
+    {{-- Hero slider removed from the home page (code kept for easy restore: set $show_home_hero = true) --}}
+    @php $show_home_hero = false; @endphp
+    @if ($show_home_hero)
     <!-- Sliders -->
     <div class="home-banner-area kg-hero mb-3" style="">
         <div class="container">
@@ -86,6 +89,7 @@
             </div>
         </div>
     </div>
+    @endif
 
     {{-- Flash Deal section removed from the home page (code kept for easy restore) --}}
     @php
@@ -187,11 +191,9 @@
     @endif
     
     <!-- Banner section 1 -->
+    {{-- Banner section 1 removed from the home page (code kept for easy restore) --}}
     @php
-        $banner_1_items = get_valid_home_banners(
-            get_setting('home_banner1_images', null, $lang),
-            get_setting('home_banner1_links', null, $lang)
-        );
+        $banner_1_items = []; // was: get_valid_home_banners(get_setting('home_banner1_images', null, $lang), get_setting('home_banner1_links', null, $lang));
     @endphp
     @if (count($banner_1_items) > 0)
         <div class="mb-2 mb-md-3 mt-2 mt-md-3">
@@ -286,11 +288,9 @@
     </div>
 
     <!-- Banner Section 2 -->
+    {{-- Banner section 2 removed from the home page (code kept for easy restore) --}}
     @php
-        $banner_2_items = get_valid_home_banners(
-            get_setting('home_banner2_images', null, $lang),
-            get_setting('home_banner2_links', null, $lang)
-        );
+        $banner_2_items = []; // was: get_valid_home_banners(get_setting('home_banner2_images', null, $lang), get_setting('home_banner2_links', null, $lang));
     @endphp
     @if (count($banner_2_items) > 0)
         <div class="mb-2 mb-md-3 mt-2 mt-md-3">
@@ -330,11 +330,9 @@
     </div>
 
     <!-- Banner Section 3 -->
+    {{-- Banner section 3 removed from the home page (code kept for easy restore) --}}
     @php
-        $banner_3_items = get_valid_home_banners(
-            get_setting('home_banner3_images', null, $lang),
-            get_setting('home_banner3_links', null, $lang)
-        );
+        $banner_3_items = []; // was: get_valid_home_banners(get_setting('home_banner3_images', null, $lang), get_setting('home_banner3_links', null, $lang));
     @endphp
     @if (count($banner_3_items) > 0)
         <div class="mb-2 mb-md-3 mt-2 mt-md-3">
