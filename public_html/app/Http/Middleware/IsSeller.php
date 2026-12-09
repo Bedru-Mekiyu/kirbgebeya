@@ -19,8 +19,14 @@ class IsSeller
         if (Auth::check() && Auth::user()->user_type == 'seller'  && !Auth::user()->banned) {
             return $next($request);
         }
-        else{
-            abort(404);
+        // signed out (e.g. an expired session or a link from an email): go to the seller login and
+        // come back here afterwards, instead of a dead-end 404
+        if (!Auth::check()) {
+            if ($request->expectsJson()) {
+                abort(401);
+            }
+            return redirect()->guest(route('seller.login'));
         }
+        abort(404);
     }
 }

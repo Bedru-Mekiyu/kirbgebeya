@@ -127,9 +127,13 @@ class SupportTicketController extends Controller
 
     public function seller_store(Request $request)
     {
+        $ticket = Ticket::findOrFail($request->ticket_id);
+        if ((int) $ticket->user_id !== (int) Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
         $ticket_reply = new TicketReply;
-        $ticket_reply->ticket_id = $request->ticket_id;
-        $ticket_reply->user_id = $request->user_id;
+        $ticket_reply->ticket_id = $ticket->id;
+        $ticket_reply->user_id = Auth::id();
         $ticket_reply->reply = $request->reply;
         $ticket_reply->files = $request->attachments;
         $ticket_reply->ticket->viewed = 0;
