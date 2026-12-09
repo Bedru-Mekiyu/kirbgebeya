@@ -162,7 +162,7 @@ class AffiliateController extends Controller
                 auth()->login($user, false);
 
                 if(get_setting('email_verification') != 1){
-                    $user->email_verified_at = date('Y-m-d H:m:s');
+                    $user->email_verified_at = date('Y-m-d H:i:s');
                     $user->save();
                 }
                 else {

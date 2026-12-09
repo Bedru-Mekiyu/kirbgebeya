@@ -71,12 +71,14 @@ class ShopController extends Controller
             $shop->user_id = $user->id;
             $shop->name = $request->shop_name;
             $shop->address = $request->address;
-            $shop->slug = preg_replace('/\s+/', '-', str_replace("/", " ", $request->shop_name));
+            $shop->slug = 'shop-' . uniqid();
+            $shop->save();
+            $shop->slug = Shop::makeSlug($shop->name, $shop->id);
             $shop->save();
 
             auth()->login($user, false);
             if (BusinessSetting::where('type', 'email_verification')->first()->value == 0) {
-                $user->email_verified_at = date('Y-m-d H:m:s');
+                $user->email_verified_at = date('Y-m-d H:i:s');
                 $user->save();
             } else {
                 try {
