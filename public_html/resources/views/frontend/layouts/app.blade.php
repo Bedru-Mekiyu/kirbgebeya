@@ -590,31 +590,6 @@
             }
         });
 
-        // Header search "All" category dropdown: search inside the chosen category
-        (function(){
-            var $form = $('#header-search-form');
-            var $cat = $('#header-search-category');
-            if (!$form.length || !$cat.length) return;
-
-            function fitCategoryWidth(){
-                var $m = $('<span>').text($cat.find('option:selected').text().trim())
-                    .css({position:'absolute', visibility:'hidden', whiteSpace:'nowrap', fontSize:$cat.css('font-size'), fontFamily:$cat.css('font-family')})
-                    .appendTo('body');
-                $cat.css('width', Math.ceil($m.width()) + 44 + 'px');
-                $m.remove();
-            }
-            fitCategoryWidth();
-
-            $cat.on('change', function(){
-                fitCategoryWidth();
-                $('#search').trigger('focus');
-            });
-
-            $form.on('submit', function(){
-                this.action = $cat.is(':visible') && $cat.val() ? $cat.val() : $form.data('search-url');
-            });
-        })();
-
         var searchDebounceTimer = null;
         var activeSearchXhr = null;
         var searchResultCache = new Map();

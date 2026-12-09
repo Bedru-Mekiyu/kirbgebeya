@@ -77,21 +77,8 @@
                                         <button class="btn px-2" type="button"><i
                                                 class="la la-2x la-long-arrow-left"></i></button>
                                     </div>
-                                    <!-- Amazon-style search: [All v | keyword | ->] -->
+                                    <!-- Search: [keyword | ->] -->
                                     <div class="header-search-group d-flex align-items-stretch w-100">
-                                        @php
-                                            $selected_search_category = isset($category_id) ? $category_id : null;
-                                        @endphp
-                                        <select class="header-search-category d-none d-md-block" id="header-search-category"
-                                            aria-label="{{ translate('Search in category') }}">
-                                            <option value="">{{ translate('All') }}</option>
-                                            @foreach (get_level_zero_categories() as $search_category)
-                                                <option value="{{ route('products.category', $search_category->slug) }}"
-                                                    @if ($selected_search_category == $search_category->id) selected @endif>
-                                                    {{ $search_category->getTranslation('name') }}
-                                                </option>
-                                            @endforeach
-                                        </select>
                                         <input type="text"
                                             class="form-control fs-14 header-search-input live-search-input"
                                             id="search" name="keyword"
@@ -133,13 +120,13 @@
                         </div>
                     </div>
                     <!-- Compare -->
-                    <div class="d-none d-lg-block ml-3 mr-0">
+                    <div class="d-none d-lg-block kg-hslot ml-3">
                         <div class="" id="compare">
                             @include('frontend.'.get_setting('homepage_select').'.partials.compare')
                         </div>
                     </div>
                     <!-- Wishlist -->
-                    <div class="d-none d-lg-block mr-3" style="margin-left: 36px;">
+                    <div class="d-none d-lg-block kg-hslot">
                         <div class="" id="wishlist">
                             @include('frontend.'.get_setting('homepage_select').'.partials.wishlist')
                         </div>
@@ -147,23 +134,14 @@
                     @if (!isAdmin())
                         <!-- Notifications -->
                         <ul class="list-inline mb-0 h-100 d-none d-xl-flex justify-content-end align-items-center">
-                            <li class="list-inline-item ml-3 mr-3 pr-3 pl-0 dropdown">
-                                <a class="dropdown-toggle no-arrow text-secondary fs-12" data-toggle="dropdown"
-                                    href="javascript:void(0);" role="button" aria-haspopup="false"
-                                    aria-expanded="false">
-                                    <span class="">
-                                        <span class="position-relative d-inline-block">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="14.668" height="16"
-                                                viewBox="0 0 14.668 16">
-                                                <path id="_26._Notification" data-name="26. Notification"
-                                                    d="M8.333,16A3.34,3.34,0,0,0,11,14.667H5.666A3.34,3.34,0,0,0,8.333,16ZM15.06,9.78a2.457,2.457,0,0,1-.727-1.747V6a6,6,0,1,0-12,0V8.033A2.457,2.457,0,0,1,1.606,9.78,2.083,2.083,0,0,0,3.08,13.333H13.586A2.083,2.083,0,0,0,15.06,9.78Z"
-                                                    transform="translate(-0.999)" fill="#91919b" />
-                                            </svg>
-                                            @if (Auth::check() && count($user->unreadNotifications) > 0)
-                                                <span
-                                                    class="badge badge-primary badge-inline badge-pill absolute-top-right--10px">{{ count($user->unreadNotifications) }}</span>
-                                            @endif
-                                        </span>
+                            <li class="list-inline-item kg-hslot mr-0 p-0 dropdown">
+                                <a class="dropdown-toggle no-arrow kg-hicon" data-toggle="dropdown" href="javascript:void(0);" role="button"
+                                    aria-haspopup="true" aria-expanded="false"
+                                    title="{{ translate('Notifications') }}" aria-label="{{ translate('Notifications') }}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                                    @if (Auth::check() && count($user->unreadNotifications) > 0)
+                                        <span class="kg-hbadge">{{ count($user->unreadNotifications) }}</span>
+                                    @endif
                                 </a>
 
                                 @auth
@@ -218,7 +196,7 @@
                         </ul>
                     @endif
 
-                    <div class="d-none d-xl-block ml-auto mr-0">
+                    <div class="d-none d-xl-block kg-hslot kg-hslot--account">
                         @auth
                             <span
                                 class="d-flex align-items-center nav-user-info py-20px @if (isAdmin()) ml-5 @endif"
@@ -240,19 +218,10 @@
                             </span>
                         @else
                             <!--Login & Registration (icon only: opens sign in page, which links to sign up) -->
-                            <a href="{{ route('user.login') }}" class="d-flex align-items-center nav-user-info ml-3"
+                            <a href="{{ route('user.login') }}" class="kg-hicon kg-hicon--account"
                                 title="{{ translate('Login') }} / {{ translate('Registration') }}"
                                 aria-label="{{ translate('Login') }} / {{ translate('Registration') }}">
-                                <!-- Image -->
-                                <span
-                                    class="size-40px rounded-circle overflow-hidden border d-flex align-items-center justify-content-center nav-user-img hov-border-primary">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="19.902" height="20.012"
-                                        viewBox="0 0 19.902 20.012">
-                                        <path id="fe2df171891038b33e9624c27e96e367"
-                                            d="M15.71,12.71a6,6,0,1,0-7.42,0,10,10,0,0,0-6.22,8.18,1.006,1.006,0,1,0,2,.22,8,8,0,0,1,15.9,0,1,1,0,0,0,1,.89h.11a1,1,0,0,0,.88-1.1,10,10,0,0,0-6.25-8.19ZM12,12a4,4,0,1,1,4-4A4,4,0,0,1,12,12Z"
-                                            transform="translate(-2.064 -1.995)" fill="#91919b" />
-                                    </svg>
-                                </span>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
                             </a>
                         @endauth
                     </div>
@@ -463,6 +432,37 @@
             .kg-navbar a, .kg-navbar button { -webkit-tap-highlight-color: transparent; }
             .kg-navbar :focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 8px; }
 
+            /* Header action icons (compare, wishlist, notifications, account): one line-icon set,
+               40px round hit area, neutral ink that turns brand green on hover, matching count badges. */
+            .kg-hslot { margin-left: 4px; display: flex; align-items: center; }
+            .kg-hslot.ml-3 { margin-left: 20px !important; }
+            .kg-hslot--account { position: relative; margin-left: 12px; padding-left: 16px; }
+            .kg-hslot--account::before { content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 28px; margin-top: -14px; background: #e6e6ea; }
+            .kg-hicon {
+                position: relative; display: inline-flex; align-items: center; justify-content: center;
+                width: 40px; height: 40px; border-radius: 50%;
+                color: #33333d; background: transparent;
+                transition: background-color .15s ease, color .15s ease;
+            }
+            .kg-hicon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+            .kg-hicon:hover, .kg-hicon:focus, .dropdown.show > .kg-hicon {
+                color: var(--primary); text-decoration: none;
+                background: #eef6f1; background: color-mix(in srgb, var(--primary) 9%, transparent);
+            }
+            .kg-hicon:focus { outline: none; }
+            .kg-hicon:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+            .kg-hicon--account { border: 1.5px solid #dcdce2; }
+            .kg-hicon--account:hover, .kg-hicon--account:focus { border-color: var(--primary); }
+            .kg-hbadge {
+                position: absolute; top: 2px; right: 0;
+                min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+                background: var(--primary); color: #fff; border: 2px solid #fff;
+                font-size: 10px; font-weight: 700; line-height: 14px; text-align: center;
+                box-sizing: border-box; pointer-events: none;
+            }
+            .kg-hslot--account .nav-user-img { width: 40px; height: 40px; border: 1.5px solid #dcdce2 !important; }
+            @media (prefers-reduced-motion: reduce) { .kg-hicon { transition: none; } }
+
             /* All categories chip */
             .kg-nav-cat {
                 display: inline-flex; align-items: center; gap: 8px;
@@ -475,6 +475,16 @@
             .kg-nav-cat:hover, .kg-nav-cat:focus { background: rgba(0, 0, 0, .2); color: #fff; box-shadow: none; }
             .kg-nav-cat .la-bars { font-size: 20px; }
             .kg-nav-cat .la-angle-down { font-size: 13px; opacity: .8; }
+            /* Keep the button perfectly still while it is pressed or held:
+               no press shift, no text selection, no animated arrow flip. */
+            .kg-nav-cat, .kg-nav-cat:active, .kg-nav-cat:focus, .kg-nav-cat:active:focus {
+                transform: none !important; top: auto; box-shadow: none !important;
+                padding: 0 14px 0 12px; border: 0;
+                -webkit-user-select: none; user-select: none; touch-action: manipulation;
+            }
+            .kg-nav-cat::-moz-focus-inner { border: 0; padding: 0; }
+            .kg-nav-cat *, .kg-nav-cat:active * { position: static; transform: none; transition: none !important; }
+            .kg-nav-cat .la-angle-down.show { transform: rotate(180deg); }
 
             .kg-nav-divider { width: 1px; height: 22px; margin: 0 10px 0 14px; background: rgba(255, 255, 255, .28); flex-shrink: 0; }
             .kg-nav-main { min-width: 0; }
