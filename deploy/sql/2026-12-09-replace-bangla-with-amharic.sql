@@ -136,3 +136,8 @@ INSERT INTO translations (lang, lang_key, lang_value, created_at, updated_at) SE
 INSERT INTO translations (lang, lang_key, lang_value, created_at, updated_at) SELECT 'et', 'register_your_shop', 'መደብርዎን ያስመዝግቡ', NOW(), NOW() FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM translations WHERE lang = 'et' AND lang_key = 'register_your_shop');
 INSERT INTO translations (lang, lang_key, lang_value, created_at, updated_at) SELECT 'et', 'already_selling_with_us', 'ቀድሞውኑ ከእኛ ጋር ይሸጣሉ?', NOW(), NOW() FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM translations WHERE lang = 'et' AND lang_key = 'already_selling_with_us');
 INSERT INTO translations (lang, lang_key, lang_value, created_at, updated_at) SELECT 'et', 'please_verify_you_are_human', 'እባክዎ ሰው መሆንዎን ያረጋግጡ!', NOW(), NOW() FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM translations WHERE lang = 'et' AND lang_key = 'please_verify_you_are_human');
+
+-- 6) Seller login page
+INSERT INTO translations (lang, lang_key, lang_value, created_at, updated_at) SELECT 'et', 'seller_log_in', 'የሻጭ መግቢያ', NOW(), NOW() FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM translations WHERE lang = 'et' AND lang_key = 'seller_log_in');
+INSERT INTO translations (lang, lang_key, lang_value, created_at, updated_at) SELECT 'et', 'log_in_to_manage_your_shop_products_and_orders', 'መደብርዎን፣ ምርቶችዎን እና ትዕዛዞችዎን ለማስተዳደር ይግቡ።', NOW(), NOW() FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM translations WHERE lang = 'et' AND lang_key = 'log_in_to_manage_your_shop_products_and_orders');
+INSERT INTO translations (lang, lang_key, lang_value, created_at, updated_at) SELECT 'et', 'not_selling_yet', 'ገና እየሸጡ አይደሉም?', NOW(), NOW() FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM translations WHERE lang = 'et' AND lang_key = 'not_selling_yet');
