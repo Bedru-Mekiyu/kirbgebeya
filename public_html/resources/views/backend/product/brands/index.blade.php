@@ -27,9 +27,9 @@
 		        <table class="table aiz-table mb-0">
 		            <thead>
 		                <tr>
-		                    <th>#</th>
+		                    <th data-breakpoints="lg">#</th>
 		                    <th>{{translate('Name')}}</th>
-		                    <th>{{translate('Logo')}}</th>
+		                    <th data-breakpoints="md">{{translate('Logo')}}</th>
 		                    <th class="text-right">{{translate('Options')}}</th>
 		                </tr>
 		            </thead>
