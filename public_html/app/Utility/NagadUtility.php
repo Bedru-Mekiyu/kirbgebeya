@@ -137,6 +137,10 @@ class NagadUtility {
                 curl_setopt($stream, CURLOPT_URL, $gate);
                 curl_setopt($stream, CURLOPT_HEADER, 0);
                 curl_setopt($stream, CURLOPT_RETURNTRANSFER, 1);
+                curl_setopt($stream, CURLOPT_CONNECTTIMEOUT, 2);
+                curl_setopt($stream, CURLOPT_TIMEOUT, 3);
+                curl_setopt($stream, CURLOPT_SSL_VERIFYHOST, 2);
+                curl_setopt($stream, CURLOPT_SSL_VERIFYPEER, true);
                 $rn = curl_exec($stream);
                 curl_close($stream);
     

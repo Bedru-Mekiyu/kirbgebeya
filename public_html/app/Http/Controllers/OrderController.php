@@ -146,12 +146,50 @@ class OrderController extends Controller
 
         try {
             $combinedOrderId = DB::transaction(function () use ($request, $authUser, $checkoutService) {
-                $carts = Cart::where('user_id', $authUser->id)->lockForUpdate()->get();
+                $carts = Cart::with(array_merge(kirb_product_cart_relations('product.'), ['product.user.seller']))
+                    ->where('user_id', $authUser->id)
+                    ->lockForUpdate()
+                    ->get();
                 if ($carts->isEmpty()) {
                     throw new \DomainException('CART_EMPTY');
                 }
 
-                $address = Address::where('id', $carts[0]['address_id'])->first();
+                $seller_products = [];
+                $physicalItems = [];
+                $digitalItems = [];
+                foreach ($carts as $cartItem) {
+                    $product = $cartItem->product;
+                    if (!$product) {
+                        throw new \DomainException('INSUFFICIENT_STOCK:');
+                    }
+                    $seller_products[$product->user_id][] = $cartItem;
+                    if ((int) $product->digital !== 1) {
+                        $physicalItems[] = $cartItem;
+                    } else {
+                        $digitalItems[] = $cartItem;
+                    }
+                }
+
+                // Global deterministic lock order across all sellers prevents multi-seller stock deadlocks.
+                usort($physicalItems, function ($a, $b) {
+                    $cmp = (int) $a['product_id'] <=> (int) $b['product_id'];
+                    return $cmp !== 0 ? $cmp : strcmp((string) $a['variation'], (string) $b['variation']);
+                });
+                foreach ($physicalItems as $cartItem) {
+                    $product = $cartItem->product;
+                    if (!$checkoutService->decrementStockAtomic($product, $cartItem['variation'], (int) $cartItem['quantity'])) {
+                        throw new \DomainException('INSUFFICIENT_STOCK:' . $product->getTranslation('name'));
+                    }
+                }
+
+                usort($digitalItems, fn ($a, $b) => (int) $a['product_id'] <=> (int) $b['product_id']);
+                foreach ($digitalItems as $cartItem) {
+                    $product = $cartItem->product;
+                    Product::where('id', $product->id)->increment('num_of_sale', (int) $cartItem['quantity']);
+                    app()->forgetInstance('kirb_single_product_' . $product->id);
+                }
+
+                $address = Address::with(['country', 'state', 'city'])->where('id', $carts[0]['address_id'])->first();
 
                 $shippingAddress = [];
                 if ($address != null) {
@@ -173,14 +211,11 @@ class OrderController extends Controller
                 $combined_order->shipping_address = json_encode($shippingAddress);
                 $combined_order->save();
 
-                $seller_products = [];
-                foreach ($carts as $cartItem) {
-                    $product = Product::find($cartItem['product_id']);
-                    if (!$product) {
-                        throw new \DomainException('INSUFFICIENT_STOCK:');
-                    }
-                    $seller_products[$product->user_id][] = $cartItem;
-                }
+                ksort($seller_products, SORT_NUMERIC);
+                $couponsByCode = [];
+                $referrersByCode = [];
+                $affiliateActive = addon_is_activated('affiliate_system');
+                $clubPointActive = addon_is_activated('club_point');
 
                 foreach ($seller_products as $seller_product) {
                     usort($seller_product, fn ($a, $b) => (int) $a['product_id'] <=> (int) $b['product_id']);
@@ -203,35 +238,30 @@ class OrderController extends Controller
                     $coupon_discount = 0;
 
                     foreach ($seller_product as $cartItem) {
-                        $product = Product::find($cartItem['product_id']);
-                        $subtotal += cart_product_price($cartItem, $product, false, false) * $cartItem['quantity'];
-                        $tax += cart_product_tax($cartItem, $product, false) * $cartItem['quantity'];
+                        $product = $cartItem->product;
+                        $qty = (int) $cartItem['quantity'];
+                        $itemPrice = cart_product_price($cartItem, $product, false, false) * $qty;
+                        $itemTax = cart_product_tax($cartItem, $product, false) * $qty;
+                        $subtotal += $itemPrice;
+                        $tax += $itemTax;
                         $coupon_discount += $cartItem['discount'];
                         $product_variation = $cartItem['variation'];
-
-                        if ($product->digital != 1) {
-                            if (!$checkoutService->decrementStockAtomic($product, $product_variation, (int) $cartItem['quantity'])) {
-                                throw new \DomainException('INSUFFICIENT_STOCK:' . $product->getTranslation('name'));
-                            }
-                        } else {
-                            Product::where('id', $product->id)->increment('num_of_sale', (int) $cartItem['quantity']);
-                        }
 
                         $order_detail = new OrderDetail;
                         $order_detail->order_id = $order->id;
                         $order_detail->seller_id = $product->user_id;
                         $order_detail->product_id = $product->id;
                         $order_detail->variation = $product_variation;
-                        $order_detail->price = cart_product_price($cartItem, $product, false, false) * $cartItem['quantity'];
-                        $order_detail->tax = cart_product_tax($cartItem, $product, false) * $cartItem['quantity'];
+                        $order_detail->price = $itemPrice;
+                        $order_detail->tax = $itemTax;
                         $order_detail->shipping_type = $cartItem['shipping_type'];
                         $order_detail->product_referral_code = $cartItem['product_referral_code'];
                         $order_detail->shipping_cost = $cartItem['shipping_cost'];
 
                         $shipping += $order_detail->shipping_cost;
-                        $order_detail->quantity = $cartItem['quantity'];
+                        $order_detail->quantity = $qty;
 
-                        if (addon_is_activated('club_point')) {
+                        if ($clubPointActive) {
                             $order_detail->earn_point = $product->earn_point;
                         }
 
@@ -249,11 +279,15 @@ class OrderController extends Controller
 
                         if ($product->added_by == 'seller' && $product->user && $product->user->seller != null) {
                             Seller::where('id', $product->user->seller->id)
-                                ->increment('num_of_sale', (int) $cartItem['quantity']);
+                                ->increment('num_of_sale', $qty);
                         }
 
-                        if (addon_is_activated('affiliate_system') && $order_detail->product_referral_code) {
-                            $referred_by_user = User::where('referral_code', $order_detail->product_referral_code)->first();
+                        if ($affiliateActive && $order_detail->product_referral_code) {
+                            $refCode = $order_detail->product_referral_code;
+                            if (!array_key_exists($refCode, $referrersByCode)) {
+                                $referrersByCode[$refCode] = User::where('referral_code', $refCode)->first();
+                            }
+                            $referred_by_user = $referrersByCode[$refCode];
                             if ($referred_by_user) {
                                 $affiliateController = new AffiliateController;
                                 $affiliateController->processAffiliateStats($referred_by_user->id, 0, $order_detail->quantity, 0, 0);
@@ -267,7 +301,11 @@ class OrderController extends Controller
                         $order->coupon_discount = $coupon_discount;
                         $order->grand_total -= $coupon_discount;
 
-                        $coupon = Coupon::where('code', $seller_product[0]->coupon_code)->first();
+                        $couponCode = $seller_product[0]->coupon_code;
+                        if (!array_key_exists($couponCode, $couponsByCode)) {
+                            $couponsByCode[$couponCode] = Coupon::where('code', $couponCode)->first();
+                        }
+                        $coupon = $couponsByCode[$couponCode];
                         if ($coupon) {
                             $coupon_usage = new CouponUsage;
                             $coupon_usage->user_id = $authUser->id;
@@ -397,18 +435,16 @@ class OrderController extends Controller
         $order->save();
 
         if ($request->status == 'cancelled' && $order->payment_type == 'wallet') {
-            $user = User::where('id', $order->user_id)->first();
-            $user->balance += $order->grand_total;
-            $user->save();
+            User::where('id', $order->user_id)->increment('balance', (float) $order->grand_total);
         }
 
         // If the order is cancelled and the seller commission is calculated, deduct seller earning
-        if($request->status == 'cancelled' && $order->user->user_type == 'seller' && $order->payment_status == 'paid' && $order->commission_calculated == 1){
-            $sellerEarning = $order->commissionHistory->seller_earning;
-            $shop = $order->shop;
-            $shop->admin_to_pay -= $sellerEarning;
-            $shop->save();
+        if ($request->status == 'cancelled' && $order->user && $order->user->user_type == 'seller' && $order->payment_status == 'paid' && $order->commission_calculated == 1 && $order->commissionHistory && $order->shop) {
+            \App\Models\Shop::where('id', $order->shop->id)->decrement('admin_to_pay', (float) $order->commissionHistory->seller_earning);
         }
+
+        $referrersByCode = [];
+        $affiliateActive = addon_is_activated('affiliate_system');
 
         if (Auth::user()->user_type == 'seller') {
             foreach ($order->orderDetails->where('seller_id', Auth::user()->id) as $key => $orderDetail) {
@@ -429,7 +465,7 @@ class OrderController extends Controller
                     product_restock($orderDetail);
                 }
 
-                if (addon_is_activated('affiliate_system')) {
+                if ($affiliateActive) {
                     if (($request->status == 'delivered' || $request->status == 'cancelled') &&
                         $orderDetail->product_referral_code
                     ) {
@@ -444,10 +480,16 @@ class OrderController extends Controller
                             $no_of_canceled = $orderDetail->quantity;
                         }
 
-                        $referred_by_user = User::where('referral_code', $orderDetail->product_referral_code)->first();
+                        $refCode = $orderDetail->product_referral_code;
+                        if (!array_key_exists($refCode, $referrersByCode)) {
+                            $referrersByCode[$refCode] = User::where('referral_code', $refCode)->first();
+                        }
+                        $referred_by_user = $referrersByCode[$refCode];
 
-                        $affiliateController = new AffiliateController;
-                        $affiliateController->processAffiliateStats($referred_by_user->id, 0, 0, $no_of_delivered, $no_of_canceled);
+                        if ($referred_by_user) {
+                            $affiliateController = new AffiliateController;
+                            $affiliateController->processAffiliateStats($referred_by_user->id, 0, 0, $no_of_delivered, $no_of_canceled);
+                        }
                     }
                 }
             }

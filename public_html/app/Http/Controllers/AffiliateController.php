@@ -18,6 +18,7 @@ use Auth;
 use DB;
 use Hash;
 use Illuminate\Auth\Events\Registered;
+use Illuminate\Support\Facades\Cache;
 
 class AffiliateController extends Controller
 {
@@ -86,6 +87,8 @@ class AffiliateController extends Controller
             $affiliate_option->status = 0;
         }
         $affiliate_option->save();
+        Cache::forget('affiliate_options_map_v1');
+        app()->forgetInstance('kirb_affiliate_options_map');
 
         flash("This has been updated successfully")->success();
         return back();
@@ -341,150 +344,162 @@ class AffiliateController extends Controller
         return redirect()->route('affiliate.user.index');
     }
 
-    public function processAffiliatePoints(Order $order){
-        if(addon_is_activated('affiliate_system')){
-            if(AffiliateOption::where('type', 'user_registration_first_purchase')->first()->status){
-                if ($order->user != null && $order->user->orders->count() == 1) {
-                    if($order->user->referred_by != null){
-                        $user = User::find($order->user->referred_by);
-                        if ($user != null) {
-                            $amount = (AffiliateOption::where('type', 'user_registration_first_purchase')->first()->percentage * $order->grand_total)/100;
-                            $affiliate_user = $user->affiliate_user;
-                            if($affiliate_user != null){
-                                $affiliate_user->balance += $amount;
-                                $affiliate_user->save();
+    public function processAffiliatePoints(Order $order)
+    {
+        if (!addon_is_activated('affiliate_system')) {
+            return;
+        }
 
-                                // Affiliate log
-                                $affiliate_log                      = new AffiliateLog;
-                                $affiliate_log->user_id             = $order->user_id;
-                                $affiliate_log->referred_by_user    = $order->user->referred_by;
-                                $affiliate_log->amount              = $amount;
-                                $affiliate_log->order_id            = $order->id;
-                                $affiliate_log->affiliate_type      = 'user_registration_first_purchase';
-                                $affiliate_log->save();
-                            }
-                        }
-                    }
+        $options = get_affiliate_options_map();
+        $order->loadMissing(['user', 'orderDetails.product.category']);
+
+        $affiliateDeltas = [];
+        $logRows = [];
+        $now = now();
+        $referrersByCode = [];
+
+        $firstPurchaseOpt = $options['user_registration_first_purchase'] ?? null;
+        if (!empty($firstPurchaseOpt['status'])) {
+            if ($order->user != null && $order->user->referred_by != null && $order->user->orders()->limit(2)->count() === 1) {
+                $user = User::with('affiliate_user')->find($order->user->referred_by);
+                if ($user != null && $user->affiliate_user != null) {
+                    $amount = ((float) ($firstPurchaseOpt['percentage'] ?? 0) * $order->grand_total) / 100;
+                    $affiliateUserId = $user->affiliate_user->id;
+                    $affiliateDeltas[$affiliateUserId] = ($affiliateDeltas[$affiliateUserId] ?? 0.0) + (float) $amount;
+                    $logRows[] = [
+                        'user_id' => $order->user_id,
+                        'guest_id' => null,
+                        'referred_by_user' => $order->user->referred_by,
+                        'amount' => $amount,
+                        'order_id' => $order->id,
+                        'order_detail_id' => null,
+                        'affiliate_type' => 'user_registration_first_purchase',
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ];
                 }
             }
-            if(AffiliateOption::where('type', 'product_sharing')->first()->status) {
-                foreach ($order->orderDetails as $key => $orderDetail) {
-                    $amount = 0;
-                    if($orderDetail->product_referral_code != null) {
-                        $referred_by_user = User::where('referral_code', $orderDetail->product_referral_code)->first();
-                        if($referred_by_user != null) {
-                            if(AffiliateOption::where('type', 'product_sharing')->first()->details != null && json_decode(AffiliateOption::where('type', 'product_sharing')->first()->details)->commission_type == 'amount') {
-                                $amount = json_decode(AffiliateOption::where('type', 'product_sharing')->first()->details)->commission;
-                            }
-                            elseif(AffiliateOption::where('type', 'product_sharing')->first()->details != null && json_decode(AffiliateOption::where('type', 'product_sharing')->first()->details)->commission_type == 'percent') {
-                                $amount = (json_decode(AffiliateOption::where('type', 'product_sharing')->first()->details)->commission * $orderDetail->price)/100;
-                            }
-                            $affiliate_user = $referred_by_user->affiliate_user;
-                            if($affiliate_user != null) {
-                                $affiliate_user->balance += $amount;
-                                $affiliate_user->save();
+        }
 
-                                // Affiliate log
-                                $affiliate_log                      = new AffiliateLog;
-                                if($order->user_id != null) {
-                                    $affiliate_log->user_id         = $order->user_id;
-                                }
-                                else {
-                                    $affiliate_log->guest_id        = $order->guest_id;
-                                }
-                                $affiliate_log->referred_by_user    = $referred_by_user->id;
-                                $affiliate_log->amount              = $amount;
-                                $affiliate_log->order_id            = $order->id;
-                                $affiliate_log->order_detail_id     = $orderDetail->id;
-                                $affiliate_log->affiliate_type      = 'product_sharing';
-                                $affiliate_log->save();
-                            }
-                        }
-                    }
+        $productSharingOpt = $options['product_sharing'] ?? null;
+        $categoryWiseOpt = $options['category_wise_affiliate'] ?? null;
+
+        if (!empty($productSharingOpt['status'])) {
+            $details = !empty($productSharingOpt['details']) ? json_decode($productSharingOpt['details']) : null;
+            foreach ($order->orderDetails as $orderDetail) {
+                if ($orderDetail->product_referral_code == null) {
+                    continue;
+                }
+                $refCode = $orderDetail->product_referral_code;
+                if (!array_key_exists($refCode, $referrersByCode)) {
+                    $referrersByCode[$refCode] = User::with('affiliate_user')->where('referral_code', $refCode)->first();
+                }
+                $referred_by_user = $referrersByCode[$refCode];
+                if ($referred_by_user == null || $referred_by_user->affiliate_user == null) {
+                    continue;
+                }
+
+                $amount = 0;
+                if ($details && ($details->commission_type ?? null) == 'amount') {
+                    $amount = $details->commission;
+                } elseif ($details && ($details->commission_type ?? null) == 'percent') {
+                    $amount = ($details->commission * $orderDetail->price) / 100;
+                }
+
+                $affiliateUserId = $referred_by_user->affiliate_user->id;
+                $affiliateDeltas[$affiliateUserId] = ($affiliateDeltas[$affiliateUserId] ?? 0.0) + (float) $amount;
+                $logRows[] = [
+                    'user_id' => $order->user_id,
+                    'guest_id' => $order->user_id == null ? $order->guest_id : null,
+                    'referred_by_user' => $referred_by_user->id,
+                    'amount' => $amount,
+                    'order_id' => $order->id,
+                    'order_detail_id' => $orderDetail->id,
+                    'affiliate_type' => 'product_sharing',
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+        } elseif (!empty($categoryWiseOpt['status'])) {
+            $categoryRates = [];
+            if (!empty($categoryWiseOpt['details'])) {
+                foreach (json_decode($categoryWiseOpt['details']) as $value) {
+                    $categoryRates[$value->category_id] = $value;
                 }
             }
-            elseif (AffiliateOption::where('type', 'category_wise_affiliate')->first()->status) {
-                foreach ($order->orderDetails as $key => $orderDetail) {
-                    $amount = 0;
-                    if($orderDetail->product_referral_code != null) {
-                        $referred_by_user = User::where('referral_code', $orderDetail->product_referral_code)->first();
-                        if($referred_by_user != null) {
-                            if(AffiliateOption::where('type', 'category_wise_affiliate')->first()->details != null){
-                                foreach (json_decode(AffiliateOption::where('type', 'category_wise_affiliate')->first()->details) as $key => $value) {
-                                    if($value->category_id == $orderDetail->product->category->id){
-                                        if($value->commission_type == 'amount'){
-                                            $amount = $value->commission;
-                                        }
-                                        else {
-                                            $amount = ($value->commission * $orderDetail->price)/100;
-                                        }
-                                    }
-                                }
-                            }
-                            $affiliate_user = $referred_by_user->affiliate_user;
-                            if($affiliate_user != null){
-                                $affiliate_user->balance += $amount;
-                                $affiliate_user->save();
-
-                                // Affiliate log
-                                $affiliate_log                      = new AffiliateLog;
-                                if($order->user_id != null){
-                                    $affiliate_log->user_id         = $order->user_id;
-                                }
-                                else{
-                                    $affiliate_log->guest_id        = $order->guest_id;
-                                }
-                                $affiliate_log->referred_by_user    = $referred_by_user->id;
-                                $affiliate_log->amount              = $amount;
-                                $affiliate_log->order_id            = $order->id;
-                                $affiliate_log->order_detail_id     = $orderDetail->id;
-                                $affiliate_log->affiliate_type      = 'category_wise_affiliate';
-                                $affiliate_log->save();
-                            }
-                        }
-                    }
+            foreach ($order->orderDetails as $orderDetail) {
+                if ($orderDetail->product_referral_code == null) {
+                    continue;
                 }
+                $refCode = $orderDetail->product_referral_code;
+                if (!array_key_exists($refCode, $referrersByCode)) {
+                    $referrersByCode[$refCode] = User::with('affiliate_user')->where('referral_code', $refCode)->first();
+                }
+                $referred_by_user = $referrersByCode[$refCode];
+                if ($referred_by_user == null || $referred_by_user->affiliate_user == null) {
+                    continue;
+                }
+
+                $amount = 0;
+                $catId = optional(optional($orderDetail->product)->category)->id;
+                if ($catId !== null && isset($categoryRates[$catId])) {
+                    $rate = $categoryRates[$catId];
+                    $amount = ($rate->commission_type ?? null) == 'amount'
+                        ? $rate->commission
+                        : ($rate->commission * $orderDetail->price) / 100;
+                }
+
+                $affiliateUserId = $referred_by_user->affiliate_user->id;
+                $affiliateDeltas[$affiliateUserId] = ($affiliateDeltas[$affiliateUserId] ?? 0.0) + (float) $amount;
+                $logRows[] = [
+                    'user_id' => $order->user_id,
+                    'guest_id' => $order->user_id == null ? $order->guest_id : null,
+                    'referred_by_user' => $referred_by_user->id,
+                    'amount' => $amount,
+                    'order_id' => $order->id,
+                    'order_detail_id' => $orderDetail->id,
+                    'affiliate_type' => 'category_wise_affiliate',
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
             }
+        }
+
+        ksort($affiliateDeltas, SORT_NUMERIC);
+        foreach ($affiliateDeltas as $affiliateUserId => $delta) {
+            if ($delta != 0.0) {
+                AffiliateUser::where('id', $affiliateUserId)->increment('balance', $delta);
+            }
+        }
+        if (!empty($logRows)) {
+            AffiliateLog::insert($logRows);
         }
     }
 
-    public function processAffiliateStats($affiliate_user_id, $no_click = 0, $no_item = 0, $no_delivered = 0, $no_cancel = 0) {
-        $affiliate_stats = AffiliateStats::whereDate('created_at', Carbon::today())
-                ->where("affiliate_user_id", $affiliate_user_id)
-                ->first();
+    public function processAffiliateStats($affiliate_user_id, $no_click = 0, $no_item = 0, $no_delivered = 0, $no_cancel = 0)
+    {
+        $startOfDay = Carbon::today()->startOfDay();
+        $endOfDay = Carbon::today()->endOfDay();
 
-        if(!$affiliate_stats) {
+        $updated = AffiliateStats::where('affiliate_user_id', $affiliate_user_id)
+            ->whereBetween('created_at', [$startOfDay, $endOfDay])
+            ->update([
+                'no_of_order_item' => DB::raw('no_of_order_item + ' . (int) $no_item),
+                'no_of_delivered' => DB::raw('no_of_delivered + ' . (int) $no_delivered),
+                'no_of_cancel' => DB::raw('no_of_cancel + ' . (int) $no_cancel),
+                'no_of_click' => DB::raw('no_of_click + ' . (int) $no_click),
+                'updated_at' => now(),
+            ]);
+
+        if ($updated === 0) {
             $affiliate_stats = new AffiliateStats;
-            $affiliate_stats->no_of_order_item = 0;
-            $affiliate_stats->no_of_delivered = 0;
-            $affiliate_stats->no_of_cancel = 0;
-            $affiliate_stats->no_of_click = 0;
+            $affiliate_stats->no_of_order_item = (int) $no_item;
+            $affiliate_stats->no_of_delivered = (int) $no_delivered;
+            $affiliate_stats->no_of_cancel = (int) $no_cancel;
+            $affiliate_stats->no_of_click = (int) $no_click;
+            $affiliate_stats->affiliate_user_id = $affiliate_user_id;
+            $affiliate_stats->save();
         }
-
-        $affiliate_stats->no_of_order_item += $no_item;
-        $affiliate_stats->no_of_delivered += $no_delivered;
-        $affiliate_stats->no_of_cancel += $no_cancel;
-        $affiliate_stats->no_of_click += $no_click;
-        $affiliate_stats->affiliate_user_id = $affiliate_user_id;
-
-//        dd($affiliate_stats);
-        $affiliate_stats->save();
-
-//        foreach($order->orderDetails as $key => $orderDetail) {
-//            $referred_by_user = User::where('referral_code', $orderDetail->product_referral_code)->first();
-//
-//            if($referred_by_user != null) {
-//                if($orderDetail->delivery_status == 'delivered') {
-//                    $affiliate_stats->no_of_delivered++;
-//                } if($orderDetail->delivery_status == 'cancelled') {
-//                    $affiliate_stats->no_of_cancel++;
-//                }
-//
-//                $affiliate_stats->affiliate_user_id = $referred_by_user->id;
-//                dd($affiliate_stats);
-//                $affiliate_stats->save();
-//            }
-//        }
     }
 
     public function refferal_users()

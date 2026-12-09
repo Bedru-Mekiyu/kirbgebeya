@@ -22,7 +22,11 @@ class CheckoutController
                 'message' => translate('Invalid coupon code!')
             ]);
         }
-        $cart_items = Cart::where('user_id', auth()->user()->id)->where('owner_id', $coupon->user_id)->get();
+        $authUserId = (int) auth()->user()->id;
+        $cart_items = Cart::with(kirb_product_cart_relations('product.', false))
+            ->where('user_id', $authUserId)
+            ->where('owner_id', $coupon->user_id)
+            ->get();
         
         $coupon_discount = 0;
         if ($cart_items->isEmpty()) {
@@ -41,7 +45,7 @@ class CheckoutController
             ]);
         }
 
-        $is_used = CouponUsage::where('user_id', auth()->user()->id)->where('coupon_id', $coupon->id)->first() != null;
+        $is_used = CouponUsage::where('user_id', $authUserId)->where('coupon_id', $coupon->id)->first() != null;
 
         if ($is_used) {
             return response()->json([
@@ -58,8 +62,11 @@ class CheckoutController
             $subtotal = 0;
             $tax = 0;
             $shipping = 0;
-            foreach ($cart_items as $key => $cartItem) { 
-                $product = Product::find($cartItem['product_id']);
+            foreach ($cart_items as $key => $cartItem) {
+                $product = $cartItem->product;
+                if (!$product) {
+                    continue;
+                }
                 $subtotal += cart_product_price($cartItem, $product, false, false) * $cartItem['quantity'];
                 $tax += cart_product_tax($cartItem, $product,false) * $cartItem['quantity'];
                 $shipping += $cartItem['shipping'] * $cartItem['quantity'];
@@ -78,8 +85,11 @@ class CheckoutController
             }
         } elseif ($coupon->type == 'product_base') {
             
-            foreach ($cart_items as $key => $cartItem) { 
-                $product = Product::find($cartItem['product_id']);
+            foreach ($cart_items as $key => $cartItem) {
+                $product = $cartItem->product;
+                if (!$product) {
+                    continue;
+                }
                 foreach ($coupon_details as $key => $coupon_detail) {
                     if ($coupon_detail->product_id == $cartItem['product_id']) {
                         if ($coupon->discount_type == 'percent') {
@@ -94,11 +104,14 @@ class CheckoutController
         } 
 
         if($coupon_discount>0){
-            Cart::where('user_id', auth()->user()->id)->where('owner_id', $coupon->user_id)->update([
+            Cart::where('user_id', $authUserId)->where('owner_id', $coupon->user_id)->update([
                 'discount' => $coupon_discount / count($cart_items),
                 'coupon_code' => $request->coupon_code,
                 'coupon_applied' => 1
             ]);
+            if (function_exists('forget_user_cart_cache')) {
+                forget_user_cart_cache($authUserId);
+            }
 
             return response()->json([
                 'result' => true,
@@ -116,11 +129,15 @@ class CheckoutController
 
     public function remove_coupon_code(Request $request)
     {
-        Cart::where('user_id', auth()->user()->id)->update([
+        $authUserId = (int) auth()->user()->id;
+        Cart::where('user_id', $authUserId)->update([
             'discount' => 0.00,
             'coupon_code' => "",
             'coupon_applied' => 0
         ]);
+        if (function_exists('forget_user_cart_cache')) {
+            forget_user_cart_cache($authUserId);
+        }
 
         return response()->json([
             'result' => true,

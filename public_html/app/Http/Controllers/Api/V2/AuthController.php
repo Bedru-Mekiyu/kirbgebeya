@@ -70,10 +70,12 @@ class AuthController extends Controller
 
         $user->email_verified_at = null;
         if ($user->email != null) {
-            if (BusinessSetting::where('type', 'email_verification')->first()->value != 1) {
+            if (get_setting('email_verification') != 1) {
                 $user->email_verified_at = date('Y-m-d H:m:s');
             }
         }
+
+        $user->save();
 
         if ($user->email_verified_at == null) {
             if ($request->register_by == 'email') {
@@ -87,10 +89,6 @@ class AuthController extends Controller
             }
         }
 
-        $user->save();
-        //create token
-        $user->createToken('tokens')->plainTextToken;
-
         $tempUserId = $request->has('temp_user_id') ? $request->temp_user_id : null;
         return $this->loginSuccess($user, '', $tempUserId);
     }
@@ -99,6 +97,7 @@ class AuthController extends Controller
     {
         $user = auth()->user();
         $user->verification_code = rand(100000, 999999);
+        $user->save();
 
         if ($user->email) {
             try {
@@ -109,8 +108,6 @@ class AuthController extends Controller
             $otpController = new OTPVerificationController();
             $otpController->send_code($user);
         }
-
-        $user->save();
 
         return response()->json([
             'result' => true,
@@ -383,9 +380,9 @@ class AuthController extends Controller
                 'temp_user_id' => null,
                 'address_id' => $address->id
             ]);
-
-        //create token
-        $user->createToken('tokens')->plainTextToken;
+        if (function_exists('forget_user_cart_cache')) {
+            forget_user_cart_cache($user->id, $request->temp_user_id);
+        }
 
         return $this->loginSuccess($user);
     }
@@ -403,6 +400,9 @@ class AuthController extends Controller
                     'user_id' => $user->id,
                     'temp_user_id' => null
                 ]);
+            if (function_exists('forget_user_cart_cache')) {
+                forget_user_cart_cache($user->id, $tempUserId);
+            }
         }
 
         return response()->json([

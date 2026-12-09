@@ -363,7 +363,20 @@ class RouteServiceProvider extends ServiceProvider
 
         RateLimiter::for('auth-api', function (Request $request) {
             $maxPerMinute = (int) config('app.auth_rate_limit_per_minute', 20);
-            return Limit::perMinute($maxPerMinute)->by('auth:' . $request->ip());
+            $identifier = strtolower(trim((string) ($request->input('email')
+                ?? $request->input('email_or_phone')
+                ?? $request->input('phone')
+                ?? '')));
+            $ip = (string) $request->ip();
+
+            if ($identifier !== '') {
+                return [
+                    Limit::perMinute($maxPerMinute)->by('auth-id:' . $ip . '|' . sha1($identifier)),
+                    Limit::perMinute(max($maxPerMinute * 20, 400))->by('auth-ip:' . $ip),
+                ];
+            }
+
+            return Limit::perMinute(max($maxPerMinute * 5, 100))->by('auth-ip:' . $ip);
         });
     }
 

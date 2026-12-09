@@ -47,6 +47,7 @@ class CheckoutService
             'current_stock' => DB::raw('CASE WHEN current_stock >= ' . $quantity . ' THEN current_stock - ' . $quantity . ' ELSE 0 END'),
             'num_of_sale' => DB::raw('num_of_sale + ' . $quantity),
         ]);
+        app()->forgetInstance('kirb_single_product_' . $product->id);
 
         return true;
     }

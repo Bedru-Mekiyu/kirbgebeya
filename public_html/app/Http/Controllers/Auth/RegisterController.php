@@ -102,9 +102,10 @@ class RegisterController extends Controller
             }
         }
         
-        if(session('temp_user_id') != null){
-            if(auth()->user()->user_type == 'customer'){
-                Cart::where('temp_user_id', session('temp_user_id'))
+        $tempUserId = session('temp_user_id');
+        if ($tempUserId != null) {
+            if (auth()->user()->user_type == 'customer') {
+                Cart::where('temp_user_id', $tempUserId)
                 ->update(
                     [
                         'user_id' => auth()->user()->id,
@@ -113,7 +114,10 @@ class RegisterController extends Controller
                 );
             }
             else {
-                Cart::where('temp_user_id', session('temp_user_id'))->delete();
+                Cart::where('temp_user_id', $tempUserId)->delete();
+            }
+            if (function_exists('forget_user_cart_cache')) {
+                forget_user_cart_cache(auth()->id(), $tempUserId);
             }
             Session::forget('temp_user_id');
         }
@@ -150,7 +154,7 @@ class RegisterController extends Controller
         $this->guard()->login($user);
 
         if($user->email != null){
-            if(BusinessSetting::where('type', 'email_verification')->first()->value != 1){
+            if(get_setting('email_verification') != 1){
                 $user->email_verified_at = date('Y-m-d H:m:s');
                 $user->save();
                 offerUserWelcomeCoupon();

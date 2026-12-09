@@ -16,6 +16,7 @@ class Product extends Model
     protected static function booted()
     {
         $flush = function (Product $product) {
+            app()->forgetInstance('kirb_single_product_' . $product->id);
             Cache::forget('featured_products');
             Cache::forget('newest_products');
             Cache::forget('home_recommended_products');

@@ -17,21 +17,23 @@ class CartController extends Controller
     {
         if (auth()->user() != null) {
             $user_id = Auth::user()->id;
-            if ($request->session()->get('temp_user_id')) {
-                Cart::where('temp_user_id', $request->session()->get('temp_user_id'))
+            $tempUserId = $request->session()->get('temp_user_id');
+            if ($tempUserId) {
+                Cart::where('temp_user_id', $tempUserId)
                     ->update(
                         [
                             'user_id' => $user_id,
                             'temp_user_id' => null
                         ]
                     );
-
+                if (function_exists('forget_user_cart_cache')) {
+                    forget_user_cart_cache($user_id, $tempUserId);
+                }
                 Session::forget('temp_user_id');
             }
-            $carts = Cart::with(['product', 'product.thumbnail'])->where('user_id', $user_id)->get();
+            $carts = get_user_cart();
         } else {
-            $temp_user_id = $request->session()->get('temp_user_id');
-            $carts = ($temp_user_id != null) ? Cart::with(['product', 'product.thumbnail'])->where('temp_user_id', $temp_user_id)->get() : [];
+            $carts = get_user_cart();
         }
 
         return view('frontend.view_cart', compact('carts'));
@@ -39,7 +41,7 @@ class CartController extends Controller
 
     public function showCartModal(Request $request)
     {
-        $product = Product::with(['stocks', 'stocks.wholesalePrices', 'taxes', 'thumbnail'])->find($request->id);
+        $product = Product::with(kirb_product_cart_relations())->find($request->id);
         return view('frontend.'.get_setting('homepage_select').'.partials.addToCart', compact('product'));
     }
 
@@ -52,23 +54,14 @@ class CartController extends Controller
     public function addToCart(Request $request)
     {
         $authUser = auth()->user();
-        if($authUser != null) {
-            $user_id = $authUser->id;
-            $data['user_id'] = $user_id;
-            $carts = Cart::with('product')->where('user_id', $user_id)->get();
-        } else {
-            if($request->session()->get('temp_user_id')) {
-                $temp_user_id = $request->session()->get('temp_user_id');
-            } else {
-                $temp_user_id = bin2hex(random_bytes(10));
-                $request->session()->put('temp_user_id', $temp_user_id);
-            }
-            $data['temp_user_id'] = $temp_user_id;
-            $carts = Cart::with('product')->where('temp_user_id', $temp_user_id)->get();
+        if ($authUser == null && !$request->session()->get('temp_user_id')) {
+            $request->session()->put('temp_user_id', bin2hex(random_bytes(10)));
         }
-        
-        $check_auction_in_cart = CartUtility::check_auction_in_cart($carts);
-        $product = Product::with(['stocks', 'stocks.wholesalePrices', 'taxes'])->find($request->id);
+
+        $check_auction_in_cart = addon_is_activated('auction')
+            ? CartUtility::check_auction_in_cart(get_user_cart())
+            : false;
+        $product = Product::with(kirb_product_cart_relations('', false))->find($request->id);
         $carts = array();
         if ($product == null) {
             return array(
@@ -151,15 +144,8 @@ class CartController extends Controller
         $tax = CartUtility::tax_calculation($product, $price);
         
         CartUtility::save_cart_data($cart, $product, $price, $tax, $quantity);
-        
-        if($authUser != null) {
-            $user_id = $authUser->id;
-            $carts = Cart::with(['product', 'product.thumbnail'])->where('user_id', $user_id)->get();
-        } else {
-            $temp_user_id = $request->session()->get('temp_user_id');
-            $carts = Cart::with(['product', 'product.thumbnail'])->where('temp_user_id', $temp_user_id)->get();
-        }
-        
+        $carts = get_user_cart();
+
         return array(
             'status' => 1,
             'cart_count' => count($carts),
@@ -173,14 +159,15 @@ class CartController extends Controller
     {
         $authUser = auth()->user();
         if ($authUser != null) {
-            Cart::where('id', $request->id)->where('user_id', $authUser->id)->delete();
-            $user_id = $authUser->id;
-            $carts = Cart::with(['product', 'product.thumbnail'])->where('user_id', $user_id)->get();
+            $cart = Cart::where('id', $request->id)->where('user_id', $authUser->id)->first();
         } else {
             $temp_user_id = $request->session()->get('temp_user_id');
-            Cart::where('id', $request->id)->where('temp_user_id', $temp_user_id)->delete();
-            $carts = Cart::with(['product', 'product.thumbnail'])->where('temp_user_id', $temp_user_id)->get();
+            $cart = $temp_user_id ? Cart::where('id', $request->id)->where('temp_user_id', $temp_user_id)->first() : null;
         }
+        if ($cart) {
+            $cart->delete();
+        }
+        $carts = get_user_cart();
 
         return array(
             'cart_count' => count($carts),
@@ -201,7 +188,7 @@ class CartController extends Controller
         }
 
         if ($cartItem['id'] == $request->id) {
-            $product = Product::with(['stocks', 'stocks.wholesalePrices', 'taxes'])->find($cartItem['product_id']);
+            $product = Product::with(kirb_product_cart_relations('', false))->find($cartItem['product_id']);
             $product_stock = $product ? $product->stocks->where('variant', $cartItem['variation'])->first() : null;
             if ($product && $product_stock) {
                 $quantity = $product_stock->qty;
@@ -245,13 +232,7 @@ class CartController extends Controller
             }
         }
 
-        if (auth()->user() != null) {
-            $user_id = Auth::user()->id;
-            $carts = Cart::with(['product', 'product.thumbnail'])->where('user_id', $user_id)->get();
-        } else {
-            $temp_user_id = $request->session()->get('temp_user_id');
-            $carts = Cart::with(['product', 'product.thumbnail'])->where('temp_user_id', $temp_user_id)->get();
-        }
+        $carts = get_user_cart();
 
         return array(
             'cart_count' => count($carts),

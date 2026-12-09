@@ -102,13 +102,17 @@ class LoginController extends Controller
             auth()->login($existing_or_new_user, true);
         }
 
-        if (session('temp_user_id') != null) {
+        $tempUserId = session('temp_user_id');
+        if ($tempUserId != null) {
             Cart::where('user_id', auth()->user()->id)->delete(); // If previous data is available for this user, delete first
-            Cart::where('temp_user_id', session('temp_user_id'))
+            Cart::where('temp_user_id', $tempUserId)
                 ->update([
                     'user_id' => auth()->user()->id,
                     'temp_user_id' => null
                 ]);
+            if (function_exists('forget_user_cart_cache')) {
+                forget_user_cart_cache(auth()->id(), $tempUserId);
+            }
 
             Session::forget('temp_user_id');
         }
@@ -180,15 +184,19 @@ class LoginController extends Controller
             }
         }
 
-        if (session('temp_user_id') != null) {
+        $tempUserId = session('temp_user_id');
+        if ($tempUserId != null) {
             // Deleting cart data if the user has already cart data.
             Cart::where('user_id', auth()->user()->id)->delete();
 
-            Cart::where('temp_user_id', session('temp_user_id'))
+            Cart::where('temp_user_id', $tempUserId)
                 ->update([
                     'user_id' => auth()->user()->id,
                     'temp_user_id' => null
                 ]);
+            if (function_exists('forget_user_cart_cache')) {
+                forget_user_cart_cache(auth()->id(), $tempUserId);
+            }
 
             Session::forget('temp_user_id');
         }
@@ -255,9 +263,10 @@ class LoginController extends Controller
      */
     public function authenticated()
     {
-        if (session('temp_user_id') != null) {
+        $tempUserId = session('temp_user_id');
+        if ($tempUserId != null) {
             if(auth()->user()->user_type == 'customer'){
-                Cart::where('temp_user_id', session('temp_user_id'))
+                Cart::where('temp_user_id', $tempUserId)
                 ->update(
                     [
                         'user_id' => auth()->user()->id,
@@ -266,7 +275,10 @@ class LoginController extends Controller
                 );
             }
             else {
-                Cart::where('temp_user_id', session('temp_user_id'))->delete();
+                Cart::where('temp_user_id', $tempUserId)->delete();
+            }
+            if (function_exists('forget_user_cart_cache')) {
+                forget_user_cart_cache(auth()->id(), $tempUserId);
             }
             Session::forget('temp_user_id');
         }

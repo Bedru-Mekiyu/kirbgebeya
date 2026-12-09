@@ -25,4 +25,16 @@ class Cart extends Model
     {
         return $this->belongsTo(Address::class);
     }
+
+    protected static function booted()
+    {
+        $flush = function (Cart $cart) {
+            if (function_exists('forget_user_cart_cache')) {
+                forget_user_cart_cache($cart->user_id, $cart->temp_user_id);
+            }
+        };
+
+        static::saved($flush);
+        static::deleted($flush);
+    }
 }

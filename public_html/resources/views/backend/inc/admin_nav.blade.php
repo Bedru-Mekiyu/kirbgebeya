@@ -127,7 +127,7 @@
                                         </g>
                                     </svg>
                                 </div>
-                                @if (Auth::user()->unreadNotifications->count() > 0)
+                                @if (Auth::user()->unreadNotifications()->exists())
                                     <span class="badge badge-sm badge-dot badge-circle badge-danger position-absolute absolute-top-right"></span>
                                 @endif
                             </span>
@@ -151,17 +151,14 @@
                                 </li>
                             </ul>
                             <div class="tab-content c-scrollbar-light overflow-auto" style="height: 75vh; max-height: 400px; overflow-y: auto;">
-                                @php
-                                    $unreadNotifications = auth()->user()->unreadNotifications();
-                                @endphp
                                 <div class="tab-pane active" id="orders-notifications" role="tabpanel">
-                                    <x-notification :notifications="$unreadNotifications->where('type', 'App\Notifications\OrderNotification')->take(20)->get()" />
+                                    <x-notification :notifications="auth()->user()->unreadNotifications()->where('type', 'App\Notifications\OrderNotification')->take(20)->get()" />
                                 </div>
                                 <div class="tab-pane" id="sellers-notifications" role="tabpanel">
-                                    <x-notification :notifications="$unreadNotifications->where('type', 'like', '%shop%')->take(20)->get()" />
+                                    <x-notification :notifications="auth()->user()->unreadNotifications()->where('type', 'like', '%shop%')->take(20)->get()" />
                                 </div>
                                 <div class="tab-pane" id="payouts-notifications" role="tabpanel">
-                                    <x-notification :notifications="$unreadNotifications->where('type', 'App\Notifications\PayoutNotification')->take(20)->get()" />
+                                    <x-notification :notifications="auth()->user()->unreadNotifications()->where('type', 'App\Notifications\PayoutNotification')->take(20)->get()" />
                                 </div>
                             </div>
                         </div>

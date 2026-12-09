@@ -159,9 +159,12 @@
                                                     d="M8.333,16A3.34,3.34,0,0,0,11,14.667H5.666A3.34,3.34,0,0,0,8.333,16ZM15.06,9.78a2.457,2.457,0,0,1-.727-1.747V6a6,6,0,1,0-12,0V8.033A2.457,2.457,0,0,1,1.606,9.78,2.083,2.083,0,0,0,3.08,13.333H13.586A2.083,2.083,0,0,0,15.06,9.78Z"
                                                     transform="translate(-0.999)" fill="#91919b" />
                                             </svg>
-                                            @if (Auth::check() && count($user->unreadNotifications) > 0)
+                                            @php
+                                                $navUnreadSummary = Auth::check() ? get_user_unread_notifications_summary(10) : ['count' => 0, 'items' => collect()];
+                                            @endphp
+                                            @if ($navUnreadSummary['count'] > 0)
                                                 <span
-                                                    class="badge badge-primary badge-inline badge-pill absolute-top-right--10px">{{ count($user->unreadNotifications) }}</span>
+                                                    class="badge badge-primary badge-inline badge-pill absolute-top-right--10px">{{ $navUnreadSummary['count'] }}</span>
                                             @endif
                                         </span>
                                 </a>
@@ -173,7 +176,7 @@
                                         </div>
                                         <div class="px-3 c-scrollbar-light overflow-auto " style="max-height:300px;">
                                             <ul class="list-group list-group-flush">
-                                                @forelse($user->unreadNotifications as $notification)
+                                                @forelse($navUnreadSummary['items'] as $notification)
                                                     <li class="list-group-item">
                                                         @if ($notification->type == 'App\Notifications\OrderNotification')
                                                             @if ($user->user_type == 'customer')

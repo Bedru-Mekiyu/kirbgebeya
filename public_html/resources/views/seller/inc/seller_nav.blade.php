@@ -37,7 +37,7 @@
                         <span class="btn btn-icon p-0 d-flex justify-content-center align-items-center">
                             <span class="d-flex align-items-center position-relative">
                                 <i class="las la-bell fs-24"></i>
-                                @if(Auth::user()->unreadNotifications->count() > 0)
+                                @if(Auth::user()->unreadNotifications()->exists())
                                     <span class="badge badge-sm badge-dot badge-circle badge-primary position-absolute absolute-top-right"></span>
                                 @endif
                             </span>

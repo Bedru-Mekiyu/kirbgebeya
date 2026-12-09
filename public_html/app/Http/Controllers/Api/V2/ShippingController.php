@@ -23,26 +23,28 @@ class ShippingController extends Controller
         $actor         = $this->resolveCartActor($request);
         $userId        = $actor['user_id'];
         $tempUserId    = $actor['temp_user_id'];
-        $main_carts    = ($userId != null) ? Cart::where('user_id', $userId)->get() : Cart::where('temp_user_id', $tempUserId)->get();
+        $cartRelations = kirb_product_cart_relations('product.', false);
+        $main_carts    = ($userId != null)
+            ? Cart::with($cartRelations)->where('user_id', $userId)->get()
+            : ($tempUserId != null ? Cart::with($cartRelations)->where('temp_user_id', $tempUserId)->get() : collect());
+        $cartsByOwner  = $main_carts->groupBy('owner_id');
+        $mainIndexById = [];
+        foreach ($main_carts as $idx => $item) {
+            $mainIndexById[$item->id] = $idx;
+        }
+
         $shipping_info = null;
-        foreach ($request->seller_list as $key => $seller) {
-            $seller['shipping_cost'] = 0;
+        if ($userId != null && $main_carts->isNotEmpty()) {
+            $address = Address::where('id', $main_carts->first()->address_id)->first();
+            $shipping_info['country_id'] = optional($address)->country_id;
+            $shipping_info['city_id'] = optional($address)->city_id;
+        } elseif ($tempUserId != null) {
+            $shipping_info['country_id'] = $request->country_id;
+            $shipping_info['city_id'] = $request->city_id;
+        }
 
-            $cartItems = ($userId != null) ? Cart::where('user_id', $userId) : Cart::where('temp_user_id', $tempUserId);
-            $carts = $cartItems->where("owner_id", $seller['seller_id'])->get();
-
-            // Logged In User shipping info
-            if($userId != null){
-                $address = Address::where('id', $carts[0]['address_id'])->first();
-                $shipping_info['country_id'] = $address->country_id;
-                $shipping_info['city_id'] = $address->city_id;
-            }
-            
-            // Guest User Shipping info 
-            elseif($tempUserId != null){
-                $shipping_info['country_id'] = $request->country_id;
-                $shipping_info['city_id'] = $request->city_id;
-            }
+        foreach ($request->seller_list as $seller) {
+            $carts = $cartsByOwner->get($seller['seller_id'], collect())->values();
 
             foreach ($carts as $key => $cartItem) {
                 $cartItem['shipping_cost'] = 0;
@@ -54,7 +56,8 @@ class ShippingController extends Controller
                     $cartItem['shipping_type'] = 'home_delivery';
                     $cartItem['pickup_point'] = 0;
 
-                    $cartItem['shipping_cost'] = getShippingCost($main_carts, $key, $shipping_info);
+                    $mainIdx = $mainIndexById[$cartItem->id] ?? $key;
+                    $cartItem['shipping_cost'] = getShippingCost($main_carts, $mainIdx, $shipping_info);
                 } else if ($seller['shipping_type'] == 'carrier') {
                     $cartItem['shipping_type'] = 'carrier';
                     $cartItem['pickup_point'] = 0;
@@ -67,7 +70,7 @@ class ShippingController extends Controller
         }
 
         //Total shipping cost $calculate_shipping
-        $total_shipping_cost = $cartItems->sum('shipping_cost');
+        $total_shipping_cost = $main_carts->sum('shipping_cost');
         return response()->json(['result' => true, 'shipping_type' => get_setting('shipping_type'), 'value' => convert_price($total_shipping_cost), 'value_string' => format_price(convert_price($total_shipping_cost))], 200);
     }
 
@@ -77,65 +80,58 @@ class ShippingController extends Controller
         $actor         = $this->resolveCartActor($request);
         $userId        = $actor['user_id'];
         $tempUserId    = $actor['temp_user_id'];
-        
-        $cartItems  = ($userId != null) ? Cart::where('user_id', $userId) : Cart::where('temp_user_id', $tempUserId); 
-        
-        // Logged In User shipping info
-        if($userId != null){
-            $cart =  Cart::where('user_id', $userId)->first();
-            $address = Address::where('id', $cart->address_id)->first();
-            $shipping_info['country_id'] = $address->country_id;
-            $shipping_info['city_id'] = $address->city_id;
-        }
-        
-        // Guest User Shipping info 
-        elseif($tempUserId != null){
+        $cartRelations = kirb_product_cart_relations('product.');
+        $allCarts      = ($userId != null)
+            ? Cart::with($cartRelations)->where('user_id', $userId)->get()
+            : ($tempUserId != null ? Cart::with($cartRelations)->where('temp_user_id', $tempUserId)->get() : collect());
+
+        $shipping_info = [];
+        if ($userId != null && $allCarts->isNotEmpty()) {
+            $address = Address::where('id', $allCarts->first()->address_id)->first();
+            $shipping_info['country_id'] = optional($address)->country_id;
+            $shipping_info['city_id'] = optional($address)->city_id;
+        } elseif ($tempUserId != null) {
             $shipping_info['country_id'] = $request->country_id;
             $shipping_info['city_id'] = $request->city_id;
         }
 
-        $owner_ids = $cartItems->select('owner_id')->groupBy('owner_id')->pluck('owner_id')->toArray();
         $shops = [];
-        if (!empty($owner_ids)) {
-            foreach ($owner_ids as $owner_id) {
-                $shop = array();
-                $cartItems  = ($userId != null) ? Cart::where('user_id', $userId) : Cart::where('temp_user_id', $tempUserId); 
+        if ($allCarts->isNotEmpty()) {
+            $groupedByOwner = $allCarts->groupBy('owner_id');
+            $shopsByUserId = Shop::whereIn('user_id', $groupedByOwner->keys()->all())
+                ->get()
+                ->keyBy('user_id');
+            $pickupPointList = get_setting('pickup_point') == 1
+                ? PickupPointResource::collection(PickupPoint::where('pick_up_status', '=', 1)->get())
+                : [];
 
-                $shop_items_raw_data = $cartItems->where('owner_id', $owner_id)->get()->toArray();
-                $shop_items_data = array();
-                if (!empty($shop_items_raw_data)) {
-                    foreach ($shop_items_raw_data as $shop_items_raw_data_item) {
-                        $product = Product::where('id', $shop_items_raw_data_item["product_id"])->first();
-                        $shop_items_data_item["id"] = intval($shop_items_raw_data_item["id"]);
-                        $shop_items_data_item["owner_id"] = intval($shop_items_raw_data_item["owner_id"]);
-                        $shop_items_data_item["user_id"] = intval($shop_items_raw_data_item["user_id"]);
-                        $shop_items_data_item["temp_user_id"] = intval($shop_items_raw_data_item["temp_user_id"]);
-                        $shop_items_data_item["product_id"] = intval($shop_items_raw_data_item["product_id"]);
-                        $shop_items_data_item["product_name"] = $product->getTranslation('name');
-                        $shop_items_data_item["product_thumbnail_image"] = uploaded_asset($product->thumbnail_img);
-                        $shop_items_data_item["product_is_digital"] = $product->digital == 1;
-                        $shop_items_data[] = $shop_items_data_item;
+            foreach ($groupedByOwner as $owner_id => $ownerCarts) {
+                $shop_items_data = [];
+                foreach ($ownerCarts as $cartItem) {
+                    $product = $cartItem->product;
+                    if (!$product) {
+                        continue;
                     }
+                    $rawItem = $cartItem->toArray();
+                    $rawItem["id"] = intval($rawItem["id"]);
+                    $rawItem["owner_id"] = intval($rawItem["owner_id"]);
+                    $rawItem["user_id"] = intval($rawItem["user_id"]);
+                    $rawItem["temp_user_id"] = intval($rawItem["temp_user_id"]);
+                    $rawItem["product_id"] = intval($rawItem["product_id"]);
+                    $rawItem["product_name"] = $product->getTranslation('name');
+                    $rawItem["product_thumbnail_image"] = uploaded_asset($product->thumbnail_img);
+                    $rawItem["product_is_digital"] = $product->digital == 1;
+                    $shop_items_data[] = $rawItem;
                 }
 
-                $shop_data = Shop::where('user_id', $owner_id)->first();
-
-                if ($shop_data) {
-                    $shop['name'] = $shop_data->name;
-                    $shop['owner_id'] = (int) $owner_id;
-                    $shop['cart_items'] = $shop_items_data;
-                } else {
-                    $shop['name'] = "Inhouse";
-                    $shop['owner_id'] = (int) $owner_id;
-                    $shop['cart_items'] = $shop_items_data;
-                }
-                $shop['carriers'] = seller_base_carrier_list($owner_id, $userId, $tempUserId, $shipping_info);
-                $shop['pickup_points'] = [];
-                if (get_setting('pickup_point') == 1) {
-                    $pickup_point_list = PickupPoint::where('pick_up_status', '=', 1)->get();
-                    $shop['pickup_points']  = PickupPointResource::collection($pickup_point_list);
-                }
-                $shops[] = $shop;
+                $shop_data = $shopsByUserId->get($owner_id);
+                $shops[] = [
+                    'name' => $shop_data ? $shop_data->name : "Inhouse",
+                    'owner_id' => (int) $owner_id,
+                    'cart_items' => $shop_items_data,
+                    'carriers' => seller_base_carrier_list($owner_id, $userId, $tempUserId, $shipping_info, $allCarts),
+                    'pickup_points' => $pickupPointList,
+                ];
             }
         }
         return response()->json($shops);

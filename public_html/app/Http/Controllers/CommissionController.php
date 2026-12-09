@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CommissionHistory;
 use App\Models\Order;
+use App\Models\OrderDetail;
 use Illuminate\Http\Request;
 use App\Models\SellerWithdrawRequest;
 use App\Models\Payment;
@@ -44,11 +45,10 @@ class CommissionController extends Controller
             $payment_data = $request->session()->get('payment_data');
 
             $shop = Shop::findOrFail($payment_data['shop_id']);
-            $shop->admin_to_pay = $shop->admin_to_pay + $payment_data['amount'];
-            $shop->save();
+            Shop::where('id', $shop->id)->increment('admin_to_pay', (float) $payment_data['amount']);
 
             $payment = new Payment;
-            $payment->seller_id = $shop->user->id;
+            $payment->seller_id = $shop->user_id;
             $payment->amount = $payment_data['amount'];
             $payment->payment_method = 'Seller paid to admin';
             $payment->txn_code = $payment_data['txn_code'];
@@ -63,11 +63,10 @@ class CommissionController extends Controller
     //redirects to this method after successfull seller payment
     public function seller_payment_done($payment_data, $payment_details){
         $shop = Shop::findOrFail($payment_data['shop_id']);
-        $shop->admin_to_pay = $shop->admin_to_pay - $payment_data['amount'];
-        $shop->save();
+        Shop::where('id', $shop->id)->decrement('admin_to_pay', (float) $payment_data['amount']);
 
         $payment = new Payment;
-        $payment->seller_id = $shop->user->id;
+        $payment->seller_id = $shop->user_id;
         $payment->amount = $payment_data['amount'];
         $payment->payment_method = $payment_data['payment_method'];
         $payment->txn_code = $payment_data['txn_code'];
@@ -81,7 +80,9 @@ class CommissionController extends Controller
             $seller_withdraw_request->save();
         }
 
-        $users = User::findMany([$shop->user->id, User::where('user_type', 'admin')->first()->id]);
+        $admin = get_admin();
+        $recipientIds = array_values(array_unique(array_filter([$shop->user_id, $admin ? $admin->id : null])));
+        $users = empty($recipientIds) ? collect() : User::findMany($recipientIds);
         Notification::send($users, new PayoutNotification($shop->user, $payment_data['amount'], 'paid'));
 
         Session::forget('payment_data');
@@ -98,68 +99,114 @@ class CommissionController extends Controller
     }
 
     /**
-     * Record seller earnings and commission history for a single order detail when product/seller exist.
+     * Compute seller earning, admin commission, and shop balance delta for a single order detail.
      */
-    private function processOrderDetailCommission($orderDetail, Order $order, bool $isCod): void
-    {
-        $orderDetail->payment_status = 'paid';
-        $orderDetail->save();
-
+    private function computeOrderDetailCommission(
+        $orderDetail,
+        bool $isCod,
+        bool $vendorCommissionActive,
+        bool $categoryWiseCommission,
+        float $defaultVendorCommission,
+        bool $manageByAdmin
+    ): ?array {
         $product = $orderDetail->product;
         $owner = $product ? $product->user : null;
         if (!$product || !$owner) {
-            return;
+            return null;
         }
 
         $commission_percentage = 0;
-        if (get_setting('vendor_commission_activation')) {
-            if (get_setting('category_wise_commission') && $product->main_category) {
+        if ($vendorCommissionActive) {
+            if ($categoryWiseCommission && $product->main_category) {
                 $commission_percentage = $product->main_category->commision_rate;
             } elseif ($owner->user_type == 'seller') {
-                $commission_percentage = get_setting('vendor_commission');
+                $commission_percentage = $defaultVendorCommission;
             }
         }
 
         if ($owner->user_type != 'seller' || !$owner->shop) {
-            return;
+            return null;
         }
 
-        $seller = $owner->shop;
         $admin_commission = ($orderDetail->price * $commission_percentage) / 100;
-
-        if (get_setting('product_manage_by_admin') == 1) {
+        if ($manageByAdmin) {
             $seller_earning = ($orderDetail->tax + $orderDetail->price) - $admin_commission;
-            $seller->admin_to_pay += $seller_earning;
+            $delta = $seller_earning;
         } elseif ($isCod) {
             $seller_earning = ($orderDetail->tax + $orderDetail->shipping_cost + $orderDetail->price) - $admin_commission;
-            $seller->admin_to_pay -= $admin_commission;
+            $delta = -$admin_commission;
         } else {
             $seller_earning = ($orderDetail->tax + $orderDetail->shipping_cost + $orderDetail->price) - $admin_commission;
-            $seller->admin_to_pay += $seller_earning;
+            $delta = $seller_earning;
         }
 
-        $seller->save();
-
-        $commission_history = new CommissionHistory;
-        $commission_history->order_id = $order->id;
-        $commission_history->order_detail_id = $orderDetail->id;
-        $commission_history->seller_id = $orderDetail->seller_id;
-        $commission_history->admin_commission = $admin_commission;
-        $commission_history->seller_earning = $seller_earning;
-        $commission_history->save();
+        return [
+            'shop_id' => $owner->shop->id,
+            'delta' => (float) $delta,
+            'admin_commission' => $admin_commission,
+            'seller_earning' => $seller_earning,
+        ];
     }
 
     //calculate seller commission after payment
-    public function calculateCommission($order){
+    public function calculateCommission($order)
+    {
+        $order->loadMissing(['orderDetails.product.main_category', 'orderDetails.product.user.shop', 'shop']);
         $isCod = $order->payment_type == 'cash_on_delivery';
+        $vendorCommissionActive = (bool) get_setting('vendor_commission_activation');
+        $categoryWiseCommission = (bool) get_setting('category_wise_commission');
+        $defaultVendorCommission = (float) get_setting('vendor_commission');
+        $manageByAdmin = (int) get_setting('product_manage_by_admin') === 1;
+
+        $shopDeltas = [];
+        $historyRows = [];
+        $now = now();
+
         foreach ($order->orderDetails as $orderDetail) {
-            $this->processOrderDetailCommission($orderDetail, $order, $isCod);
+            $orderDetail->payment_status = 'paid';
+            $entry = $this->computeOrderDetailCommission(
+                $orderDetail,
+                $isCod,
+                $vendorCommissionActive,
+                $categoryWiseCommission,
+                $defaultVendorCommission,
+                $manageByAdmin
+            );
+            if ($entry === null) {
+                continue;
+            }
+
+            $shopDeltas[$entry['shop_id']] = ($shopDeltas[$entry['shop_id']] ?? 0.0) + $entry['delta'];
+            $historyRows[] = [
+                'order_id' => $order->id,
+                'order_detail_id' => $orderDetail->id,
+                'seller_id' => $orderDetail->seller_id,
+                'admin_commission' => $entry['admin_commission'],
+                'seller_earning' => $entry['seller_earning'],
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
         }
 
-        if (!$isCod && $order->shop != null) {
-            $shop = $order->shop;
-            $shop->admin_to_pay -= $order->coupon_discount;
-            $shop->save();
+        if ($order->orderDetails->isNotEmpty()) {
+            OrderDetail::where('order_id', $order->id)->update(['payment_status' => 'paid']);
+        }
+
+        if (!empty($historyRows)) {
+            CommissionHistory::insert($historyRows);
+        }
+
+        if (!$isCod && $order->shop != null && (float) $order->coupon_discount != 0.0) {
+            $shopDeltas[$order->shop->id] = ($shopDeltas[$order->shop->id] ?? 0.0) - (float) $order->coupon_discount;
+        }
+
+        ksort($shopDeltas, SORT_NUMERIC);
+        foreach ($shopDeltas as $shopId => $delta) {
+            if ($delta > 0) {
+                Shop::where('id', $shopId)->increment('admin_to_pay', $delta);
+            } elseif ($delta < 0) {
+                Shop::where('id', $shopId)->decrement('admin_to_pay', abs($delta));
+            }
         }
     }
 }

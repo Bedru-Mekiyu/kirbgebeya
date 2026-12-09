@@ -13,12 +13,12 @@ use Illuminate\Http\Request;
 class CartController extends Controller
 {
     public function summary(Request $request)
-    {   
+    {
         $actor = $this->resolveCartActor($request);
-        $user  = $actor['user_id'] !== null ? User::find($actor['user_id']) : null;
-        $items = ($user != null) ? 
-                Cart::where('user_id', $user->id)->get() : 
-                ($actor['temp_user_id'] !== null ? Cart::where('temp_user_id', $actor['temp_user_id'])->get() : collect());
+        $cartRelations = kirb_product_cart_relations('product.', false);
+        $items = ($actor['user_id'] !== null)
+            ? Cart::with($cartRelations)->where('user_id', $actor['user_id'])->get()
+            : ($actor['temp_user_id'] !== null ? Cart::with($cartRelations)->where('temp_user_id', $actor['temp_user_id'])->get() : collect());
 
         if ($items->isEmpty()) {
             return response()->json([
@@ -33,11 +33,13 @@ class CartController extends Controller
             ]);
         }
 
-        $sum = 0.00;
         $subtotal = 0.00;
         $tax = 0.00;
         foreach ($items as $cartItem) {
-            $product = Product::find($cartItem['product_id']);
+            $product = $cartItem->product;
+            if (!$product) {
+                continue;
+            }
             $subtotal += cart_product_price($cartItem, $product, false, false) * $cartItem['quantity'];
             $tax += cart_product_tax($cartItem, $product, false) * $cartItem['quantity'];
         }
@@ -63,82 +65,80 @@ class CartController extends Controller
         $actor = $this->resolveCartActor($request);
         $user_id = $actor['user_id'];
         $temp_user_id = $actor['temp_user_id'];
-        $items  = ($user_id != null) ?
-                    Cart::where('user_id', $user_id)->get() : 
-                    ($temp_user_id != null ? Cart::where('temp_user_id', $temp_user_id)->get() : [] );
+        $count = ($user_id != null)
+            ? Cart::where('user_id', $user_id)->count()
+            : ($temp_user_id != null ? Cart::where('temp_user_id', $temp_user_id)->count() : 0);
 
         return response()->json([
-            'count' => sizeof($items),
+            'count' => $count,
             'status' => true,
         ]);
     }
 
     public function getList(Request $request)
-    {   
+    {
         $actor = $this->resolveCartActor($request);
         $user_id = $actor['user_id'];
         $temp_user_id = $actor['temp_user_id'];
-        
-        $owner_ids = ($user_id != null) ?
-            Cart::where('user_id', $user_id)->select('owner_id')->groupBy('owner_id')->pluck('owner_id')->toArray() : 
-            ($temp_user_id != null ? Cart::where('temp_user_id', $temp_user_id)->select('owner_id')->groupBy('owner_id')->pluck('owner_id')->toArray() : [] );
 
+        $cartRelations = kirb_product_cart_relations('product.');
+        $allCarts = ($user_id != null)
+            ? Cart::with($cartRelations)->where('user_id', $user_id)->get()
+            : ($temp_user_id != null ? Cart::with($cartRelations)->where('temp_user_id', $temp_user_id)->get() : collect());
 
         $currency_symbol = currency_symbol();
         $shops = [];
-        $sub_total = 0.00;
         $grand_total = 0.00;
-        if (!empty($owner_ids)) {
-            foreach ($owner_ids as $owner_id) {
-                $shop = array();
-                $shop_items_raw_data = ($user_id != null) ?
-                    Cart::where('user_id', $user_id)->where('owner_id', $owner_id)->get()->toArray() : 
-                    ($temp_user_id != null ? Cart::where('temp_user_id', $temp_user_id)->where('owner_id', $owner_id)->get()->toArray() : [] );
-                $shop_items_data = array();
-                if (!empty($shop_items_raw_data)) {
-                    foreach ($shop_items_raw_data as $shop_items_raw_data_item) {
-                        $product = Product::where('id', $shop_items_raw_data_item["product_id"])->first();
-                        $price = cart_product_price($shop_items_raw_data_item, $product, false, false) * intval($shop_items_raw_data_item["quantity"]);
-                        $tax = cart_product_tax($shop_items_raw_data_item, $product, false);
-                        $shop_items_data_item["id"] = intval($shop_items_raw_data_item["id"]);
-                        $shop_items_data_item["owner_id"] = intval($shop_items_raw_data_item["owner_id"]);
-                        $shop_items_data_item["user_id"] = intval($shop_items_raw_data_item["user_id"]);
-                        $shop_items_data_item["product_id"] = intval($shop_items_raw_data_item["product_id"]);
-                        $shop_items_data_item["product_name"] = $product->getTranslation('name');
-                        $shop_items_data_item["auction_product"] = $product->auction_product;
-                        $shop_items_data_item["product_thumbnail_image"] = uploaded_asset($product->thumbnail_img);
-                        $shop_items_data_item["variation"] = $shop_items_raw_data_item["variation"];
-                        $shop_items_data_item["price"] = (float) cart_product_price($shop_items_raw_data_item, $product, false, false);
-                        $shop_items_data_item["currency_symbol"] = $currency_symbol;
-                        $shop_items_data_item["tax"] = (float) cart_product_tax($shop_items_raw_data_item, $product, false);
-                        $shop_items_data_item["price"] = single_price($price);
-                        $shop_items_data_item["currency_symbol"] = $currency_symbol;
-                        $shop_items_data_item["tax"] = single_price($tax);
-                        $shop_items_data_item["shipping_cost"] = (float) $shop_items_raw_data_item["shipping_cost"];
-                        $shop_items_data_item["quantity"] = intval($shop_items_raw_data_item["quantity"]);
-                        $shop_items_data_item["lower_limit"] = intval($product->min_qty);
-                        $shop_items_data_item["upper_limit"] = intval($product->stocks->where('variant', $shop_items_raw_data_item['variation'])->first()->qty);
 
-                        $sub_total += $price + $tax;
-                        $shop_items_data[] = $shop_items_data_item;
+        if ($allCarts->isNotEmpty()) {
+            $groupedByOwner = $allCarts->groupBy('owner_id');
+            $shopsByUserId = Shop::whereIn('user_id', $groupedByOwner->keys()->all())
+                ->get()
+                ->keyBy('user_id');
+
+            foreach ($groupedByOwner as $owner_id => $ownerCarts) {
+                $sub_total = 0.00;
+                $shop_items_data = [];
+
+                foreach ($ownerCarts as $cartItem) {
+                    $product = $cartItem->product;
+                    if (!$product) {
+                        continue;
                     }
+                    $rawItem = $cartItem->toArray();
+                    $price = cart_product_price($rawItem, $product, false, false) * intval($rawItem["quantity"]);
+                    $tax = cart_product_tax($rawItem, $product, false);
+                    $stockRow = $product->stocks->where('variant', $rawItem['variation'])->first();
+
+                    $shop_items_data_item = $rawItem;
+                    $shop_items_data_item["id"] = intval($rawItem["id"]);
+                    $shop_items_data_item["owner_id"] = intval($rawItem["owner_id"]);
+                    $shop_items_data_item["user_id"] = intval($rawItem["user_id"]);
+                    $shop_items_data_item["product_id"] = intval($rawItem["product_id"]);
+                    $shop_items_data_item["product_name"] = $product->getTranslation('name');
+                    $shop_items_data_item["auction_product"] = $product->auction_product;
+                    $shop_items_data_item["product_thumbnail_image"] = uploaded_asset($product->thumbnail_img);
+                    $shop_items_data_item["variation"] = $rawItem["variation"];
+                    $shop_items_data_item["price"] = single_price($price);
+                    $shop_items_data_item["currency_symbol"] = $currency_symbol;
+                    $shop_items_data_item["tax"] = single_price($tax);
+                    $shop_items_data_item["shipping_cost"] = (float) $rawItem["shipping_cost"];
+                    $shop_items_data_item["quantity"] = intval($rawItem["quantity"]);
+                    $shop_items_data_item["lower_limit"] = intval($product->min_qty);
+                    $shop_items_data_item["upper_limit"] = intval(optional($stockRow)->qty ?? 0);
+
+                    $sub_total += $price + $tax;
+                    $shop_items_data[] = $shop_items_data_item;
                 }
 
                 $grand_total += $sub_total;
-                $shop_data = Shop::where('user_id', $owner_id)->first();
-                if ($shop_data) {
-                    $shop['name'] = translate($shop_data->name);
-                    $shop['owner_id'] = (int) $owner_id;
-                    $shop['sub_total'] = single_price($sub_total);
-                    $shop['cart_items'] = $shop_items_data;
-                } else {
-                    $shop['name'] = translate("Inhouse");
-                    $shop['owner_id'] = (int) $owner_id;
-                    $shop['sub_total'] = single_price($sub_total);
-                    $shop['cart_items'] = $shop_items_data;
-                }
-                $shops[] = $shop;
-                $sub_total = 0.00;
+                $shop_data = $shopsByUserId->get($owner_id);
+                $shops[] = [
+                    'name' => $shop_data ? translate($shop_data->name) : translate("Inhouse"),
+                    'owner_id' => (int) $owner_id,
+                    'sub_total' => single_price($sub_total),
+                    'cart_items' => $shop_items_data,
+                ];
             }
         }
 
@@ -149,22 +149,26 @@ class CartController extends Controller
     }
 
     public function add(Request $request)
-    {   
+    {
         $actor = $this->resolveCartActor($request);
         $user_id = $actor['user_id'];
         $temp_user_id = $actor['temp_user_id'];
-        if($user_id != null) {
-            $carts = Cart::where('user_id', $user_id)->get();
-        }
-        else {
-            if($temp_user_id == null){
-                $temp_user_id = bin2hex(random_bytes(10));
-            }
-            $carts = Cart::where('temp_user_id', $temp_user_id)->get();
+        if ($user_id == null && $temp_user_id == null) {
+            $temp_user_id = bin2hex(random_bytes(10));
         }
 
-        $check_auction_in_cart = CartUtility::check_auction_in_cart($carts);
-        $product = Product::findOrFail($request->id);
+        $auctionActive = addon_is_activated('auction');
+        $check_auction_in_cart = false;
+        $cartsCount = 0;
+        if ($auctionActive) {
+            $carts = ($user_id != null)
+                ? Cart::with('product')->where('user_id', $user_id)->get()
+                : Cart::with('product')->where('temp_user_id', $temp_user_id)->get();
+            $check_auction_in_cart = CartUtility::check_auction_in_cart($carts);
+            $cartsCount = count($carts);
+        }
+
+        $product = Product::with(kirb_product_cart_relations('', false))->findOrFail($request->id);
 
         if ($check_auction_in_cart && $product->auction_product == 0) {
             return response()->json([
@@ -173,7 +177,7 @@ class CartController extends Controller
                 'message' => translate('Remove auction product from cart to add this product.')
             ], 200);
         }
-        if ($check_auction_in_cart == false && count($carts) > 0 && $product->auction_product == 1) {
+        if ($auctionActive && $check_auction_in_cart == false && $cartsCount > 0 && $product->auction_product == 1) {
             return response()->json([
                 'result' => false,
                 'temp_user_id' => $temp_user_id,
@@ -261,7 +265,7 @@ class CartController extends Controller
     public function changeQuantity(Request $request)
     {
         $actor = $this->resolveCartActor($request);
-        $cartQuery = Cart::where('id', $request->id);
+        $cartQuery = Cart::with(kirb_product_cart_relations('product.', false))->where('id', $request->id);
         if ($actor['user_id'] !== null) {
             $cartQuery->where('user_id', $actor['user_id']);
         } elseif ($actor['temp_user_id'] !== null) {
@@ -270,12 +274,13 @@ class CartController extends Controller
             return response()->json(['result' => false, 'message' => translate('Unauthorized action.')], 403);
         }
         $cart = $cartQuery->first();
-        if ($cart != null) {
-            $product = Product::find($cart->product_id);
+        if ($cart != null && $cart->product != null) {
+            $product = $cart->product;
             if ($product->auction_product == 1) {
                 return response()->json(['result' => false, 'message' => translate('Maximum available quantity reached')], 200);
             }
-            if ($cart->product->stocks->where('variant', $cart->variation)->first()->qty >= $request->quantity) {
+            $stockQty = optional($product->stocks->where('variant', $cart->variation)->first())->qty ?? 0;
+            if ($stockQty >= $request->quantity) {
                 $cart->update([
                     'quantity' => $request->quantity
                 ]);
@@ -296,33 +301,36 @@ class CartController extends Controller
             return response()->json(['result' => false, 'message' => translate('Unauthorized action.')], 403);
         }
 
-        $cart_ids = explode(",", $request->cart_ids);
-        $cart_quantities = explode(",", $request->cart_quantities);
+        $cart_ids = array_values(array_filter(explode(",", (string) $request->cart_ids), fn ($id) => $id !== ''));
+        $cart_quantities = explode(",", (string) $request->cart_quantities);
 
         if (!empty($cart_ids)) {
+            $cartQuery = Cart::with(kirb_product_cart_relations('product.', false))->whereIn('id', $cart_ids);
+            if ($actor['user_id'] !== null) {
+                $cartQuery->where('user_id', $actor['user_id']);
+            } else {
+                $cartQuery->whereNull('user_id')->where('temp_user_id', $actor['temp_user_id']);
+            }
+            $cartsById = $cartQuery->get()->keyBy('id');
+
             $i = 0;
             foreach ($cart_ids as $cart_id) {
-                $cartQuery = Cart::where('id', $cart_id);
-                if ($actor['user_id'] !== null) {
-                    $cartQuery->where('user_id', $actor['user_id']);
-                } else {
-                    $cartQuery->whereNull('user_id')->where('temp_user_id', $actor['temp_user_id']);
-                }
-                $cart_item = $cartQuery->first();
-                if (!$cart_item) {
+                $cart_item = $cartsById->get((int) $cart_id);
+                if (!$cart_item || !$cart_item->product) {
                     return response()->json(['result' => false, 'message' => translate('Unauthorized action.')], 403);
                 }
-                $product = Product::where('id', $cart_item->product_id)->first();
+                $product = $cart_item->product;
+                $requestedQty = (int) ($cart_quantities[$i] ?? 0);
 
-                if ($product->min_qty > $cart_quantities[$i]) {
+                if ($product->min_qty > $requestedQty) {
                     return response()->json(['result' => false, 'message' => translate("Minimum") . " {$product->min_qty} " . translate("item(s) should be ordered for") . " {$product->name}"], 200);
                 }
 
-                $stock = $cart_item->product->stocks->where('variant', $cart_item->variation)->first()->qty;
+                $stock = optional($product->stocks->where('variant', $cart_item->variation)->first())->qty ?? 0;
                 $variant_string = $cart_item->variation != null && $cart_item->variation != "" ? " ($cart_item->variation)" : "";
-                if ($stock >= $cart_quantities[$i] || $product->digital == 1) {
+                if ($stock >= $requestedQty || $product->digital == 1) {
                     $cart_item->update([
-                        'quantity' => $cart_quantities[$i]
+                        'quantity' => $requestedQty
                     ]);
                 } else {
                     if ($stock == 0) {

@@ -150,7 +150,11 @@ if (!function_exists('get_cached_products')) {
     function get_cached_products($category_id = null)
     {
         return Cache::remember('products-category-' . $category_id, 86400, function () use ($category_id) {
-            return filter_products(Product::where('category_id', $category_id))->latest()->take(5)->get();
+            return filter_products(
+                Product::query()
+                    ->with(['thumbnail', 'taxes', 'stocks', 'product_translations'])
+                    ->where('category_id', $category_id)
+            )->latest()->take(5)->get();
         });
     }
 }
@@ -922,6 +926,45 @@ if (!function_exists('translation_tables')) {
 function getShippingCost($carts, $index, $shipping_info = '', $carrier = '')
 {
     $shipping_type = get_setting('shipping_type');
+    $cartItem = $carts[$index] ?? null;
+    if (!$cartItem) {
+        return 0;
+    }
+
+    // Batch-resolve products once for the whole cart collection to eliminate O(N^2) Product::find() queries.
+    $productIds = [];
+    $missingProductIds = [];
+    $productsById = [];
+    foreach ($carts as $item) {
+        $pid = (int) $item['product_id'];
+        $productIds[$pid] = $pid;
+        if (is_object($item) && method_exists($item, 'relationLoaded') && $item->relationLoaded('product') && $item->product) {
+            $productsById[$pid] = $item->product;
+        } elseif (!isset($productsById[$pid])) {
+            $cached = get_single_product($pid);
+            if ($cached) {
+                $productsById[$pid] = $cached;
+            } else {
+                $missingProductIds[$pid] = $pid;
+            }
+        }
+    }
+    if (!empty($missingProductIds)) {
+        $loadedProducts = Product::with(kirb_product_cart_relations('', false))
+            ->whereIn('id', array_values($missingProductIds))
+            ->get()
+            ->keyBy('id');
+        foreach ($loadedProducts as $pid => $loadedProduct) {
+            $productsById[$pid] = $loadedProduct;
+            app()->instance('kirb_single_product_' . $pid, $loadedProduct);
+        }
+    }
+
+    $product = $productsById[(int) $cartItem['product_id']] ?? null;
+    if (!$product || $product->digital == 1) {
+        return 0;
+    }
+
     $admin_products = array();
     $seller_products = array();
     $admin_product_total_weight = 0;
@@ -929,97 +972,121 @@ function getShippingCost($carts, $index, $shipping_info = '', $carrier = '')
     $seller_product_total_weight = array();
     $seller_product_total_price = array();
 
-    $cartItem = $carts[$index];
-    $product = Product::find($cartItem['product_id']);
-
-    if ($product->digital == 1) {
-        return 0;
-    }
-
-    foreach ($carts as $key => $cart_item) {
-        $item_product = Product::find($cart_item['product_id']);
+    foreach ($carts as $cart_item) {
+        $item_product = $productsById[(int) $cart_item['product_id']] ?? null;
+        if (!$item_product) {
+            continue;
+        }
         if ($item_product->added_by == 'admin') {
-            array_push($admin_products, $cart_item['product_id']);
+            $admin_products[] = $cart_item['product_id'];
 
-            // For carrier wise shipping
             if ($shipping_type == 'carrier_wise_shipping') {
                 $admin_product_total_weight += ($item_product->weight * $cart_item['quantity']);
                 $admin_product_total_price += (cart_product_price($cart_item, $item_product, false, false) * $cart_item['quantity']);
             }
         } else {
-            $product_ids = array();
-            $weight = 0;
-            $price = 0;
-            if (isset($seller_products[$item_product->user_id])) {
-                $product_ids = $seller_products[$item_product->user_id];
-
-                // For carrier wise shipping
-                if ($shipping_type == 'carrier_wise_shipping') {
-                    $weight += $seller_product_total_weight[$item_product->user_id];
-                    $price += $seller_product_total_price[$item_product->user_id];
-                }
+            $sellerId = $item_product->user_id;
+            if (!isset($seller_products[$sellerId])) {
+                $seller_products[$sellerId] = [];
+                $seller_product_total_weight[$sellerId] = 0;
+                $seller_product_total_price[$sellerId] = 0;
             }
+            $seller_products[$sellerId][] = $cart_item['product_id'];
 
-            array_push($product_ids, $cart_item['product_id']);
-            $seller_products[$item_product->user_id] = $product_ids;
-
-            // For carrier wise shipping
             if ($shipping_type == 'carrier_wise_shipping') {
-                $weight += ($item_product->weight * $cart_item['quantity']);
-                $seller_product_total_weight[$item_product->user_id] = $weight;
-
-                $price += (cart_product_price($cart_item, $item_product, false, false) * $cart_item['quantity']);
-                $seller_product_total_price[$item_product->user_id] = $price;
+                $seller_product_total_weight[$sellerId] += ($item_product->weight * $cart_item['quantity']);
+                $seller_product_total_price[$sellerId] += (cart_product_price($cart_item, $item_product, false, false) * $cart_item['quantity']);
             }
         }
     }
 
     if ($shipping_type == 'flat_rate') {
-        return get_setting('flat_rate_shipping_cost') / count($carts);
+        $count = count($carts);
+        return $count > 0 ? get_setting('flat_rate_shipping_cost') / $count : 0;
     } elseif ($shipping_type == 'seller_wise_shipping') {
         if ($product->added_by == 'admin') {
-            return get_setting('shipping_cost_admin') / count($admin_products);
+            $count = count($admin_products);
+            return $count > 0 ? get_setting('shipping_cost_admin') / $count : 0;
         } else {
-            return Shop::where('user_id', $product->user_id)->first()->shipping_cost / count($seller_products[$product->user_id]);
+            $sellerId = $product->user_id;
+            $shopKey = 'kirb_shop_user_' . $sellerId;
+            if (!app()->bound($shopKey)) {
+                app()->instance($shopKey, Shop::where('user_id', $sellerId)->first());
+            }
+            $shop = app($shopKey);
+            $count = isset($seller_products[$sellerId]) ? count($seller_products[$sellerId]) : 1;
+            return ($shop ? $shop->shipping_cost : 0) / max(1, $count);
         }
     } elseif ($shipping_type == 'area_wise_shipping') {
-        $city = City::where('id', $shipping_info['city_id'])->first();  
-        
+        $cityId = $shipping_info['city_id'] ?? null;
+        $city = null;
+        if ($cityId !== null) {
+            $cityKey = 'kirb_city_' . $cityId;
+            if (!app()->bound($cityKey)) {
+                app()->instance($cityKey, City::where('id', $cityId)->first());
+            }
+            $city = app($cityKey);
+        }
+
         if ($city != null) {
             if ($product->added_by == 'admin') {
-                return $city->cost / count($admin_products);
+                return $city->cost / max(1, count($admin_products));
             } else {
-                return $city->cost / count($seller_products[$product->user_id]);
+                $sellerCount = isset($seller_products[$product->user_id]) ? count($seller_products[$product->user_id]) : 1;
+                return $city->cost / max(1, $sellerCount);
             }
         }
         return 0;
-    } elseif ($shipping_type == 'carrier_wise_shipping') { // carrier wise shipping
-        $user_zone = Country::where('id', $shipping_info['country_id'])->first()->zone_id;
+    } elseif ($shipping_type == 'carrier_wise_shipping') {
+        $countryId = $shipping_info['country_id'] ?? null;
+        $user_zone = 0;
+        if ($countryId !== null) {
+            $countryKey = 'kirb_country_' . $countryId;
+            if (!app()->bound($countryKey)) {
+                app()->instance($countryKey, Country::where('id', $countryId)->first());
+            }
+            $country = app($countryKey);
+            $user_zone = $country ? (int) $country->zone_id : 0;
+        }
 
         if ($carrier == null || $user_zone == 0) {
             return 0;
         }
 
-        $carrier = Carrier::find($carrier);
-        if ($carrier->carrier_ranges->first()) {
-            $carrier_billing_type   = $carrier->carrier_ranges->first()->billing_type;
-            if ($product->added_by == 'admin') {
-                $itemsWeightOrPrice = $carrier_billing_type == 'weight_based' ? $admin_product_total_weight : $admin_product_total_price;
-            } else {
-                $itemsWeightOrPrice = $carrier_billing_type == 'weight_based' ? $seller_product_total_weight[$product->user_id] : $seller_product_total_price[$product->user_id];
-            }
+        $carrierKey = 'kirb_carrier_with_ranges_' . $carrier;
+        if (!app()->bound($carrierKey)) {
+            app()->instance($carrierKey, Carrier::with('carrier_ranges.carrier_range_prices')->find($carrier));
+        }
+        $carrierModel = app($carrierKey);
+        if (!$carrierModel || !$carrierModel->carrier_ranges->first()) {
+            return 0;
         }
 
-        foreach ($carrier->carrier_ranges as $carrier_range) {
+        $carrier_billing_type = $carrierModel->carrier_ranges->first()->billing_type;
+        if ($product->added_by == 'admin') {
+            $itemsWeightOrPrice = $carrier_billing_type == 'weight_based' ? $admin_product_total_weight : $admin_product_total_price;
+        } else {
+            $itemsWeightOrPrice = $carrier_billing_type == 'weight_based'
+                ? ($seller_product_total_weight[$product->user_id] ?? 0)
+                : ($seller_product_total_price[$product->user_id] ?? 0);
+        }
+
+        foreach ($carrierModel->carrier_ranges as $carrier_range) {
             if ($itemsWeightOrPrice >= $carrier_range->delimiter1 && $itemsWeightOrPrice < $carrier_range->delimiter2) {
-                $carrier_price = $carrier_range->carrier_range_prices->where('zone_id', $user_zone)->first()->price;
-                return $product->added_by == 'admin' ? ($carrier_price / count($admin_products)) : ($carrier_price / count($seller_products[$product->user_id]));
+                $rangePrice = $carrier_range->carrier_range_prices->where('zone_id', $user_zone)->first();
+                if (!$rangePrice) {
+                    return 0;
+                }
+                $carrier_price = $rangePrice->price;
+                return $product->added_by == 'admin'
+                    ? ($carrier_price / max(1, count($admin_products)))
+                    : ($carrier_price / max(1, count($seller_products[$product->user_id] ?? [])));
             }
         }
         return 0;
     } else {
         if ($product->is_quantity_multiplied && ($shipping_type == 'product_wise_shipping')) {
-            return  $product->shipping_cost * $cartItem['quantity'];
+            return $product->shipping_cost * $cartItem['quantity'];
         }
         return $product->shipping_cost;
     }
@@ -1042,18 +1109,33 @@ if (!function_exists('carrier_base_price')) {
 
 //return seller wise carrier list
 if (!function_exists('seller_base_carrier_list')) {
-    function seller_base_carrier_list($owner_id, $userId = null, $tempUserId= null, $shipping_info = null)
+    function seller_base_carrier_list($owner_id, $userId = null, $tempUserId= null, $shipping_info = null, $prefetchedCarts = null)
     {
         $carrier_list = array();
-        $carts = ($userId != null) ? Cart::where('user_id', $userId)->get() : Cart::where('temp_user_id', $tempUserId)->get();
+        $cartRelations = kirb_product_cart_relations('product.', false);
+        $carts = $prefetchedCarts ?? (($userId != null)
+            ? Cart::with($cartRelations)->where('user_id', $userId)->get()
+            : Cart::with($cartRelations)->where('temp_user_id', $tempUserId)->get());
         if (count($carts) > 0) {
-            $zone = $shipping_info['country_id'] ? Country::where('id', $shipping_info['country_id'])->first()->zone_id : null;
-            $carrier_query = Carrier::query();
-            $carrier_query->whereIn('id', function ($query) use ($zone) {
-                $query->select('carrier_id')->from('carrier_range_prices')
-                    ->where('zone_id', $zone);
-            })->orWhere('free_shipping', 1);
-            $carrier_list = $carrier_query->active()->get();
+            $countryId = $shipping_info['country_id'] ?? null;
+            $zone = null;
+            if ($countryId) {
+                $countryKey = 'kirb_country_' . $countryId;
+                if (!app()->bound($countryKey)) {
+                    app()->instance($countryKey, Country::where('id', $countryId)->first());
+                }
+                $zone = optional(app($countryKey))->zone_id;
+            }
+            $carrierKey = 'kirb_active_carriers_zone_' . ($zone ?? 'none');
+            if (!app()->bound($carrierKey)) {
+                $carrier_query = Carrier::query();
+                $carrier_query->whereIn('id', function ($query) use ($zone) {
+                    $query->select('carrier_id')->from('carrier_range_prices')
+                        ->where('zone_id', $zone);
+                })->orWhere('free_shipping', 1);
+                app()->instance($carrierKey, $carrier_query->active()->get());
+            }
+            $carrier_list = app($carrierKey);
         }
         return (new CarrierCollection($carrier_list))->extra($owner_id, $carts, $shipping_info);
     }
@@ -1797,11 +1879,38 @@ if (!function_exists('get_all_active_currency')) {
     }
 }
 
+if (!function_exists('kirb_product_cart_relations')) {
+    function kirb_product_cart_relations(string $prefix = '', bool $includeThumbnail = true): array
+    {
+        $relations = [
+            $prefix . 'stocks',
+            $prefix . 'taxes',
+            $prefix . 'product_translations',
+        ];
+        if ($includeThumbnail) {
+            array_unshift($relations, $prefix . 'thumbnail');
+        }
+        if (addon_is_activated('wholesale')) {
+            $relations[] = $prefix . 'stocks.wholesalePrices';
+        }
+        return $relations;
+    }
+}
+
 if (!function_exists('get_single_product')) {
     function get_single_product($product_id)
     {
-        $product_query = Product::query()->with('thumbnail');
-        return $product_query->find($product_id);
+        if (!$product_id) {
+            return null;
+        }
+        $key = 'kirb_single_product_' . $product_id;
+        if (!app()->bound($key)) {
+            $product = Product::query()
+                ->with(kirb_product_cart_relations())
+                ->find($product_id);
+            app()->instance($key, $product);
+        }
+        return app($key);
     }
 }
 
@@ -1868,7 +1977,7 @@ if (!function_exists('get_featured_products')) {
     function get_featured_products()
     {
         return Cache::remember('featured_products', 3600, function () {
-            $product_query = Product::query();
+            $product_query = Product::query()->with(['thumbnail', 'taxes', 'stocks', 'product_translations']);
             return filter_products($product_query->where('featured', '1'))->latest()->limit(12)->get();
         });
     }
@@ -1995,8 +2104,15 @@ if (!function_exists('lastViewedProducts')) {
         $lastViewedProductsCount = LastViewedProduct::where('user_id', $authUserId)->count();
         if($lastViewedProductsCount > 12) {
             $deleteRow = $lastViewedProductsCount - 12;
-            LastViewedProduct::where('user_id', $authUserId)->take($deleteRow)->delete();
+            $oldestIds = LastViewedProduct::where('user_id', $authUserId)
+                ->orderBy('updated_at', 'asc')
+                ->limit($deleteRow)
+                ->pluck('id');
+            if ($oldestIds->isNotEmpty()) {
+                LastViewedProduct::whereIn('id', $oldestIds)->delete();
+            }
         }
+        app()->forgetInstance('kirb_last_viewed_' . $authUserId);
     }
 }
 
@@ -2004,32 +2120,50 @@ if (!function_exists('lastViewedProducts')) {
 if (!function_exists('getLastViewedProducts')) {
     function getLastViewedProducts()
     {
-        $verified_sellers = verified_sellers_id();
+        $userId = auth()->id();
+        if (!$userId) {
+            return collect();
+        }
+        $key = 'kirb_last_viewed_' . $userId;
+        if (!app()->bound($key)) {
+            $verified_sellers = verified_sellers_id();
 
-        $lastViewedProduct = LastViewedProduct::where('user_id', auth()->user()->id)->orderBy('updated_at','desc')
-                                ->whereIn("product_id", function ($query) use ($verified_sellers) {
-                                    $query->select('id')
-                                        ->from('products')
-                                        ->where('approved', '1')->where('published', 1)
-                                        ->when(!addon_is_activated('wholesale') ,function ($q1){
-                                            $q1->where('wholesale_product', 0);
-                                        })
-                                        ->when(!addon_is_activated('auction') ,function ($q2){
-                                            $q2->where('auction_product', 0);
-                                        })
-                                        ->when(get_setting('vendor_system_activation') == 0 ,function ($q3){
-                                            $q3->where('added_by', 'admin');
-                                        })
-                                        ->when(get_setting('vendor_system_activation') == 1 ,function ($q4) use ($verified_sellers){
-                                            $q4->where(function ($p1) use ($verified_sellers) {
-                                                $p1->where('added_by', 'admin')->orWhere(function ($p2) use ($verified_sellers) {
-                                                    $p2->whereIn('user_id', $verified_sellers);
-                                                });
-                                            });
-                                        });
-                                })->get();
-        
-        return $lastViewedProduct;
+            $items = LastViewedProduct::with([
+                'product.thumbnail',
+                'product.taxes',
+                'product.stocks',
+                'product.product_translations',
+            ])
+                ->where('user_id', $userId)
+                ->orderBy('updated_at', 'desc')
+                ->whereIn("product_id", function ($query) use ($verified_sellers) {
+                    $query->select('id')
+                        ->from('products')
+                        ->where('approved', '1')->where('published', 1)
+                        ->when(!addon_is_activated('wholesale') ,function ($q1){
+                            $q1->where('wholesale_product', 0);
+                        })
+                        ->when(!addon_is_activated('auction') ,function ($q2){
+                            $q2->where('auction_product', 0);
+                        })
+                        ->when(get_setting('vendor_system_activation') == 0 ,function ($q3){
+                            $q3->where('added_by', 'admin');
+                        })
+                        ->when(get_setting('vendor_system_activation') == 1 ,function ($q4) use ($verified_sellers){
+                            $q4->where(function ($p1) use ($verified_sellers) {
+                                $p1->where('added_by', 'admin')->orWhere(function ($p2) use ($verified_sellers) {
+                                    $p2->whereIn('user_id', $verified_sellers);
+                                });
+                            });
+                        });
+                })
+                ->limit(12)
+                ->get();
+
+            app()->instance($key, $items);
+        }
+
+        return app($key);
     }
 }
 
@@ -2222,20 +2356,57 @@ if (!function_exists('get_single_attribute_name')) {
     }
 }
 
+if (!function_exists('forget_user_cart_cache')) {
+    function forget_user_cart_cache($userId = null, $tempUserId = null): void
+    {
+        if ($userId !== null) {
+            app()->forgetInstance('kirb_user_cart_u_' . $userId);
+        } elseif (auth()->check()) {
+            app()->forgetInstance('kirb_user_cart_u_' . Auth::id());
+        }
+
+        if ($tempUserId !== null && $tempUserId !== '') {
+            app()->forgetInstance('kirb_user_cart_t_' . $tempUserId);
+        } elseif (Session::has('temp_user_id')) {
+            app()->forgetInstance('kirb_user_cart_t_' . Session::get('temp_user_id'));
+        }
+    }
+}
+
 // Get user cart
 if (!function_exists('get_user_cart')) {
     function get_user_cart()
     {
-        $cart = [];
-        if (auth()->user() != null) {
-            $cart = Cart::where('user_id', Auth::user()->id)->get();
+        $userId = Auth::id();
+        if ($userId !== null) {
+            $cacheKey = 'kirb_user_cart_u_' . $userId;
         } else {
-            $temp_user_id = Session()->get('temp_user_id');
-            if ($temp_user_id) {
-                $cart = Cart::where('temp_user_id', $temp_user_id)->get();
+            $tempUserId = Session::get('temp_user_id');
+            if (!$tempUserId) {
+                return collect();
             }
+            $cacheKey = 'kirb_user_cart_t_' . $tempUserId;
         }
-        return $cart;
+
+        if (!app()->bound($cacheKey)) {
+            $query = Cart::with(kirb_product_cart_relations('product.'));
+            if ($userId !== null) {
+                $query->where('user_id', $userId);
+            } else {
+                $query->where('temp_user_id', $tempUserId);
+            }
+            $carts = $query->get();
+
+            foreach ($carts as $cartItem) {
+                if ($cartItem->relationLoaded('product') && $cartItem->product) {
+                    app()->instance('kirb_single_product_' . $cartItem->product->id, $cartItem->product);
+                }
+            }
+
+            app()->instance($cacheKey, $carts);
+        }
+
+        return app($cacheKey);
     }
 }
 
@@ -2245,6 +2416,40 @@ if (!function_exists('get_user_wishlist')) {
     {
         $wishlist_query = Wishlist::query();
         return $wishlist_query->where('user_id', Auth::user()->id)->get();
+    }
+}
+
+if (!function_exists('get_user_wishlist_count')) {
+    function get_user_wishlist_count(): int
+    {
+        $userId = Auth::id();
+        if (!$userId) {
+            return 0;
+        }
+        $key = 'kirb_user_wishlist_count_' . $userId;
+        if (!app()->bound($key)) {
+            app()->instance($key, (int) Wishlist::where('user_id', $userId)->count());
+        }
+        return (int) app($key);
+    }
+}
+
+if (!function_exists('get_user_unread_notifications_summary')) {
+    function get_user_unread_notifications_summary(int $limit = 10): array
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return ['count' => 0, 'items' => collect()];
+        }
+        $key = 'kirb_user_unread_notif_' . $user->id . '_' . $limit;
+        if (!app()->bound($key)) {
+            $count = (int) $user->unreadNotifications()->count();
+            $items = $count > 0
+                ? $user->unreadNotifications()->latest()->limit($limit)->get()
+                : collect();
+            app()->instance($key, ['count' => $count, 'items' => $items]);
+        }
+        return app($key);
     }
 }
 
@@ -2514,13 +2719,36 @@ if (!function_exists('get_non_viewed_conversations')) {
     }
 }
 
+if (!function_exists('get_affiliate_options_map')) {
+    function get_affiliate_options_map(): array
+    {
+        if (!app()->bound('kirb_affiliate_options_map')) {
+            app()->scoped('kirb_affiliate_options_map', function () {
+                return Cache::remember('affiliate_options_map_v1', 3600, function () {
+                    $map = [];
+                    foreach (AffiliateOption::all() as $option) {
+                        $map[$option->type] = [
+                            'status' => (int) $option->status,
+                            'percentage' => $option->percentage,
+                            'details' => $option->details,
+                        ];
+                    }
+                    return $map;
+                });
+            });
+        }
+        return app('kirb_affiliate_options_map');
+    }
+}
+
 // get affliate option status
 if (!function_exists('get_affliate_option_status')) {
     function get_affliate_option_status($status = false)
     {
+        $map = get_affiliate_options_map();
         if (
-            AffiliateOption::where('type', 'product_sharing')->first()->status ||
-            AffiliateOption::where('type', 'category_wise_affiliate')->first()->status
+            !empty($map['product_sharing']['status']) ||
+            !empty($map['category_wise_affiliate']['status'])
         ) {
             $status = true;
         }
@@ -2532,7 +2760,8 @@ if (!function_exists('get_affliate_option_status')) {
 if (!function_exists('get_affliate_purchase_option_status')) {
     function get_affliate_purchase_option_status($status = false)
     {
-        if (AffiliateOption::where('type', 'user_registration_first_purchase')->first()->status) {
+        $map = get_affiliate_options_map();
+        if (!empty($map['user_registration_first_purchase']['status'])) {
             $status = true;
         }
         return $status;

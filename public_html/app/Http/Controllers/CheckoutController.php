@@ -51,21 +51,25 @@ class CheckoutController extends Controller
             return redirect()->route('checkout.shipping_info');
         }
         $user = auth()->user();
-        $carts = Cart::where('user_id', $user->id)->get();
-        
-        // Minumum order amount check
-        if(get_setting('minimum_order_amount_check') == 1){
+
+        // Minimum order amount check (only hydrate cart with products when enabled)
+        if (get_setting('minimum_order_amount_check') == 1) {
+            $carts = Cart::with(kirb_product_cart_relations('product.'))
+                ->where('user_id', $user->id)
+                ->get();
             $subtotal = 0;
-            foreach ($carts as $key => $cartItem){ 
-                $product = Product::find($cartItem['product_id']);
-                $subtotal += cart_product_price($cartItem, $product, false, false) * $cartItem['quantity'];
+            foreach ($carts as $cartItem) {
+                $product = $cartItem->product;
+                if ($product) {
+                    $subtotal += cart_product_price($cartItem, $product, false, false) * $cartItem['quantity'];
+                }
             }
             if ($subtotal < get_setting('minimum_order_amount')) {
                 flash(translate('You order amount is less than the minimum order amount'))->warning();
                 return redirect()->route('home');
             }
         }
-        // Minumum order amount check end
+        // Minimum order amount check end
         
         $storeResponse = (new OrderController)->store($request);
         if ($storeResponse instanceof \Illuminate\Http\RedirectResponse) {
@@ -95,8 +99,9 @@ class CheckoutController extends Controller
                     $order->manual_payment_data = json_encode($manual_payment_data);
                     $order->save();
                 }
-                if (count($carts) > 0) {
-                    Cart::where('user_id', $user->id)->delete();
+                Cart::where('user_id', $user->id)->delete();
+                if (function_exists('forget_user_cart_cache')) {
+                    forget_user_cart_cache($user->id);
                 }
                 flash(translate('Your order has been placed successfully. Please submit payment information from purchase history'))->success();
                 return redirect()->route('order_confirmed');
@@ -153,12 +158,16 @@ class CheckoutController extends Controller
         $address->latitude      = $guest_shipping_info['latitude'];
         $address->save();
 
-        Cart::where('temp_user_id', session('temp_user_id'))
+        $tempUserId = session('temp_user_id');
+        Cart::where('temp_user_id', $tempUserId)
                     ->update([
                         'user_id' => $user->id,
                         'temp_user_id' => null,
                         'address_id' => $address->id
             ]);
+        if (function_exists('forget_user_cart_cache')) {
+            forget_user_cart_cache($user->id, $tempUserId);
+        }
         
         auth()->login($user);
         
@@ -191,6 +200,9 @@ class CheckoutController extends Controller
         }, 3);
 
         Cart::where('user_id', $combined_order->user_id)->delete();
+        if (function_exists('forget_user_cart_cache')) {
+            forget_user_cart_cache($combined_order->user_id);
+        }
 
         Session::put('combined_order_id', $combined_order_id);
         return redirect()->route('order_confirmed');
@@ -202,16 +214,12 @@ class CheckoutController extends Controller
             return redirect()->route('user.login');
         }
 
-        if (auth()->user() != null) {
-            $user_id = Auth::user()->id;
-            $carts = Cart::where('user_id', $user_id)->get();
-        }
-        else {
-            $temp_user_id = $request->session()->get('temp_user_id');
-            $carts = ($temp_user_id != null) ? Cart::where('temp_user_id', $temp_user_id)->get() : [];
-        }
+        $carts = get_user_cart();
         if ($carts && count($carts) > 0) {
-            $categories = Category::all();
+            if (auth()->check()) {
+                auth()->user()->loadMissing(['addresses.city', 'addresses.state', 'addresses.country']);
+            }
+            $categories = Category::where('level', 0)->get();
             return view('frontend.shipping_info', compact('categories', 'carts'));
         }
         flash(translate('Your cart is empty'))->success();
@@ -230,11 +238,18 @@ class CheckoutController extends Controller
                 flash(translate("Please add shipping address"))->warning();
                 return redirect()->route('checkout.shipping_info');
             }
-            
-            $carts = Cart::where('user_id', $auth_user->id)->get();
-            foreach ($carts as $key => $cartItem) {
-                $cartItem->address_id = $request->address_id;
-                $cartItem->save();
+
+            Cart::where('user_id', $auth_user->id)->update(['address_id' => $request->address_id]);
+            if (function_exists('forget_user_cart_cache')) {
+                forget_user_cart_cache($auth_user->id);
+            }
+            $carts = Cart::with(array_merge(kirb_product_cart_relations('product.'), ['address']))
+                ->where('user_id', $auth_user->id)
+                ->get();
+            foreach ($carts as $cartItem) {
+                if ($cartItem->relationLoaded('product') && $cartItem->product) {
+                    app()->instance('kirb_single_product_' . $cartItem->product->id, $cartItem->product);
+                }
             }
         }
         else{
@@ -258,7 +273,14 @@ class CheckoutController extends Controller
                 $request->session()->put('guest_shipping_info', $shipping_info);
             }
             $temp_user_id = $request->session()->get('temp_user_id');
-            $carts = ($temp_user_id != null) ? Cart::where('temp_user_id', $temp_user_id)->get() : [];
+            $carts = ($temp_user_id != null)
+                ? Cart::with(kirb_product_cart_relations('product.'))->where('temp_user_id', $temp_user_id)->get()
+                : collect();
+            foreach ($carts as $cartItem) {
+                if ($cartItem->relationLoaded('product') && $cartItem->product) {
+                    app()->instance('kirb_single_product_' . $cartItem->product->id, $cartItem->product);
+                }
+            }
         }
 
         if ($carts->isEmpty()) {
@@ -268,8 +290,8 @@ class CheckoutController extends Controller
 
         $carrier_list = array();
         if (get_setting('shipping_type') == 'carrier_wise_shipping') {
-            $country_id = $auth_user != null ? $carts[0]['address']['country_id'] : $request->country_id;
-            $zone = Country::where('id', $country_id)->first()->zone_id;
+            $country_id = $auth_user != null ? optional($carts[0]['address'])->country_id : $request->country_id;
+            $zone = optional(Country::where('id', $country_id)->first())->zone_id;
 
             $carrier_query = Carrier::where('status', 1);
             $carrier_query->whereIn('id',function ($query) use ($zone) {
@@ -286,42 +308,48 @@ class CheckoutController extends Controller
     {   
         $authUser = auth()->user();
         $tempUser = $request->session()->has('temp_user_id') ? $request->session()->get('temp_user_id') : null;
-        $carts = auth()->user() != null ?
-                Cart::where('user_id', $authUser->id)->get() : 
-                ($tempUser != null ? Cart::where('temp_user_id', $request->session()->get('temp_user_id'))->get() : null);
+        $cartRelations = kirb_product_cart_relations('product.');
+        $carts = $authUser != null ?
+                Cart::with($cartRelations)->where('user_id', $authUser->id)->get() :
+                ($tempUser != null ? Cart::with($cartRelations)->where('temp_user_id', $tempUser)->get() : collect());
 
-        if ($carts->isEmpty()) {
+        if (!$carts || $carts->isEmpty()) {
             flash(translate('Your cart is empty'))->warning();
             return redirect()->route('home');
         }
 
-        $shipping_info = $authUser != null ? Address::where('id', $carts[0]['address_id'])->first() : null;
+        $shipping_info = $authUser != null ? Address::with(['country', 'state', 'city'])->where('id', $carts[0]['address_id'])->first() : null;
         $deliveryInfo = [];
 
         // Logged In User Delivery info
-        if($authUser != null){
+        if($authUser != null && $shipping_info != null){
             $deliveryInfo['country_id'] = $shipping_info->country_id;
             $deliveryInfo['city_id'] = $shipping_info->city_id;
         }
         
         // Guest User Shipping info 
         elseif($tempUser != null){
-            $deliveryInfo['country_id'] = Session::get('guest_shipping_info')['country_id'];
-            $deliveryInfo['city_id'] = Session::get('guest_shipping_info')['city_id'];
+            $guestShipping = Session::get('guest_shipping_info', []);
+            $deliveryInfo['country_id'] = $guestShipping['country_id'] ?? null;
+            $deliveryInfo['city_id'] = $guestShipping['city_id'] ?? null;
         }
 
         $total = 0;
         $tax = 0;
         $shipping = 0;
         $subtotal = 0;
+        $shippingTypeSetting = get_setting('shipping_type');
 
         if ($carts && count($carts) > 0) {
             foreach ($carts as $key => $cartItem) {
-                $product = Product::find($cartItem['product_id']);
+                $product = $cartItem->product;
+                if (!$product) {
+                    continue;
+                }
                 $tax += cart_product_tax($cartItem, $product, false) * $cartItem['quantity'];
                 $subtotal += cart_product_price($cartItem, $product, false, false) * $cartItem['quantity'];
 
-                if (get_setting('shipping_type') != 'carrier_wise_shipping' || $request['shipping_type_' . $product->user_id] == 'pickup_point') {
+                if ($shippingTypeSetting != 'carrier_wise_shipping' || $request['shipping_type_' . $product->user_id] == 'pickup_point') {
                     if ($request['shipping_type_' . $product->user_id] == 'pickup_point') {
                         $cartItem['shipping_type'] = 'pickup_point';
                         $cartItem['pickup_point'] = $request['pickup_point_id_' . $product->user_id];
@@ -388,9 +416,10 @@ class CheckoutController extends Controller
                 if (($user == null && Session::has('temp_user_id')) || CouponUsage::where('user_id', $user->id)->where('coupon_id', $coupon->id)->first() == null) {
                     $coupon_details = json_decode($coupon->details);
 
+                    $cartRelations = kirb_product_cart_relations('product.');
                     $carts = $user != null ?
-                            Cart::where('user_id', $user->id)->where('owner_id', $coupon->user_id)->get() :
-                            Cart::where('owner_id', $coupon->user_id)->where('temp_user_id', $temp_user)->get();
+                            Cart::with($cartRelations)->where('user_id', $user->id)->where('owner_id', $coupon->user_id)->get() :
+                            Cart::with($cartRelations)->where('owner_id', $coupon->user_id)->where('temp_user_id', $temp_user)->get();
 
                     $coupon_discount = 0;
 
@@ -399,7 +428,10 @@ class CheckoutController extends Controller
                         $tax = 0;
                         $shipping = 0;
                         foreach ($carts as $key => $cartItem) {
-                            $product = Product::find($cartItem['product_id']);
+                            $product = $cartItem->product;
+                            if (!$product) {
+                                continue;
+                            }
                             $subtotal += cart_product_price($cartItem, $product, false, false) * $cartItem['quantity'];
                             $tax += cart_product_tax($cartItem, $product, false) * $cartItem['quantity'];
                             $shipping += $cartItem['shipping_cost'];
@@ -421,7 +453,10 @@ class CheckoutController extends Controller
                     }
                     elseif ($coupon->type == 'product_base') {
                         foreach ($carts as $key => $cartItem) {
-                            $product = Product::find($cartItem['product_id']);
+                            $product = $cartItem->product;
+                            if (!$product) {
+                                continue;
+                            }
                             foreach ($coupon_details as $key => $coupon_detail) {
                                 if ($coupon_detail->product_id == $cartItem['product_id']) {
                                     if ($coupon->discount_type == 'percent') {
@@ -434,7 +469,7 @@ class CheckoutController extends Controller
                         }
                     }
 
-                    if ($coupon_discount > 0) {
+                    if ($coupon_discount > 0 && count($carts) > 0) {
 
                         $cart = $user != null ?
                                     Cart::where('user_id', $user->id)->where('owner_id', $coupon->user_id):
@@ -447,6 +482,9 @@ class CheckoutController extends Controller
                                 'coupon_applied' => 1
                             ]
                         );
+                        if (function_exists('forget_user_cart_cache')) {
+                            forget_user_cart_cache($user ? $user->id : null, $temp_user);
+                        }
 
                         $response_message['response'] = 'success';
                         $response_message['message'] = translate('Coupon has been applied');
@@ -467,7 +505,7 @@ class CheckoutController extends Controller
             $response_message['message'] = translate('Invalid coupon!');
         }
 
-        $carts = $user != null ? Cart::where('user_id', $user->id)->get() : Cart::where('temp_user_id', $temp_user)->get();
+        $carts = get_user_cart();
         // $shipping_info = Address::where('id', $carts[0]['address_id'])->first();
         
         $returnHTML = view('frontend.'.get_setting('homepage_select').'.partials.cart_summary', compact('coupon', 'carts'))->render();
@@ -478,17 +516,20 @@ class CheckoutController extends Controller
     {
         $user       = auth()->user();
         $temp_user  = Session::has('temp_user_id') ? Session::get('temp_user_id') : null;
-        $carts = $user != null ? Cart::where('user_id', $user->id) : Cart::where('temp_user_id', $temp_user);
-        $carts->update(
+        $cartsQuery = $user != null ? Cart::where('user_id', $user->id) : Cart::where('temp_user_id', $temp_user);
+        $cartsQuery->update(
             [
                 'discount' => 0.00,
                 'coupon_code' => '',
                 'coupon_applied' => 0
             ]
         );
+        if (function_exists('forget_user_cart_cache')) {
+            forget_user_cart_cache($user ? $user->id : null, $temp_user);
+        }
 
         $coupon = Coupon::where('code', $request->code)->first();
-        $carts = $carts->get();
+        $carts = get_user_cart();
 
         // $shipping_info = Address::where('id', $carts[0]['address_id'])->first();
 
@@ -497,10 +538,14 @@ class CheckoutController extends Controller
 
     public function order_confirmed()
     {
-        $combined_order = CombinedOrder::findOrFail(Session::get('combined_order_id'));
+        $combined_order = CombinedOrder::with(['orders.user', 'orders.orderDetails.product.user'])
+            ->findOrFail(Session::get('combined_order_id'));
 
         Cart::where('user_id', $combined_order->user_id)
             ->delete();
+        if (function_exists('forget_user_cart_cache')) {
+            forget_user_cart_cache($combined_order->user_id);
+        }
 
         Session::forget('club_point');
         Session::forget('combined_order_id');
