@@ -455,49 +455,133 @@
         </div>
 
         <!-- Menu Bar -->
-        <div class="d-none d-lg-block position-relative bg-primary h-50px">
+        <style>
+            /* Desktop menu bar: same brand colours (bg-primary + white), modern spacing and states.
+               Signature detail: a rounded white indicator on the bar's bottom edge marks the current page
+               and grows (faint) under the link you hover or focus. */
+            .kg-navbar { height: 52px; }
+            .kg-navbar a, .kg-navbar button { -webkit-tap-highlight-color: transparent; }
+            .kg-navbar :focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 8px; }
+
+            /* All categories chip */
+            .kg-nav-cat {
+                display: inline-flex; align-items: center; gap: 8px;
+                height: 36px; padding: 0 14px 0 12px;
+                border-radius: 10px;
+                background: rgba(0, 0, 0, .12);
+                font-size: 14px; font-weight: 600; line-height: 1;
+                transition: background-color .15s ease;
+            }
+            .kg-nav-cat:hover, .kg-nav-cat:focus { background: rgba(0, 0, 0, .2); color: #fff; box-shadow: none; }
+            .kg-nav-cat .la-bars { font-size: 20px; }
+            .kg-nav-cat .la-angle-down { font-size: 13px; opacity: .8; }
+
+            .kg-nav-divider { width: 1px; height: 22px; margin: 0 10px 0 14px; background: rgba(255, 255, 255, .28); flex-shrink: 0; }
+            .kg-nav-main { min-width: 0; }
+
+            /* Main links + bottom-edge indicator */
+            .kg-nav-link {
+                position: relative;
+                display: flex; align-items: center; height: 100%;
+                padding: 0 14px;
+                font-size: 14px; font-weight: 500; letter-spacing: .01em;
+                opacity: .9;
+                transition: opacity .15s ease;
+            }
+            .kg-nav-link::after {
+                content: ""; position: absolute; left: 50%; bottom: 0;
+                width: calc(100% - 28px); height: 3px;
+                border-radius: 3px 3px 0 0;
+                background: currentColor;
+                transform: translateX(-50%) scaleX(0);
+                opacity: .45;
+                transition: transform .2s ease, opacity .2s ease;
+            }
+            .kg-nav-link:hover, .kg-nav-link:focus-visible { opacity: 1; text-decoration: none; }
+            .kg-nav-link:hover::after, .kg-nav-link:focus-visible::after { transform: translateX(-50%) scaleX(1); }
+            .kg-navbar .kg-nav-link.active { opacity: 1; font-weight: 600; background: transparent !important; } /* theme's .header_menu_links.active adds a dark block; the indicator replaces it */
+            .kg-nav-link.active::after { transform: translateX(-50%) scaleX(1); opacity: 1; }
+
+            /* Right-hand utilities */
+            .kg-nav-utils { gap: 2px; }
+            .kg-nav-util {
+                display: inline-flex; align-items: center; gap: 6px;
+                height: 34px; padding: 0 10px;
+                border-radius: 8px;
+                font-size: 13px; font-weight: 500;
+                opacity: .9;
+                transition: background-color .15s ease, opacity .15s ease;
+            }
+            .kg-nav-util .la-globe { font-size: 17px; }
+            .kg-nav-util:hover, .kg-navbar .show > .kg-nav-util { background: rgba(0, 0, 0, .12); opacity: 1; text-decoration: none; }
+            .kg-nav-util.dropdown-toggle::after { margin-left: 2px; opacity: .75; }
+            .kg-nav-sep { width: 1px; height: 20px; margin: 0 8px; background: rgba(255, 255, 255, .28); }
+            .kg-nav-ghost {
+                display: inline-flex; align-items: center;
+                height: 34px; padding: 0 14px;
+                border: 1px solid rgba(255, 255, 255, .5);
+                border-radius: 8px;
+                font-size: 13px; font-weight: 600;
+                transition: background-color .15s ease, border-color .15s ease;
+            }
+            .kg-nav-ghost:hover { background: rgba(255, 255, 255, .12); border-color: #fff; text-decoration: none; }
+
+            /* Cart icon button */
+            .kg-nav-cart { height: 40px; border-radius: 10px; transition: background-color .15s ease; }
+            .kg-nav-cart:hover, .kg-nav-cart .show { background: rgba(0, 0, 0, .12); border-radius: 10px; }
+            .kg-nav-cart #cart_items > a { padding: 0 9px !important; }
+
+            /* Dropdowns open just below the bar with a softer card look */
+            .kg-navbar .kg-nav-utils .dropdown-menu { margin-top: 9px; border: 0; border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .12); padding: 6px; }
+            .kg-navbar .kg-nav-utils .dropdown-item { border-radius: 6px; }
+
+            @media (prefers-reduced-motion: reduce) {
+                .kg-navbar *, .kg-navbar *::after { transition: none !important; }
+            }
+        </style>
+        <div class="d-none d-lg-block position-relative bg-primary kg-navbar">
             <div class="container h-100">
-                <div class="d-flex h-100">
+                <div class="d-flex align-items-center h-100">
                     <!-- All Categories button (opens #click-category-menu) -->
                     <button type="button" id="category-menu-bar"
-                        class="btn d-flex align-items-center flex-shrink-0 h-100 px-3 rounded-0 border-0 bg-black-10 text-white fs-14 fw-700 hov-opacity-80"
+                        class="btn kg-nav-cat flex-shrink-0 border-0 text-white"
                         aria-label="{{ translate('All Categories') }}" aria-controls="click-category-menu">
-                        <i class="las la-bars fs-20 mr-2"></i>
-                        <span>{{ translate('All') }}</span>
-                        <i class="las la-angle-down fs-14 ml-2 has-transition" id="category-menu-bar-icon"></i>
+                        <i class="las la-bars"></i>
+                        <span>{{ translate('All Categories') }}</span>
+                        <i class="las la-angle-down has-transition" id="category-menu-bar-icon"></i>
                     </button>
+                    <span class="kg-nav-divider" aria-hidden="true"></span>
                     <!-- Header Menus -->
                     @php
                         $nav_txt_color = ((get_setting('header_nav_menu_text') == 'light') ||  (get_setting('header_nav_menu_text') == null)) ? 'text-white' : 'text-dark';
                     @endphp
-                    <div class="w-100 overflow-hidden">
-                        <div class="d-flex align-items-center justify-content-center justify-content-xl-start h-100">
-                            <ul class="list-inline mb-0 pl-0 hor-swipe c-scrollbar-light">
-                                @if (get_setting('header_menu_labels') != null)
-                                    @foreach (json_decode(get_setting('header_menu_labels'), true) as $key => $value)
-                                        @php
-                                            $raw_menu_link = json_decode(get_setting('header_menu_links'), true)[$key] ?? '/';
-                                            $menu_url = url(str_replace(['http://domain.com', 'https://domain.com'], '', $raw_menu_link));
-                                        @endphp
-                                        <li class="list-inline-item mr-0 animate-underline-white">
-                                            <a href="{{ $menu_url }}"
-                                                class="fs-13 px-3 py-3 d-inline-block text-nowrap fw-700 {{ $nav_txt_color }} header_menu_links hov-bg-black-10
-                                            @if (url()->current() == $menu_url) active @endif">
-                                                {{ translate($value) }}
-                                            </a>
-                                        </li>
-                                    @endforeach
-                                @endif
-                            </ul>
-                        </div>
-                    </div>
+                    <nav class="kg-nav-main h-100 overflow-hidden" aria-label="{{ translate('Main menu') }}">
+                        <ul class="list-unstyled mb-0 pl-0 h-100 d-flex align-items-stretch hor-swipe c-scrollbar-light">
+                            @if (get_setting('header_menu_labels') != null)
+                                @foreach (json_decode(get_setting('header_menu_labels'), true) as $key => $value)
+                                    @php
+                                        $raw_menu_link = json_decode(get_setting('header_menu_links'), true)[$key] ?? '/';
+                                        $menu_url = url(str_replace(['http://domain.com', 'https://domain.com'], '', $raw_menu_link));
+                                        $menu_active = url()->current() == $menu_url;
+                                    @endphp
+                                    <li class="h-100">
+                                        <a href="{{ $menu_url }}"
+                                            class="kg-nav-link text-nowrap {{ $nav_txt_color }} header_menu_links @if ($menu_active) active @endif"
+                                            @if ($menu_active) aria-current="page" @endif>
+                                            {{ translate($value) }}
+                                        </a>
+                                    </li>
+                                @endforeach
+                            @endif
+                        </ul>
+                    </nav>
                     <!-- Right side: Language, Currency, Seller Login -->
-                    <ul class="list-inline mb-0 d-flex align-items-center flex-shrink-0 ml-auto pl-2 mr-n1">
+                    <ul class="list-unstyled mb-0 d-flex align-items-center flex-shrink-0 ml-auto pl-3 kg-nav-utils">
                         @if (get_setting('show_language_switcher') == 'on')
-                            <li class="list-inline-item dropdown mr-0" id="lang-change">
-                                <a href="javascript:void(0)" class="dropdown-toggle fs-12 fw-700 px-2 py-3 d-inline-block text-nowrap {{ $nav_txt_color }} hov-bg-black-10"
+                            <li class="dropdown" id="lang-change">
+                                <a href="javascript:void(0)" class="dropdown-toggle kg-nav-util text-nowrap {{ $nav_txt_color }}"
                                     data-toggle="dropdown" data-display="static">
-                                    {{ $system_language->name }}
+                                    <i class="las la-globe"></i>{{ $system_language->name }}
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-right">
                                     @foreach (get_all_active_language() as $key => $language)
@@ -520,8 +604,8 @@
                                 $system_currency = get_system_currency();
                                 $system_currency_code = $system_currency?->code;
                             @endphp
-                            <li class="list-inline-item dropdown mr-0" id="currency-change">
-                                <a href="javascript:void(0)" class="dropdown-toggle fs-12 fw-700 px-2 py-3 d-inline-block text-nowrap {{ $nav_txt_color }} hov-bg-black-10"
+                            <li class="dropdown" id="currency-change">
+                                <a href="javascript:void(0)" class="dropdown-toggle kg-nav-util text-nowrap {{ $nav_txt_color }}"
                                     data-toggle="dropdown" data-display="static">
                                     {{ currency_iso_code($system_currency_code) }}
                                 </a>
@@ -538,15 +622,15 @@
                         @endif
 
                         @if (get_setting('vendor_system_activation') == 1)
-                            <li class="list-inline-item mr-0">
+                            <li class="kg-nav-sep" aria-hidden="true"></li>
+                            <li>
                                 <a href="{{ route('seller.login') }}"
-                                    class="fs-12 fw-700 px-2 py-3 d-inline-block text-nowrap {{ $nav_txt_color }} hov-bg-black-10">{{ translate('Seller Login') }}</a>
+                                    class="kg-nav-ghost text-nowrap {{ $nav_txt_color }}">{{ translate('Seller Login') }}</a>
                             </li>
                         @endif
                     </ul>
                     <!-- Cart -->
-                    <div class="d-none d-xl-block align-self-stretch ml-2 mr-n2 has-transition hov-bg-black-10"
-                        data-hover="dropdown">
+                    <div class="d-none d-xl-block kg-nav-cart ml-2" data-hover="dropdown">
                         <div class="nav-cart-box dropdown h-100" id="cart_items" style="width: max-content;">
                             @include('frontend.'.get_setting('homepage_select').'.partials.cart')
                         </div>
