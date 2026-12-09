@@ -47,7 +47,93 @@
             .kg-hero { padding-top: 8px; }
             .kg-hero .kg-hero-frame { border-radius: 10px; }
         }
+
+        /* Home product cards: separate rounded cards, 15px gap, 190px "contain" image box,
+           price above a 2-line name (left aligned). Scoped to the home product sections only. */
+        .kg-home-products .aiz-carousel .slick-list { margin: 0 -7.5px; }
+        .kg-home-products .aiz-carousel .slick-track { display: flex; }
+        .kg-home-products .aiz-carousel .slick-slide { height: auto; }
+        .kg-home-products .aiz-carousel .slick-slide > div { height: 100%; }
+        .kg-home-products .aiz-carousel .carousel-box {
+            height: 100%;
+            padding: 10px 7.5px !important;
+            border: 0 !important;
+        }
+        .kg-home-products .carousel-box.hov-animate-outline::before,
+        .kg-home-products .carousel-box.hov-animate-outline::after { display: none !important; }
+        .kg-home-products .carousel-box > .px-3 { height: 100%; padding: 0 !important; }
+        .kg-home-products .aiz-card-box {
+            height: 100% !important;
+            padding: 15px 18px !important;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            background: #fff;
+            transition: border-color .2s ease, box-shadow .2s ease;
+        }
+        .kg-home-products .aiz-card-box:hover {
+            border-color: var(--primary);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, .08);
+        }
+        .kg-home-products .aiz-card-box > .position-relative {
+            height: 190px !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+        .kg-home-products .aiz-card-box > .position-relative > a {
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+        .kg-home-products .aiz-card-box > .position-relative img {
+            width: auto !important;
+            height: auto !important;
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain !important;
+        }
+        .kg-home-products .aiz-card-box.hov-scale-img:hover img { transform: none !important; opacity: .8; }
+        .kg-home-products .aiz-card-box > .p-2 {
+            display: flex;
+            flex-direction: column;
+            padding: 0 !important;
+        }
+        /* Price row: current price first, struck-through old price to its right */
+        .kg-home-products .aiz-card-box > .p-2 > .fs-14 {
+            order: -1;
+            flex-direction: row-reverse;
+            justify-content: flex-end !important;
+            align-items: baseline;
+            margin: 10px 0 !important;
+            font-size: 16px !important;
+            line-height: 22px;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+        .kg-home-products .aiz-card-box > .p-2 > .fs-14 del {
+            font-size: 12px;
+            color: #999 !important;
+            margin: 0 0 0 10px !important;
+        }
+        .kg-home-products .aiz-card-box > .p-2 > h3 {
+            text-align: left !important;
+            font-size: 15px !important;
+            line-height: 20px !important;
+            height: 40px !important;
+            color: #1c1c1c;
+        }
+        @media (max-width: 575px) {
+            .kg-home-products .aiz-card-box { padding: 10px 12px !important; }
+            .kg-home-products .aiz-card-box > .position-relative { height: 150px !important; }
+            .kg-home-products .aiz-card-box > .p-2 > .fs-14 { font-size: 14px !important; margin: 8px 0 !important; }
+            .kg-home-products .aiz-card-box > .p-2 > h3 { font-size: 13px !important; line-height: 18px !important; height: 36px !important; }
+        }
     </style>
+    {{-- Hero slider removed from the home page (code kept for easy restore: set $show_home_hero = true) --}}
+    @php $show_home_hero = false; @endphp
+    @if ($show_home_hero)
     <!-- Sliders -->
     <div class="home-banner-area kg-hero mb-3" style="">
         <div class="container">
@@ -86,6 +172,7 @@
             </div>
         </div>
     </div>
+    @endif
 
     {{-- Flash Deal section removed from the home page (code kept for easy restore) --}}
     @php
@@ -187,11 +274,9 @@
     @endif
     
     <!-- Banner section 1 -->
+    {{-- Banner section 1 removed from the home page (code kept for easy restore) --}}
     @php
-        $banner_1_items = get_valid_home_banners(
-            get_setting('home_banner1_images', null, $lang),
-            get_setting('home_banner1_links', null, $lang)
-        );
+        $banner_1_items = []; // was: get_valid_home_banners(get_setting('home_banner1_images', null, $lang), get_setting('home_banner1_links', null, $lang));
     @endphp
     @if (count($banner_1_items) > 0)
         <div class="mb-2 mb-md-3 mt-2 mt-md-3">
@@ -281,16 +366,14 @@
     @endif
 
     <!-- Featured Products -->
-    <div id="section_featured">
+    <div id="section_featured" class="kg-home-products">
         @include('frontend.classic.partials.featured_products_section')
     </div>
 
     <!-- Banner Section 2 -->
+    {{-- Banner section 2 removed from the home page (code kept for easy restore) --}}
     @php
-        $banner_2_items = get_valid_home_banners(
-            get_setting('home_banner2_images', null, $lang),
-            get_setting('home_banner2_links', null, $lang)
-        );
+        $banner_2_items = []; // was: get_valid_home_banners(get_setting('home_banner2_images', null, $lang), get_setting('home_banner2_links', null, $lang));
     @endphp
     @if (count($banner_2_items) > 0)
         <div class="mb-2 mb-md-3 mt-2 mt-md-3">
@@ -320,21 +403,19 @@
     @endif
 
     <!-- Best Selling  -->
-    <div id="section_best_selling">
+    <div id="section_best_selling" class="kg-home-products">
         @include('frontend.classic.partials.best_selling_section')
     </div>
 
     <!-- New Products -->
-    <div id="section_newest">
+    <div id="section_newest" class="kg-home-products">
         @include('frontend.classic.partials.newest_products_section', ['newest_products' => $newest_products])
     </div>
 
     <!-- Banner Section 3 -->
+    {{-- Banner section 3 removed from the home page (code kept for easy restore) --}}
     @php
-        $banner_3_items = get_valid_home_banners(
-            get_setting('home_banner3_images', null, $lang),
-            get_setting('home_banner3_links', null, $lang)
-        );
+        $banner_3_items = []; // was: get_valid_home_banners(get_setting('home_banner3_images', null, $lang), get_setting('home_banner3_links', null, $lang));
     @endphp
     @if (count($banner_3_items) > 0)
         <div class="mb-2 mb-md-3 mt-2 mt-md-3">
@@ -448,7 +529,7 @@
     @endif
 
     <!-- Category wise Products -->
-    <div id="section_home_categories" class="mb-2 mb-md-3 mt-2 mt-md-3">
+    <div id="section_home_categories" class="kg-home-products mb-2 mb-md-3 mt-2 mt-md-3">
         @include('frontend.classic.partials.home_categories_section')
     </div>
 
