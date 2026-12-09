@@ -39,6 +39,9 @@ class OrderService{
     {
         $order = Order::findOrFail($request->order_id);
         $this->authorizeOrderMutation($order, true);
+        if (in_array($order->delivery_status, ['delivered', 'cancelled']) && $request->status != $order->delivery_status) {
+            return response()->json(['result' => false, 'message' => translate('This order can no longer be changed.')], 422);
+        }
         $order->delivery_viewed = '0';
         $order->delivery_status = $request->status;
         $order->save();
@@ -51,12 +54,12 @@ class OrderService{
 
         foreach ($order->orderDetails as $key => $orderDetail) {
 
-            $orderDetail->delivery_status = $request->status;
-            $orderDetail->save();
-
             if ($request->status == 'cancelled') {
                 product_restock($orderDetail);
             }
+
+            $orderDetail->delivery_status = $request->status;
+            $orderDetail->save();
 
             if (addon_is_activated('affiliate_system') && auth()->user()->user_type == 'admin') {
                 if (($request->status == 'delivered' || $request->status == 'cancelled') &&

@@ -56,7 +56,10 @@ class OrderController extends Controller
         if ($denied = $this->authorizeSellerOwnership($order, 'seller_id', 'This order is not yours')) {
             return $denied;
         }
-        (new OrderService)->handle_delivery_status($request);
+        $result = (new OrderService)->handle_delivery_status($request);
+        if ($result instanceof \Illuminate\Http\JsonResponse) {
+            return $result;
+        }
         return $this->success(translate('Delivery status has been changed successfully'));
     }
 

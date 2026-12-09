@@ -18,6 +18,19 @@ class CommissionController extends Controller
     //redirect to payment controllers according to selected payment gateway for seller payment
     public function pay_to_seller(Request $request)
     {
+        if (!is_numeric($request->amount) || (float) $request->amount <= 0) {
+            flash(translate('Enter an amount greater than zero.'))->error();
+            return back();
+        }
+        // a withdraw request is paid once: a double click or a resent form must not pay it again
+        if ($request->payment_withdraw == 'withdraw_request') {
+            $withdraw_request = SellerWithdrawRequest::find($request->withdraw_request_id);
+            if ($withdraw_request == null || $withdraw_request->status == '1') {
+                flash(translate('This withdraw request has already been paid.'))->warning();
+                return redirect()->route('withdraw_requests_all');
+            }
+        }
+
         $data['shop_id'] = $request->shop_id;
         $data['amount'] = $request->amount;
         $data['payment_method'] = $request->payment_option;
