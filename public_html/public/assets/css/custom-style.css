@@ -137,3 +137,13 @@
     object-position: center;
     display: block;
 }
+
+/* Buy Now: spinner while it adds to cart and opens the cart page */
+.btn.kg-busy { position: relative; pointer-events: none; color: transparent !important; }
+.btn.kg-busy::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px;
+    border: 2px solid rgba(255, 255, 255, .45); border-top-color: #fff; border-radius: 50%;
+    animation: kg-spin .6s linear infinite;
+}
+@keyframes kg-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .btn.kg-busy::after { animation-duration: 1.5s; } }

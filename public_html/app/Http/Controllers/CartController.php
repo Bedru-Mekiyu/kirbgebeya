@@ -13,6 +13,19 @@ use Cookie;
 
 class CartController extends Controller
 {
+    /**
+     * Relations needed to price a product in the cart. Wholesale prices only exist
+     * (and their table only exists) when the wholesale addon is active.
+     */
+    private function productRelations(array $extra = []): array
+    {
+        $relations = array_merge(['stocks', 'taxes'], $extra);
+        if (addon_is_activated('wholesale')) {
+            $relations[] = 'stocks.wholesalePrices';
+        }
+        return $relations;
+    }
+
     public function index(Request $request)
     {
         if (auth()->user() != null) {
@@ -39,7 +52,7 @@ class CartController extends Controller
 
     public function showCartModal(Request $request)
     {
-        $product = Product::with(['stocks', 'stocks.wholesalePrices', 'taxes', 'thumbnail'])->find($request->id);
+        $product = Product::with($this->productRelations(['thumbnail']))->find($request->id);
         return view('frontend.'.get_setting('homepage_select').'.partials.addToCart', compact('product'));
     }
 
@@ -68,7 +81,7 @@ class CartController extends Controller
         }
         
         $check_auction_in_cart = CartUtility::check_auction_in_cart($carts);
-        $product = Product::with(['stocks', 'stocks.wholesalePrices', 'taxes'])->find($request->id);
+        $product = Product::with($this->productRelations())->find($request->id);
         $carts = array();
         if ($product == null) {
             return array(
@@ -151,6 +164,12 @@ class CartController extends Controller
         $tax = CartUtility::tax_calculation($product, $price);
         
         CartUtility::save_cart_data($cart, $product, $price, $tax, $quantity);
+
+        // Buy Now goes straight to the cart page, so it needs neither the "added to cart" pop-up
+        // (which also queries related products) nor the header cart: skip rendering them.
+        if ($request->boolean('buy_now')) {
+            return array('status' => 1);
+        }
         
         if($authUser != null) {
             $user_id = $authUser->id;
@@ -201,7 +220,7 @@ class CartController extends Controller
         }
 
         if ($cartItem['id'] == $request->id) {
-            $product = Product::with(['stocks', 'stocks.wholesalePrices', 'taxes'])->find($cartItem['product_id']);
+            $product = Product::with($this->productRelations())->find($cartItem['product_id']);
             $product_stock = $product ? $product->stocks->where('variant', $cartItem['variation'])->first() : null;
             if ($product && $product_stock) {
                 $quantity = $product_stock->qty;
