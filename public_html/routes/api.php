@@ -191,68 +191,62 @@ Route::group(['prefix' => 'v2', 'middleware' => ['app_language']], function () {
     });
 
 
-    Route::get('coupon-list', [CouponController::class, 'couponList']);
-    Route::get('coupon-products/{id}', [CouponController::class, 'getCouponProducts']);
+    Route::middleware('stateless_api_cache:120')->group(function () {
+        Route::get('coupon-list', [CouponController::class, 'couponList']);
+        Route::get('coupon-products/{id}', [CouponController::class, 'getCouponProducts']);
+        Route::get('get-search-suggestions', 'App\Http\Controllers\Api\V2\SearchSuggestionController@getList');
+        Route::get('classified/all', 'App\Http\Controllers\Api\V2\CustomerProductController@all');
+        Route::get('classified/related-products/{slug}', 'App\Http\Controllers\Api\V2\CustomerProductController@relatedProducts');
+        Route::get('classified/product-details/{slug}', 'App\Http\Controllers\Api\V2\CustomerProductController@productDetails');
+        Route::get('seller/top', 'App\Http\Controllers\Api\V2\SellerController@topSellers');
+    });
 
+    Route::middleware('stateless_api_cache:900')->group(function () {
+        Route::get('languages', 'App\Http\Controllers\Api\V2\LanguageController@getList');
+        Route::apiResource('banners', 'App\Http\Controllers\Api\V2\BannerController')->only('index');
 
-    Route::get('get-search-suggestions', 'App\Http\Controllers\Api\V2\SearchSuggestionController@getList');
-    Route::get('languages', 'App\Http\Controllers\Api\V2\LanguageController@getList');
+        Route::get('brands/top', 'App\Http\Controllers\Api\V2\BrandController@top');
+        Route::get('all-brands', [ProductController::class, 'getBrands'])->name('allBrands');
+        Route::apiResource('brands', 'App\Http\Controllers\Api\V2\BrandController')->only('index')->names('api.brands');
 
-    Route::get('classified/all', 'App\Http\Controllers\Api\V2\CustomerProductController@all');
-    Route::get('classified/related-products/{slug}', 'App\Http\Controllers\Api\V2\CustomerProductController@relatedProducts');
-    Route::get('classified/product-details/{slug}', 'App\Http\Controllers\Api\V2\CustomerProductController@productDetails');
+        Route::apiResource('business-settings', 'App\Http\Controllers\Api\V2\BusinessSettingController')->only('index');
 
+        Route::get('category/info/{slug}', 'App\Http\Controllers\Api\V2\CategoryController@info');
+        Route::get('categories/featured', 'App\Http\Controllers\Api\V2\CategoryController@featured');
+        Route::get('categories/home', 'App\Http\Controllers\Api\V2\CategoryController@home');
+        Route::get('categories/top', 'App\Http\Controllers\Api\V2\CategoryController@top');
+        Route::apiResource('categories', 'App\Http\Controllers\Api\V2\CategoryController')->only('index')->names('api.categories');
+        Route::get('sub-categories/{id}', 'App\Http\Controllers\Api\V2\SubCategoryController@index')->name('subCategories.index');
 
+        Route::apiResource('colors', 'App\Http\Controllers\Api\V2\ColorController')->only('index');
+        Route::apiResource('currencies', 'App\Http\Controllers\Api\V2\CurrencyController')->only('index');
+        Route::apiResource('general-settings', 'App\Http\Controllers\Api\V2\GeneralSettingController')->only('index');
+        Route::apiResource('home-categories', 'App\Http\Controllers\Api\V2\HomeCategoryController')->only('index');
 
-    Route::get('seller/top', 'App\Http\Controllers\Api\V2\SellerController@topSellers');
-
-    Route::apiResource('banners', 'App\Http\Controllers\Api\V2\BannerController')->only('index');
-
-    Route::get('brands/top', 'App\Http\Controllers\Api\V2\BrandController@top');
-    Route::get('all-brands', [ProductController::class, 'getBrands'])->name('allBrands');
-    Route::apiResource('brands', 'App\Http\Controllers\Api\V2\BrandController')->only('index')->names('api.brands');
-
-    Route::apiResource('business-settings', 'App\Http\Controllers\Api\V2\BusinessSettingController')->only('index');
-
-    Route::get('category/info/{slug}', 'App\Http\Controllers\Api\V2\CategoryController@info');
-    Route::get('categories/featured', 'App\Http\Controllers\Api\V2\CategoryController@featured');
-    Route::get('categories/home', 'App\Http\Controllers\Api\V2\CategoryController@home');
-    Route::get('categories/top', 'App\Http\Controllers\Api\V2\CategoryController@top');
-    Route::apiResource('categories', 'App\Http\Controllers\Api\V2\CategoryController')->only('index')->names('api.categories');
-    Route::get('sub-categories/{id}', 'App\Http\Controllers\Api\V2\SubCategoryController@index')->name('subCategories.index');
-
-    Route::apiResource('colors', 'App\Http\Controllers\Api\V2\ColorController')->only('index');
-
-    Route::apiResource('currencies', 'App\Http\Controllers\Api\V2\CurrencyController')->only('index');
+        Route::get('filter/categories', 'App\Http\Controllers\Api\V2\FilterController@categories');
+        Route::get('filter/brands', 'App\Http\Controllers\Api\V2\FilterController@brands');
+    });
 
     Route::apiResource('customers', 'App\Http\Controllers\Api\V2\CustomerController')->only('show')->names('api.customers');
 
-    Route::apiResource('general-settings', 'App\Http\Controllers\Api\V2\GeneralSettingController')->only('index');
-
-    Route::apiResource('home-categories', 'App\Http\Controllers\Api\V2\HomeCategoryController')->only('index');
-
-
-
-    Route::get('filter/categories', 'App\Http\Controllers\Api\V2\FilterController@categories');
-    Route::get('filter/brands', 'App\Http\Controllers\Api\V2\FilterController@brands');
-
-    Route::get('products/inhouse', 'App\Http\Controllers\Api\V2\ProductController@inhouse');
-    Route::get('products/seller/{id}', 'App\Http\Controllers\Api\V2\ProductController@seller');
-    Route::get('products/category/{id}', 'App\Http\Controllers\Api\V2\ProductController@category')->name('api.products.category');
-    Route::get('products/sub-category/{id}', 'App\Http\Controllers\Api\V2\ProductController@subCategory')->name('products.subCategory');
-    Route::get('products/sub-sub-category/{id}', 'App\Http\Controllers\Api\V2\ProductController@subSubCategory')->name('products.subSubCategory');
-    Route::get('products/brand/{slug}', 'App\Http\Controllers\Api\V2\ProductController@brand')->name('api.products.brand');
-    Route::get('products/todays-deal', 'App\Http\Controllers\Api\V2\ProductController@todaysDeal');
-    Route::get('products/featured', 'App\Http\Controllers\Api\V2\ProductController@featured');
-    Route::get('products/best-seller', 'App\Http\Controllers\Api\V2\ProductController@bestSeller');
-    Route::get('products/top-from-seller/{slug}', 'App\Http\Controllers\Api\V2\ProductController@topFromSeller')->name('products.topFromSeller');
-    Route::get('products/related/{slug}', 'App\Http\Controllers\Api\V2\ProductController@related')->name('products.related');
-
-    Route::get('products/featured-from-seller/{id}', 'App\Http\Controllers\Api\V2\ProductController@newFromSeller')->name('products.featuredromSeller');
-    Route::get('products/search', 'App\Http\Controllers\Api\V2\ProductController@search');
+    Route::middleware('stateless_api_cache:120')->group(function () {
+        Route::get('products/inhouse', 'App\Http\Controllers\Api\V2\ProductController@inhouse');
+        Route::get('products/seller/{id}', 'App\Http\Controllers\Api\V2\ProductController@seller');
+        Route::get('products/category/{id}', 'App\Http\Controllers\Api\V2\ProductController@category')->name('api.products.category');
+        Route::get('products/sub-category/{id}', 'App\Http\Controllers\Api\V2\ProductController@subCategory')->name('products.subCategory');
+        Route::get('products/sub-sub-category/{id}', 'App\Http\Controllers\Api\V2\ProductController@subSubCategory')->name('products.subSubCategory');
+        Route::get('products/brand/{slug}', 'App\Http\Controllers\Api\V2\ProductController@brand')->name('api.products.brand');
+        Route::get('products/todays-deal', 'App\Http\Controllers\Api\V2\ProductController@todaysDeal');
+        Route::get('products/featured', 'App\Http\Controllers\Api\V2\ProductController@featured');
+        Route::get('products/best-seller', 'App\Http\Controllers\Api\V2\ProductController@bestSeller');
+        Route::get('products/top-from-seller/{slug}', 'App\Http\Controllers\Api\V2\ProductController@topFromSeller')->name('products.topFromSeller');
+        Route::get('products/related/{slug}', 'App\Http\Controllers\Api\V2\ProductController@related')->name('products.related');
+        Route::get('products/featured-from-seller/{id}', 'App\Http\Controllers\Api\V2\ProductController@newFromSeller')->name('products.featuredromSeller');
+        Route::get('products/search', 'App\Http\Controllers\Api\V2\ProductController@search');
+        Route::get('products/digital', 'App\Http\Controllers\Api\V2\ProductController@digital')->name('products.digital');
+        Route::apiResource('products', 'App\Http\Controllers\Api\V2\ProductController')->except(['store', 'update', 'destroy']);
+    });
     Route::post('products/variant/price', 'App\Http\Controllers\Api\V2\ProductController@getPrice');
-    Route::get('products/digital', 'App\Http\Controllers\Api\V2\ProductController@digital')->name('products.digital');
-    Route::apiResource('products', 'App\Http\Controllers\Api\V2\ProductController')->except(['store', 'update', 'destroy']);
 
 
     //Use this route outside of auth because initialy we created outside of auth we do not need auth initialy
@@ -263,34 +257,38 @@ Route::group(['prefix' => 'v2', 'middleware' => ['app_language']], function () {
     });
 
 
-    Route::get('reviews/product/{id}', 'App\Http\Controllers\Api\V2\ReviewController@index')->name('api.reviews.index');
+    Route::middleware('stateless_api_cache:120')->group(function () {
+        Route::get('reviews/product/{id}', 'App\Http\Controllers\Api\V2\ReviewController@index')->name('api.reviews.index');
+        Route::get('shops/details/{id}', 'App\Http\Controllers\Api\V2\ShopController@info')->name('shops.info');
+        Route::get('shops/products/all/{id}', 'App\Http\Controllers\Api\V2\ShopController@allProducts')->name('shops.allProducts');
+        Route::get('shops/products/top/{id}', 'App\Http\Controllers\Api\V2\ShopController@topSellingProducts')->name('shops.topSellingProducts');
+        Route::get('shops/products/featured/{id}', 'App\Http\Controllers\Api\V2\ShopController@featuredProducts')->name('shops.featuredProducts');
+        Route::get('shops/products/new/{id}', 'App\Http\Controllers\Api\V2\ShopController@newProducts')->name('shops.newProducts');
+        Route::get('shops/brands/{id}', 'App\Http\Controllers\Api\V2\ShopController@brands')->name('shops.brands');
+        Route::apiResource('shops', 'App\Http\Controllers\Api\V2\ShopController')->only('index')->names('api.shops');
+    });
 
+    Route::middleware('stateless_api_cache:900')->group(function () {
+        Route::get('sliders', 'App\Http\Controllers\Api\V2\SliderController@sliders');
+        Route::get('banners-one', 'App\Http\Controllers\Api\V2\SliderController@bannerOne');
+        Route::get('banners-two', 'App\Http\Controllers\Api\V2\SliderController@bannerTwo');
+        Route::get('banners-three', 'App\Http\Controllers\Api\V2\SliderController@bannerThree');
 
-    Route::get('shops/details/{id}', 'App\Http\Controllers\Api\V2\ShopController@info')->name('shops.info');
-    Route::get('shops/products/all/{id}', 'App\Http\Controllers\Api\V2\ShopController@allProducts')->name('shops.allProducts');
-    Route::get('shops/products/top/{id}', 'App\Http\Controllers\Api\V2\ShopController@topSellingProducts')->name('shops.topSellingProducts');
-    Route::get('shops/products/featured/{id}', 'App\Http\Controllers\Api\V2\ShopController@featuredProducts')->name('shops.featuredProducts');
-    Route::get('shops/products/new/{id}', 'App\Http\Controllers\Api\V2\ShopController@newProducts')->name('shops.newProducts');
-    Route::get('shops/brands/{id}', 'App\Http\Controllers\Api\V2\ShopController@brands')->name('shops.brands');
-    Route::apiResource('shops', 'App\Http\Controllers\Api\V2\ShopController')->only('index')->names('api.shops');
-
-    Route::get('sliders', 'App\Http\Controllers\Api\V2\SliderController@sliders');
-    Route::get('banners-one', 'App\Http\Controllers\Api\V2\SliderController@bannerOne');
-    Route::get('banners-two', 'App\Http\Controllers\Api\V2\SliderController@bannerTwo');
-    Route::get('banners-three', 'App\Http\Controllers\Api\V2\SliderController@bannerThree');
-
-    Route::get('policies/seller', 'App\Http\Controllers\Api\V2\PolicyController@sellerPolicy')->name('policies.seller');
-    Route::get('policies/support', 'App\Http\Controllers\Api\V2\PolicyController@supportPolicy')->name('policies.support');
-    Route::get('policies/return', 'App\Http\Controllers\Api\V2\PolicyController@returnPolicy')->name('policies.return');
+        Route::get('policies/seller', 'App\Http\Controllers\Api\V2\PolicyController@sellerPolicy')->name('policies.seller');
+        Route::get('policies/support', 'App\Http\Controllers\Api\V2\PolicyController@supportPolicy')->name('policies.support');
+        Route::get('policies/return', 'App\Http\Controllers\Api\V2\PolicyController@returnPolicy')->name('policies.return');
+    });
 
     Route::post('get-user-by-access_token', 'App\Http\Controllers\Api\V2\UserController@getUserInfoByAccessToken');
 
-    Route::get('cities', 'App\Http\Controllers\Api\V2\AddressController@getCities');
-    Route::get('states', 'App\Http\Controllers\Api\V2\AddressController@getStates');
-    Route::get('countries', 'App\Http\Controllers\Api\V2\AddressController@getCountries');
+    Route::middleware('stateless_api_cache:900')->group(function () {
+        Route::get('cities', 'App\Http\Controllers\Api\V2\AddressController@getCities');
+        Route::get('states', 'App\Http\Controllers\Api\V2\AddressController@getStates');
+        Route::get('countries', 'App\Http\Controllers\Api\V2\AddressController@getCountries');
 
-    Route::get('cities-by-state/{state_id}', 'App\Http\Controllers\Api\V2\AddressController@getCitiesByState');
-    Route::get('states-by-country/{country_id}', 'App\Http\Controllers\Api\V2\AddressController@getStatesByCountry');
+        Route::get('cities-by-state/{state_id}', 'App\Http\Controllers\Api\V2\AddressController@getCitiesByState');
+        Route::get('states-by-country/{country_id}', 'App\Http\Controllers\Api\V2\AddressController@getStatesByCountry');
+    });
 
 
     // Route::post('coupon/apply', 'App\Http\Controllers\Api\V2\CouponController@apply')->middleware('auth:sanctum');

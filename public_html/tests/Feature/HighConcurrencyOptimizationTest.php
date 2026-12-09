@@ -366,25 +366,25 @@ class HighConcurrencyOptimizationTest extends TestCase
 
         $ajaxHeaders = ['X-Requested-With' => 'XMLHttpRequest'];
         $endpoints = [
-            '/ajax-search?search=' . urlencode($keyword),
-            '/category/nav-element-list?id=' . $category->id,
-            '/product/variant-price?id=' . $product->id . '&quantity=1',
+            '/ajax-search?search=' . urlencode($keyword) => 120,
+            '/category/nav-element-list?id=' . $category->id => 300,
+            '/product/variant-price?id=' . $product->id . '&quantity=1' => 120,
         ];
 
         // Warm caches via stateless GET AJAX requests
-        foreach ($endpoints as $url) {
+        foreach ($endpoints as $url => $ttl) {
             $res = $this->withHeaders($ajaxHeaders)->get($url);
             $res->assertStatus(200);
-            $this->assertSame('public,max-age=120', $res->headers->get('X-LiteSpeed-Cache-Control'), "Missing LSCache header on {$url}");
+            $this->assertSame("public,max-age={$ttl}", $res->headers->get('X-LiteSpeed-Cache-Control'), "Missing LSCache header on {$url}");
             $this->assertEmpty($res->headers->getCookies(), "Expected zero Set-Cookie headers on {$url}");
         }
 
         DB::enableQueryLog();
         DB::flushQueryLog();
-        foreach ($endpoints as $url) {
+        foreach ($endpoints as $url => $ttl) {
             $res = $this->withHeaders($ajaxHeaders)->get($url);
             $res->assertStatus(200);
-            $this->assertSame('public,max-age=120', $res->headers->get('X-LiteSpeed-Cache-Control'));
+            $this->assertSame("public,max-age={$ttl}", $res->headers->get('X-LiteSpeed-Cache-Control'));
             $this->assertEmpty($res->headers->getCookies());
         }
         $queries = DB::getQueryLog();
@@ -395,11 +395,60 @@ class HighConcurrencyOptimizationTest extends TestCase
 
     public function test_additional_public_catalog_routes_emit_lscache_headers_without_cookies()
     {
-        foreach (['/blog', '/flash-deals', '/todays-deal', '/terms'] as $path) {
+        $expectedTtls = [
+            '/blog' => 900,
+            '/categories' => 900,
+            '/flash-deals' => 120,
+            '/todays-deal' => 120,
+            '/terms' => 3600,
+            '/sitemap.xml' => 3600,
+        ];
+
+        foreach ($expectedTtls as $path => $ttl) {
             $res = $this->get($path);
             $res->assertStatus(200);
-            $this->assertSame('public,max-age=120', $res->headers->get('X-LiteSpeed-Cache-Control'), "Missing LSCache header on {$path}");
+            $this->assertSame("public,max-age={$ttl}", $res->headers->get('X-LiteSpeed-Cache-Control'), "Unexpected LSCache TTL on {$path}");
+            $cacheControl = (string) $res->headers->get('Cache-Control');
+            $this->assertStringContainsString('public', $cacheControl, "Expected public Cache-Control on {$path}");
+            $this->assertStringNotContainsString('private', $cacheControl, "Unexpected private Cache-Control on {$path}");
             $this->assertEmpty($res->headers->getCookies(), "Expected zero Set-Cookie headers on {$path}");
         }
+    }
+
+    public function test_stateless_api_cache_middleware_caches_only_safe_public_catalog_gets()
+    {
+        $middleware = new \App\Http\Middleware\StatelessApiCache();
+
+        $okJson = fn () => response()->json(['data' => ['ok' => true]], 200);
+
+        $publicReq = Request::create('/api/v2/categories', 'GET');
+        $publicRes = $middleware->handle($publicReq, $okJson, 900);
+        $this->assertSame('public,max-age=900', $publicRes->headers->get('X-LiteSpeed-Cache-Control'));
+        $this->assertStringContainsString('public', (string) $publicRes->headers->get('Cache-Control'));
+        $this->assertStringContainsString('s-maxage=900', (string) $publicRes->headers->get('Cache-Control'));
+        $this->assertStringNotContainsString('private', (string) $publicRes->headers->get('Cache-Control'));
+
+        foreach ([
+            Request::create('/api/v2/categories', 'POST'),
+            Request::create('/api/v2/categories', 'GET', [], [], [], ['HTTP_AUTHORIZATION' => 'Bearer token']),
+            Request::create('/api/v2/categories', 'GET', [], [], [], ['HTTP_APP_LANGUAGE' => 'am']),
+            Request::create('/api/v2/categories', 'GET', [], [], [], ['HTTP_CURRENCY_CODE' => 'USD']),
+            Request::create('/api/v2/categories', 'GET', [], ['kirb_gebeya_session' => 'abc']),
+        ] as $bypassReq) {
+            $bypassRes = $middleware->handle($bypassReq, $okJson, 900);
+            $this->assertNull($bypassRes->headers->get('X-LiteSpeed-Cache-Control'));
+        }
+
+        $rejectedRes = $middleware->handle(
+            Request::create('/api/v2/categories', 'GET'),
+            fn () => response()->json(['result' => false, 'message' => 'Request not found!'], 200),
+            900
+        );
+        $this->assertNull($rejectedRes->headers->get('X-LiteSpeed-Cache-Control'));
+    }
+
+    public function test_cron_tick_command_runs_cleanly()
+    {
+        $this->artisan('kirb:cron-tick')->assertExitCode(0);
     }
 }

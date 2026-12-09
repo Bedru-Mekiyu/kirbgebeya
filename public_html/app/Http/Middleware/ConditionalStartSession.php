@@ -42,8 +42,16 @@ class ConditionalStartSession extends StartSession
                     && !$hasQueuedCookies
                     && !$hasSetCookie
                 ) {
-                    $response->headers->set('X-LiteSpeed-Cache-Control', 'public,max-age=120');
-                    $response->headers->set('Cache-Control', 'no-cache, must-revalidate');
+                    $path = trim($request->path(), '/');
+                    $ttl = $this->resolvePublicCacheTtl($path);
+                    $response->headers->set('X-LiteSpeed-Cache-Control', 'public,max-age=' . $ttl);
+
+                    if (in_array($path, ['sitemap.xml', 'robots.txt'], true)) {
+                        $response->headers->set('Cache-Control', "public, max-age={$ttl}, s-maxage={$ttl}");
+                    } else {
+                        $response->headers->set('Cache-Control', "public, max-age=0, s-maxage={$ttl}, must-revalidate");
+                    }
+
                     $response->headers->set('Vary', 'Accept-Encoding');
                 }
 
@@ -138,5 +146,56 @@ class ConditionalStartSession extends StartSession
         }
 
         return false;
+    }
+
+    /**
+     * Resolve LSCache / CDN TTL (seconds) for a stateless public catalog path.
+     */
+    protected function resolvePublicCacheTtl(string $path): int
+    {
+        if (in_array($path, [
+            'sitemap.xml',
+            'robots.txt',
+            'seller-policy',
+            'return-policy',
+            'support-policy',
+            'terms',
+            'privacy-policy',
+        ], true)) {
+            return 3600;
+        }
+
+        if (in_array($path, [
+            'categories',
+            'brands',
+            'sellers',
+            'blog',
+            'inhouse',
+            'coupons',
+            'customer-packages',
+        ], true)) {
+            return 900;
+        }
+
+        foreach (['blog/', 'size-charts-show/', 'mobile-page/'] as $prefix) {
+            if (strpos($path, $prefix) === 0) {
+                return 900;
+            }
+        }
+
+        if (in_array($path, [
+            'category/nav-element-list',
+            'customer-products',
+        ], true)) {
+            return 300;
+        }
+
+        foreach (['category/', 'brand/', 'shop/', 'customer-product/'] as $prefix) {
+            if (strpos($path, $prefix) === 0) {
+                return 300;
+            }
+        }
+
+        return 120;
     }
 }

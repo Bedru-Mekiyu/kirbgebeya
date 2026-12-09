@@ -128,7 +128,7 @@ ssh -o BatchMode=yes -o ConnectTimeout=15 "$REMOTE_HOST" "
   if ! php -m | grep -qi '^sodium\$'; then
     COMPOSER_FLAGS='--ignore-platform-req=ext-sodium'
   fi
-  composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction \${COMPOSER_FLAGS}
+  composer install --no-dev --prefer-dist --optimize-autoloader --classmap-authoritative --no-interaction \${COMPOSER_FLAGS}
 
   php artisan migrate --path=database/migrations/2026_12_04_000001_add_high_concurrency_indexes.php --force
   php artisan migrate --path=database/migrations/2026_12_04_000002_create_jobs_and_failed_jobs_tables.php --force
@@ -146,7 +146,7 @@ ssh -o BatchMode=yes -o ConnectTimeout=15 "$REMOTE_HOST" "
 "
 
 echo "4. Smoke-checking live endpoints on ${LIVE_URL}..."
-for path in "/health" "/" "/sitemap.xml" "/robots.txt"; do
+for path in "/health" "/" "/categories" "/brands" "/sitemap.xml" "/robots.txt"; do
   code="$(curl -sS -o /dev/null -w "%{http_code}" "${LIVE_URL}${path}")"
   echo "  ${LIVE_URL}${path} -> HTTP ${code}"
   if [[ "$code" != "200" ]]; then

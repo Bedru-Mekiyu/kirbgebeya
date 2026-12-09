@@ -42,6 +42,11 @@ class SitemapController extends Controller
             'Disallow: /purchase_history',
             'Disallow: /wallet',
             'Disallow: /wishlists',
+            'Disallow: /search',
+            'Disallow: /ajax-search',
+            'Disallow: /compare',
+            'Disallow: /product/variant-price',
+            'Disallow: /category/nav-element-list',
             'Sitemap: ' . url('/sitemap.xml'),
         ];
 

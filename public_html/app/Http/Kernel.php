@@ -68,6 +68,7 @@ class Kernel extends HttpKernel
      */
     protected $routeMiddleware = [
         'app_language' => AppLanguage::class,
+        'stateless_api_cache' => \App\Http\Middleware\StatelessApiCache::class,
         'app_user_unbanned' => IsAppUserUnbanned::class,
         'api_seller' => EnsureApiSeller::class,
         'admin' => IsAdmin::class,

@@ -69,6 +69,8 @@ class SitemapAndRobotsTest extends TestCase
         $this->assertStringContainsString('User-agent: *', $body);
         $this->assertStringContainsString('Disallow: /admin', $body);
         $this->assertStringContainsString('Disallow: /checkout', $body);
+        $this->assertStringContainsString('Disallow: /search', $body);
+        $this->assertStringContainsString('Disallow: /ajax-search', $body);
         $this->assertStringContainsString('Sitemap: ' . url('/sitemap.xml'), $body);
     }
 }
