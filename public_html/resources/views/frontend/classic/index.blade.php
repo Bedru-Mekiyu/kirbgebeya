@@ -51,6 +51,21 @@
         /* Home product cards: separate rounded cards, 15px gap, 190px "contain" image box,
            price above a 2-line name (left aligned). Scoped to the home product sections only. */
         .kg-home-products .aiz-carousel .slick-list { margin: 0 -7.5px; width: calc(100% + 15px); }
+        /* Slick rounds slide widths UP to whole pixels, so when the list width isn't divisible by the
+           visible card count the last card pokes past the edge (3px at 4-up, 1px at 2-up). In those
+           fixed-width container ranges, trim the list by 1px so it divides evenly (944/4, 524/2). */
+        @media (min-width: 992px) and (max-width: 1199.98px),
+               (min-width: 576px) and (max-width: 767.98px) {
+            #section_featured .aiz-carousel .slick-list,
+            #section_best_selling .aiz-carousel .slick-list,
+            #section_newest .aiz-carousel .slick-list { width: calc(100% + 14px); }
+        }
+        /* Phones: the container is fluid (2-up), so round the list width down to an even number. */
+        @media (max-width: 575.98px) {
+            #section_featured .aiz-carousel .slick-list,
+            #section_best_selling .aiz-carousel .slick-list,
+            #section_newest .aiz-carousel .slick-list { width: round(down, calc(100% + 15px), 2px); }
+        }
         .kg-home-products .aiz-carousel .slick-track { display: flex; }
         .kg-home-products .aiz-carousel .slick-slide { height: auto; }
         .kg-home-products .aiz-carousel .slick-slide > div { height: 100%; }
