@@ -48,6 +48,22 @@ class HomeController extends Controller
         });
     }
 
+    /**
+     * Products for the home page "Recommended For You" grid: best rated, then best selling, then newest.
+     * Flushed by Product::booted() whenever a product is saved or deleted.
+     */
+    private function getCachedRecommendedProducts()
+    {
+        return Cache::remember('home_recommended_products', 3600, function () {
+            return filter_products(Product::with(['thumbnail', 'taxes', 'product_translations']))
+                ->orderBy('rating', 'desc')
+                ->orderBy('num_of_sale', 'desc')
+                ->orderBy('id', 'desc')
+                ->limit(20)
+                ->get();
+        });
+    }
+
     public function index()
     {
         $lang = get_system_language() ? get_system_language()->code : null;
@@ -55,8 +71,9 @@ class HomeController extends Controller
             return Category::with(['bannerImage', 'childrenCategories'])->where('featured', 1)->where('level', 0)->orderBy('order_level', 'desc')->get();
         });
         $newest_products = $this->getCachedNewestProducts();
+        $recommended_products = $this->getCachedRecommendedProducts();
 
-        return view('frontend.' . get_setting('homepage_select') . '.index', compact('featured_categories', 'lang', 'newest_products'));
+        return view('frontend.' . get_setting('homepage_select') . '.index', compact('featured_categories', 'lang', 'newest_products', 'recommended_products'));
     }
 
     public function load_todays_deal_section()

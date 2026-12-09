@@ -18,6 +18,7 @@ class Product extends Model
         $flush = function (Product $product) {
             Cache::forget('featured_products');
             Cache::forget('newest_products');
+            Cache::forget('home_recommended_products');
             Cache::forget('todays_deal_products_v1');
             Cache::forget('best_selling_products_v1_20');
             Cache::forget('auction_products_v1_6');

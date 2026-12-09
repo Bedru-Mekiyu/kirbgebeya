@@ -66,6 +66,16 @@
             #section_best_selling .aiz-carousel .slick-list,
             #section_newest .aiz-carousel .slick-list { width: round(down, calc(100% + 15px), 2px); }
         }
+        /* Recommended For You grid: same cards, 5/4/3/2 per row, 15px column gap, 20px row gap */
+        .kg-product-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 20px 15px;
+            padding: 10px 0;
+        }
+        @media (max-width: 1199.98px) { .kg-product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+        @media (max-width: 991.98px)  { .kg-product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (max-width: 767.98px)  { .kg-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 15px; } }
         .kg-home-products .aiz-carousel .slick-track { display: flex; }
         .kg-home-products .aiz-carousel .slick-slide { height: auto; }
         .kg-home-products .aiz-carousel .slick-slide > div { height: 100%; }
@@ -101,13 +111,17 @@
             align-items: center;
             justify-content: center;
             width: 100%;
+            height: 100%;
         }
+        /* Every product image fills the same box (identical width and height on all cards). */
         .kg-home-products .aiz-card-box > .position-relative img {
-            width: auto !important;
-            height: auto !important;
-            max-width: 100%;
-            max-height: 100%;
-            object-fit: contain !important;
+            width: 100% !important;
+            height: 100% !important;
+            max-width: none;
+            max-height: none;
+            object-fit: cover !important;
+            object-position: center;
+            border-radius: 4px;
         }
         .kg-home-products .aiz-card-box.hov-scale-img:hover img { transform: none !important; opacity: .8; }
         .kg-home-products .aiz-card-box > .p-2 {
@@ -323,7 +337,9 @@
     @endif
 
     <!-- Featured Categories -->
-    @if (count($featured_categories) > 0)
+    {{-- Featured Categories removed from the home page (code kept for easy restore: set $show_featured_categories = true) --}}
+    @php $show_featured_categories = false; @endphp
+    @if ($show_featured_categories && count($featured_categories) > 0)
         <section class="mb-2 mb-md-3 mt-2 mt-md-3">
             <div class="container">
                 <div class="bg-white">
@@ -425,6 +441,11 @@
     <!-- New Products -->
     <div id="section_newest" class="kg-home-products">
         @include('frontend.classic.partials.newest_products_section', ['newest_products' => $newest_products])
+    </div>
+
+    <!-- Recommended For You (product grid) -->
+    <div id="section_recommended" class="kg-home-products">
+        @include('frontend.classic.partials.recommended_products_section', ['recommended_products' => $recommended_products ?? collect()])
     </div>
 
     <!-- Banner Section 3 -->
