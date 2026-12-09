@@ -126,7 +126,7 @@
                 @endif
 
                 <p class="kg-auth-switch">
-                    {{ translate('New to') }} {{ $site_name }}?
+                    {{ translate('New here?') }}
                     <a href="{{ route('user.registration') }}" class="kg-auth-link ml-1">{{ translate('Create an account') }}</a>
                 </p>
             </div>
