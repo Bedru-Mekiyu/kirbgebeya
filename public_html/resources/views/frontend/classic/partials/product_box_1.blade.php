@@ -54,15 +54,7 @@
                     </svg>
                 </a>
             </div>
-            <!-- add to cart -->
-            <a class="cart-btn absolute-bottom-left w-100 h-35px aiz-p-hov-icon text-white fs-13 fw-700 d-flex flex-column justify-content-center align-items-center @if (in_array($product->id, $cart_added)) active @endif"
-                href="javascript:void(0)"
-                onclick="showAddToCartModal({{ $product->id }})">
-                <span class="cart-btn-text">
-                    {{ translate('Add to Cart') }}
-                </span>
-                <span><i class="las la-2x la-shopping-cart"></i></span>
-            </a>
+            {{-- "Add to Cart" hover bar over the image removed; clicking the image opens the product page. --}}
         @endif
         @if (
             $product->auction_product == 1 &&
