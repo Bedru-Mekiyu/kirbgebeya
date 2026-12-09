@@ -451,4 +451,18 @@ class HighConcurrencyOptimizationTest extends TestCase
     {
         $this->artisan('kirb:cron-tick')->assertExitCode(0);
     }
+
+    public function test_redis_database_config_supports_configurable_client_and_split_dbs()
+    {
+        $dbConfig = require base_path('config/database.php');
+        $redis = $dbConfig['redis'] ?? [];
+
+        $this->assertContains($redis['client'] ?? null, ['predis', 'phpredis']);
+        $this->assertArrayHasKey('default', $redis);
+        $this->assertArrayHasKey('cache', $redis);
+        $this->assertNotSame(
+            (string) ($redis['default']['database'] ?? '0'),
+            (string) ($redis['cache']['database'] ?? '1')
+        );
+    }
 }
