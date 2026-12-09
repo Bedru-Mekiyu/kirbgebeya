@@ -60,6 +60,10 @@
         }
         .kg-social a:hover { border-color: #1c1c1c; text-decoration: none; }
         .kg-social i { font-size: 20px; }
+        .kg-auth-fieldset { border: 0; padding: 0; margin: 0 0 8px; min-width: 0; }
+        .kg-auth-fieldset + .kg-auth-fieldset { border-top: 1px solid #ececec; padding-top: 22px; margin-top: 6px; }
+        .kg-auth-fieldset legend { float: left; width: 100%; padding: 0; font-size: 16px; font-weight: 700; color: #1c1c1c; margin-bottom: 14px; } /* float keeps it off the divider line */
+        .kg-auth-fieldset legend + * { clear: both; }
         .kg-auth-hint { display: block; font-size: 13px; color: #6b6b6b; margin-top: 6px; }
         .kg-auth-form .invalid-feedback { font-size: 13px; }
         .kg-auth-terms { margin: 6px 0 24px; }
