@@ -50,7 +50,7 @@
 
         /* Home product cards: separate rounded cards, 15px gap, 190px "contain" image box,
            price above a 2-line name (left aligned). Scoped to the home product sections only. */
-        .kg-home-products .aiz-carousel .slick-list { margin: 0 -7.5px; }
+        .kg-home-products .aiz-carousel .slick-list { margin: 0 -7.5px; width: calc(100% + 15px); }
         .kg-home-products .aiz-carousel .slick-track { display: flex; }
         .kg-home-products .aiz-carousel .slick-slide { height: auto; }
         .kg-home-products .aiz-carousel .slick-slide > div { height: 100%; }
