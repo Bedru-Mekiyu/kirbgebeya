@@ -1,4 +1,4 @@
-<div class="sticky-top z-3 row gutters-10">
+<div class="sticky-top z-3 row gutters-10 kg-pd-gallery">
     @php
         $photos = [];
     @endphp
@@ -10,7 +10,7 @@
     <!-- Gallery Images -->
     <div class="col-12">
         <div class="aiz-carousel product-gallery arrow-inactive-transparent arrow-lg-none"
-            data-nav-for='.product-gallery-thumb' data-fade='true' data-auto-height='true' data-arrows='true'>
+            data-nav-for='.product-gallery-thumb' data-fade='true' data-auto-height='false' data-arrows='true'>
             @if ($detailedProduct->digital == 0)
                 @foreach ($detailedProduct->stocks as $key => $stock)
                     @if ($stock->image != null)
@@ -65,3 +65,21 @@
 
 
 </div>
+
+<style>
+    /* Same frame for every product: a square main image (photo fills it, centre-cropped,
+       like the product cards) and square thumbnails, so the page never jumps between products. */
+    .kg-pd-gallery .product-gallery .carousel-box {
+        aspect-ratio: 1 / 1; overflow: hidden;
+        border: 1px solid #e0e0e0; border-radius: 8px; background: #f6f6f7;
+    }
+    .kg-pd-gallery .product-gallery .carousel-box img {
+        display: block; width: 100% !important; height: 100% !important; max-width: none;
+        object-fit: cover; object-position: center;
+    }
+    .kg-pd-gallery .product-gallery-thumb .carousel-box img {
+        width: 64px; height: 64px; padding: 0 !important;
+        object-fit: cover; border-radius: 6px; border: 1.5px solid #e0e0e0 !important;
+    }
+    .kg-pd-gallery .product-gallery-thumb .slick-current img { border-color: var(--primary) !important; }
+</style>
