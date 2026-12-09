@@ -88,7 +88,7 @@ class RouteServiceProvider extends ServiceProvider
    */
   protected function mapWholesaleRoutes()
   {
-    Route::middleware('web')
+    Route::middleware(['web', 'addon:wholesale'])
        ->namespace($this->namespace)
        ->group(base_path('routes/wholesale.php'));
   }
@@ -102,7 +102,7 @@ class RouteServiceProvider extends ServiceProvider
    */
   protected function mapDeliveryBoyRoutes()
   {
-    Route::middleware('web')
+    Route::middleware(['web', 'addon:delivery_boy'])
        ->namespace($this->namespace)
        ->group(base_path('routes/delivery_boy.php'));
   }
@@ -130,7 +130,7 @@ class RouteServiceProvider extends ServiceProvider
    */
   protected function mapSellerPackageRoutes()
   {
-    Route::middleware('web')
+    Route::middleware(['web', 'addon:seller_subscription'])
        ->namespace($this->namespace)
        ->group(base_path('routes/seller_package.php'));
   }
@@ -158,7 +158,7 @@ class RouteServiceProvider extends ServiceProvider
    */
   protected function mapOfflinePaymentRoutes()
   {
-    Route::middleware('web')
+    Route::middleware(['web', 'addon:offline_payment'])
        ->namespace($this->namespace)
        ->group(base_path('routes/offline_payment.php'));
   }
@@ -229,7 +229,7 @@ class RouteServiceProvider extends ServiceProvider
    */
   protected function mapOtpRoutes()
   {
-    Route::middleware('web')
+    Route::middleware(['web', 'addon:otp_system'])
        ->namespace($this->namespace)
        ->group(base_path('routes/otp.php'));
   }
@@ -243,7 +243,7 @@ class RouteServiceProvider extends ServiceProvider
    */
   protected function mapPosRoutes()
   {
-    Route::middleware('web')
+    Route::middleware(['web', 'addon:pos_system'])
        ->namespace($this->namespace)
        ->group(base_path('routes/pos.php'));
   }
