@@ -1,6 +1,7 @@
 @extends('seller.layouts.app')
 
 @section('panel_content')
+    @include('seller.inc.verification_notice')
 
     <div class="aiz-titlebar mt-2 mb-4">
       <div class="row align-items-center">

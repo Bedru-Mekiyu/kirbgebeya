@@ -18,8 +18,10 @@ class ProductBulkUploadController extends Controller
             return view('seller.product.product_bulk_upload.index');
         }
         else{
-            flash(translate('Your shop is not verified yet!'))->warning();
-            return back();
+            flash(translate('Verify your shop to upload products in bulk.'))->warning();
+            return Auth::user()->shop->verification_info == null
+                ? redirect()->route('seller.shop.verify')
+                : redirect()->route('seller.dashboard');
         }
     }
 
