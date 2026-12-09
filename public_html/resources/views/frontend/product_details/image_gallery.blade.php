@@ -78,8 +78,14 @@
         object-fit: cover; object-position: center;
     }
     .kg-pd-gallery .product-gallery-thumb .carousel-box img {
-        width: 64px; height: 64px; padding: 0 !important;
+        width: 100%; max-width: 64px; height: auto; aspect-ratio: 1 / 1; padding: 0 !important;
         object-fit: cover; border-radius: 6px; border: 1.5px solid #e0e0e0 !important;
     }
     .kg-pd-gallery .product-gallery-thumb .slick-current img { border-color: var(--primary) !important; }
+</style>
+<style>
+    /* Keep the photo compact: about as tall as the product details beside it on desktop,
+       and no wider than 320px on phones. */
+    .kg-pd-gallery .product-gallery { max-width: 460px; margin-left: auto; margin-right: auto; }
+    @media (max-width: 991px) { .kg-pd-gallery .product-gallery { max-width: 320px; } }
 </style>
