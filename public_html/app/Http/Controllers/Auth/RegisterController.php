@@ -155,7 +155,7 @@ class RegisterController extends Controller
 
         if($user->email != null){
             if(get_setting('email_verification') != 1){
-                $user->email_verified_at = date('Y-m-d H:m:s');
+                $user->email_verified_at = date('Y-m-d H:i:s');
                 $user->save();
                 offerUserWelcomeCoupon();
                 flash(translate('Registration successful.'))->success();

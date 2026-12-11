@@ -73,6 +73,7 @@ class SupportTicketController extends Controller
     public function show($id)
     {
         $ticket = Ticket::findOrFail(decrypt($id));
+        $this->authorizeSellerOwner($ticket);
         $ticket->client_viewed = 1;
         $ticket->save();
         $ticket_replies = $ticket->ticketreplies;
@@ -81,9 +82,11 @@ class SupportTicketController extends Controller
 
     public function ticket_reply_store(Request $request)
     {
+        $ticket = Ticket::findOrFail($request->ticket_id);
+        $this->authorizeSellerOwner($ticket);
         $ticket_reply = new TicketReply;
-        $ticket_reply->ticket_id = $request->ticket_id;
-        $ticket_reply->user_id = $request->user_id;
+        $ticket_reply->ticket_id = $ticket->id;
+        $ticket_reply->user_id = Auth::id();
         $ticket_reply->reply = $request->reply;
         $ticket_reply->files = $request->attachments;
         $ticket_reply->ticket->viewed = 0;

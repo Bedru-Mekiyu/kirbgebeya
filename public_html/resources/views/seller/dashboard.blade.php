@@ -9,9 +9,11 @@
         </div>
     </div>
 
-    <div class="row">
-        <div class="col-sm-6 col-md-6 col-xxl-3">
-            <div class="card shadow-none mb-4 bg-primary py-4">
+    @include('seller.inc.verification_notice')
+
+    <div class="row kg-stat-row">
+        <div class="col-6 col-xxl-3">
+            <div class="card shadow-none mb-4 bg-primary py-4 kg-stat">
                 <div class="card-body">
                     <div class="row align-items-center">
                         <div class="col">
@@ -19,7 +21,7 @@
                                 <span class="fe fe-arrow-down fe-12"></span>
                                 <span class="fs-14 text-light">{{ translate('Products') }}</span>
                             </p>
-                            <h3 class="mb-0 text-white fs-30">
+                            <h3 class="mb-0 text-white fs-30 kg-stat__value">
                                 {{ \App\Models\Product::where('user_id', Auth::user()->id)->count() }}
                             </h3>
 
@@ -35,8 +37,8 @@
                 </div>
             </div>
         </div>
-        <div class="col-sm-6 col-md-6 col-xxl-3">
-            <div class="card shadow-none mb-4 bg-primary py-4">
+        <div class="col-6 col-xxl-3">
+            <div class="card shadow-none mb-4 bg-primary py-4 kg-stat">
                 <div class="card-body">
                     <div class="row align-items-center">
                         <div class="col">
@@ -44,7 +46,7 @@
                                 <span class="fe fe-arrow-down fe-12"></span>
                                 <span class="fs-14 text-light">{{ translate('Rating') }}</span>
                             </p>
-                            <h3 class="mb-0 text-white fs-30">
+                            <h3 class="mb-0 text-white fs-30 kg-stat__value">
                                 {{ Auth::user()->shop->rating }}
                             </h3>
 
@@ -60,8 +62,8 @@
                 </div>
             </div>
         </div>
-        <div class="col-sm-6 col-md-6 col-xxl-3">
-            <div class="card shadow-none mb-4 bg-primary py-4">
+        <div class="col-6 col-xxl-3">
+            <div class="card shadow-none mb-4 bg-primary py-4 kg-stat">
                 <div class="card-body">
                     <div class="row align-items-center">
                         <div class="col">
@@ -69,8 +71,8 @@
                                 <span class="fe fe-arrow-down fe-12"></span>
                                 <span class="fs-14 text-light">{{ translate('Total Order') }}</span>
                             </p>
-                            <h3 class="mb-0 text-white fs-30">
-                                {{ \App\Models\Order::where('seller_id', Auth::user()->id)->where('delivery_status', 'delivered')->count() }}
+                            <h3 class="mb-0 text-white fs-30 kg-stat__value">
+                                {{ \App\Models\Order::where('seller_id', Auth::user()->id)->count() }}
                             </h3>
                         </div>
                         <div class="col-auto text-right">
@@ -116,8 +118,8 @@
                 </div>
             </div>
         </div>
-        <div class="col-sm-6 col-md-6 col-xxl-3">
-            <div class="card shadow-none mb-4 bg-primary py-4">
+        <div class="col-6 col-xxl-3">
+            <div class="card shadow-none mb-4 bg-primary py-4 kg-stat">
                 <div class="card-body">
                     <div class="row align-items-center">
                         <div class="col">
@@ -125,7 +127,7 @@
                                 <span class="fe fe-arrow-down fe-12"></span>
                                 <span class="fs-14 text-light">{{ translate('Total Sales') }}</span>
                             </p>
-                            <h3 class="mb-0 text-white fs-30">
+                            <h3 class="mb-0 text-white fs-30 kg-stat__value">
                                 @php
                                     $orderDetails = \App\Models\OrderDetail::where('seller_id', Auth::user()->id)->get();
                                     $total = 0;
@@ -263,7 +265,7 @@
                                 <span class="fe fe-arrow-down fe-12"></span>
                                 <span class="fs-13 text-primary fw-600">{{ translate('New Order') }}</span>
                             </p>
-                            <h3 class="mb-0" style="color: #A9A3CC">
+                            <h3 class="mb-0" style="color: var(--primary)">
                                 {{ \App\Models\OrderDetail::where('seller_id', Auth::user()->id)->where('delivery_status', 'pending')->count() }}
                             </h3>
                         </div>
@@ -302,7 +304,7 @@
                                 <span class="fe fe-arrow-down fe-12"></span>
                                 <span class="fs-13 text-primary fw-600">{{ translate('Cancelled') }}</span>
                             </p>
-                            <h3 class="mb-0" style="color: #A9A3CC">
+                            <h3 class="mb-0" style="color: var(--primary)">
                                 {{ \App\Models\OrderDetail::where('seller_id', Auth::user()->id)->where('delivery_status', 'cancelled')->count() }}
                             </h3>
                         </div>
@@ -344,7 +346,7 @@
                                 <span class="fe fe-arrow-down fe-12"></span>
                                 <span class="fs-13 text-primary fw-600">{{ translate('On Delivery') }}</span>
                             </p>
-                            <h3 class="mb-0" style="color: #A9A3CC">
+                            <h3 class="mb-0" style="color: var(--primary)">
                                 {{ \App\Models\OrderDetail::where('seller_id', Auth::user()->id)->where('delivery_status', 'on_the_way')->count() }}
                             </h3>
                         </div>
@@ -374,7 +376,7 @@
                                 <span class="fe fe-arrow-down fe-12"></span>
                                 <span class="fs-13 text-primary fw-600">{{ translate('Delivered') }}</span>
                             </p>
-                            <h3 class="mb-0" style="color: #A9A3CC">
+                            <h3 class="mb-0" style="color: var(--primary)">
                                 {{ \App\Models\OrderDetail::where('seller_id', Auth::user()->id)->where('delivery_status', 'delivered')->count() }}
                             </h3>
                         </div>
@@ -463,7 +465,7 @@
             </a>
         </div>
         <div class="col-sm-6 col-md-6 col-lg-3">
-            <a href="{{ route('seller.products') }}" class="card mb-4 p-4 text-center h-180px">
+            <a href="{{ route('seller.products.create') }}" class="card mb-4 p-4 text-center h-180px">
                 <div class="fs-16 fw-600 text-primary">
                     {{ translate('Add New Product') }}
                 </div>
@@ -583,6 +585,7 @@
 
 @section('script')
     <script type="text/javascript">
+        var kgPrimary = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#13814C';
         AIZ.plugins.chart('#graph-1', {
             type: 'bar',
             data: {
@@ -592,19 +595,15 @@
                     @endforeach
                 ],
                 datasets: [{
-                    label: 'Sales ($)',
+                    label: {!! json_encode(translate('Sales') . ' (' . currency_symbol() . ')') !!},
                     data: [
                         @foreach ($last_7_days_sales as $key => $last_7_days_sale)
                             '{{ $last_7_days_sale }}',
                         @endforeach
                     ],
 
-                    backgroundColor: ['#2E294E', '#2E294E', '#2E294E', '#2E294E', '#2E294E', '#2E294E',
-                        '#2E294E'
-                    ],
-                    borderColor: ['#2E294E', '#2E294E', '#2E294E', '#2E294E', '#2E294E', '#2E294E',
-                        '#2E294E'
-                    ],
+                    backgroundColor: kgPrimary,
+                    borderColor: kgPrimary,
                     borderWidth: 1
                 }]
             },

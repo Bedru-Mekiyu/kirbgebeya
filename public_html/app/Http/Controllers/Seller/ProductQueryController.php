@@ -9,6 +9,14 @@ use Illuminate\Http\Request;
 
 class ProductQueryController extends Controller
 {
+    /** Only the seller whose product was asked about may see or answer the question. */
+    private function authorizeQuery(ProductQuery $query): void
+    {
+        if ((int) $query->seller_id !== (int) Auth::id()) {
+            abort(403, 'Unauthorized action.');
+        }
+    }
+
     /**
      * Retrieve queries that belongs to current seller
      */
@@ -22,7 +30,8 @@ class ProductQueryController extends Controller
      */
     public function show($id)
     {
-        $query = ProductQuery::find(decrypt($id));
+        $query = ProductQuery::findOrFail(decrypt($id));
+        $this->authorizeQuery($query);
         return view('seller.product_query.show', compact('query'));
     }
     /**
@@ -34,7 +43,8 @@ class ProductQueryController extends Controller
         $this->validate($request, [
             'reply' => 'required',
         ]);
-        $query = ProductQuery::find($id);
+        $query = ProductQuery::findOrFail($id);
+        $this->authorizeQuery($query);
         $query->reply = $request->reply;
         $query->save();
         flash(translate('Replied successfully!'))->success();

@@ -76,6 +76,9 @@ class OrderController extends Controller
         $authUser = Auth::user();
         $order = Order::findOrFail($request->order_id);
         $this->authorizeSellerOwner($order, 'seller_id');
+        if (in_array($order->delivery_status, ['delivered', 'cancelled']) && $request->status != $order->delivery_status) {
+            return 0;
+        }
         $order->delivery_viewed = '0';
         $order->delivery_status = $request->status;
         $order->save();
@@ -95,12 +98,12 @@ class OrderController extends Controller
         }
 
         foreach ($order->orderDetails->where('seller_id', $authUser->id) as $key => $orderDetail) {
-            $orderDetail->delivery_status = $request->status;
-            $orderDetail->save();
-
             if ($request->status == 'cancelled') {
                 product_restock($orderDetail);
             }
+
+            $orderDetail->delivery_status = $request->status;
+            $orderDetail->save();
         }
 
         if (addon_is_activated('otp_system') && SmsTemplate::where('identifier', 'delivery_status_change')->first()->status == 1) {

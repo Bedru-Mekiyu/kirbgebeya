@@ -43,6 +43,48 @@
             z-index: 100000;
         }
 
+        /* Seller panel in the store's own brand colour (Website Setup > Appearance) instead of the
+           theme's default purple. Only the seller panel loads this layout, so admin is unaffected. */
+        :root {
+            --primary: {{ get_setting('base_color', '#13814C') }};
+            --hov-primary: {{ get_setting('base_hov_color', '#0f6f41') }};
+            --soft-primary: color-mix(in srgb, var(--primary) 7%, #fff);
+        }
+        /* the theme's icons carry the old purple as a fill attribute; CSS outranks it */
+        .aiz-main-content svg [fill="#2E294E"], .aiz-main-content svg [fill="#2e294e"] { fill: var(--primary); }
+
+        /* Shop not verified yet */
+        .kg-verify-notice {
+            display: flex; align-items: center; gap: 14px;
+            padding: 14px 18px; border-radius: 10px;
+            background: #fff8e6; border: 1px solid #f5d98b; color: #5c4400;
+        }
+        .kg-verify-notice__icon {
+            flex: 0 0 40px; height: 40px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            background: #ffeeba; color: #8a6500;
+        }
+        .kg-verify-notice__text { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 1.5; }
+        .kg-verify-notice__text strong { display: block; font-size: 14px; color: #3d2d00; }
+        .kg-verify-notice__btn { flex: 0 0 auto; white-space: nowrap; }
+        @media (max-width: 575.98px) {
+            .kg-verify-notice { flex-wrap: wrap; }
+            .kg-verify-notice__btn { width: 100%; }
+        }
+
+        /* Dashboard stat tiles: two per row and compact on phones */
+        .kg-stat { border-radius: 12px; }
+        .kg-stat .kg-stat__value { overflow-wrap: anywhere; }
+        @media (max-width: 575.98px) {
+            .kg-stat { padding-top: .25rem !important; padding-bottom: .25rem !important; margin-bottom: 12px !important; }
+            .kg-stat .card-body { padding: 14px; }
+            .kg-stat .col-auto { display: none; }
+            .kg-stat .fs-14 { font-size: 12px !important; }
+            .kg-stat .kg-stat__value { font-size: 20px !important; }
+            .kg-stat-row { margin-left: -6px; margin-right: -6px; }
+            .kg-stat-row > [class*="col-"] { padding-left: 6px; padding-right: 6px; }
+        }
+
     </style>
 	<script>
     	var AIZ = AIZ || {};

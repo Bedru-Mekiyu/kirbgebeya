@@ -23,6 +23,18 @@ class Shop extends Model
       static::deleted($flush);
   }
 
+  /**
+   * Web address for a shop page: the name with anything that is not a letter or digit (any script,
+   * so Amharic names stay readable) turned into '-', plus the shop id so two shops with the same
+   * name never share an address.
+   */
+  public static function makeSlug(?string $name, $id): string
+  {
+      $base = trim(preg_replace('/[^\p{L}\p{N}]+/u', '-', (string) $name), '-');
+      $base = mb_substr($base, 0, 150);
+      return ($base === '' ? 'shop' : $base) . '-' . $id;
+  }
+
   public function user()
   {
     return $this->belongsTo(User::class);

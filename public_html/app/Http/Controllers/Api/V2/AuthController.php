@@ -71,7 +71,7 @@ class AuthController extends Controller
         $user->email_verified_at = null;
         if ($user->email != null) {
             if (get_setting('email_verification') != 1) {
-                $user->email_verified_at = date('Y-m-d H:m:s');
+                $user->email_verified_at = date('Y-m-d H:i:s');
             }
         }
 
@@ -335,7 +335,7 @@ class AuthController extends Controller
         $user->email = $request->email;
         $user->phone = addon_is_activated('otp_system') ? $request->phone : null;
         $user->password = Hash::make($password);
-        $user->email_verified_at = $isEmailVerificationEnabled != 1 ? date('Y-m-d H:m:s') : null;
+        $user->email_verified_at = $isEmailVerificationEnabled != 1 ? date('Y-m-d H:i:s') : null;
         $user->save();
 
         // Account Opening and verification(if activated) eamil send

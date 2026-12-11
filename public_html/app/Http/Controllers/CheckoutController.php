@@ -122,7 +122,7 @@ class CheckoutController extends Controller
         $user->email = $guest_shipping_info['email'];
         $user->phone = addon_is_activated('otp_system') ? $guest_shipping_info['phone'] : null;
         $user->password = Hash::make($password);
-        $user->email_verified_at = $isEmailVerificationEnabled != 1 ? date('Y-m-d H:m:s') : null;
+        $user->email_verified_at = $isEmailVerificationEnabled != 1 ? date('Y-m-d H:i:s') : null;
         $user->save();
 
         // Account Opening and verification(if activated) eamil send
