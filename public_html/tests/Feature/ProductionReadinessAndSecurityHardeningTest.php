@@ -24,8 +24,21 @@ class ProductionReadinessAndSecurityHardeningTest extends TestCase
         config(['app.system_key' => 'test-system-key']);
     }
 
+    /** The add-on routes are closed unless it is installed; the transaction rolls this back. */
+    private function activateAddon(string $identifier): void
+    {
+        \Illuminate\Support\Facades\DB::table('addons')->updateOrInsert(
+            ['unique_identifier' => $identifier],
+            ['name' => $identifier, 'activated' => 1]
+        );
+        \Illuminate\Support\Facades\Cache::forget('addons_map_v1');
+        app()->forgetInstance('kirb_addons_map');
+    }
+
     public function test_guest_and_other_customer_cannot_submit_offline_payment_for_foreign_order()
     {
+        $this->activateAddon('offline_payment');
+
         $victimOrder = Order::firstOrFail();
         $originalStatus = $victimOrder->payment_status;
         $originalManualData = $victimOrder->manual_payment_data;
@@ -317,6 +330,8 @@ class ProductionReadinessAndSecurityHardeningTest extends TestCase
 
     public function test_admin_delivery_boys_index_handles_missing_delivery_boys_table()
     {
+        $this->activateAddon('delivery_boy');
+
         $admin = User::where('email', 'admin@example.com')->firstOrFail();
 
         $this->actingAs($admin)

@@ -73,8 +73,21 @@ class AuthVerificationSecurityTest extends TestCase
         $this->assertTrue(Hash::check('newpass123', $customer->password));
     }
 
+    /** The add-on routes are closed unless it is installed; the transaction rolls this back. */
+    private function activateAddon(string $identifier): void
+    {
+        \Illuminate\Support\Facades\DB::table('addons')->updateOrInsert(
+            ['unique_identifier' => $identifier],
+            ['name' => $identifier, 'activated' => 1]
+        );
+        \Illuminate\Support\Facades\Cache::forget('addons_map_v1');
+        app()->forgetInstance('kirb_addons_map');
+    }
+
     public function test_phone_password_reset_rejects_empty_code_for_null_verification_code()
     {
+        $this->activateAddon('otp_system');
+
         $customer = User::where('email', 'customer@example.com')->firstOrFail();
         $customer->phone = '+251911000000';
         $customer->verification_code = null;
