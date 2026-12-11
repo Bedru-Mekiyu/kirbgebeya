@@ -25,7 +25,7 @@
     RewriteRule ^(app|bootstrap|config|database|resources|routes|storage|tests|vendor|sqlupdates)/ - [F,L]
 
     # Never execute PHP or script files under public/uploads
-    RewriteRule ^public/uploads/.*\.(php[0-9]?|phtml|phar|pl|py|cgi|sh)$ - [F,L]
+    RewriteRule ^public/uploads/.*\.(php[0-9]?|phps|pht|phtml|shtml|phar|pl|py|cgi|sh)(/|$) - [F,L,NC]
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
