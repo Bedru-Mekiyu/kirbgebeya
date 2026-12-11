@@ -76,8 +76,9 @@ class OrderController extends Controller
         $authUser = Auth::user();
         $order = Order::findOrFail($request->order_id);
         $this->authorizeSellerOwner($order, 'seller_id');
-        if (in_array($order->delivery_status, ['delivered', 'cancelled']) && $request->status != $order->delivery_status) {
-            return 0;
+        if (!$order->claimDeliveryStatus($request->status)) {
+            // already final: repeating the same status is a no-op, changing it is refused
+            return $request->status == $order->delivery_status ? 1 : 0;
         }
         $order->delivery_viewed = '0';
         $order->delivery_status = $request->status;

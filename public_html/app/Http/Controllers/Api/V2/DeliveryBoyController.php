@@ -320,6 +320,17 @@ class DeliveryBoyController extends Controller
         if ((int) $order->assign_delivery_boy !== (int) auth()->id()) {
             return response()->json(['result' => false, 'message' => translate('Unauthorized action.')], 403);
         }
+        if (!$order->claimDeliveryStatus($request->status)) {
+            // already final: do not record the earning and collection a second time
+            $unchanged = $request->status == $order->delivery_status;
+
+            return response()->json([
+                'result' => $unchanged,
+                'message' => $unchanged
+                    ? translate('Delivery status changed to ') . ucwords(str_replace('_', ' ', $request->status))
+                    : translate('This order can no longer be changed.'),
+            ], $unchanged ? 200 : 422);
+        }
         $order->delivery_viewed = '0';
         $order->delivery_status = $request->status;
         $order->save();

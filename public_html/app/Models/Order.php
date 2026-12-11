@@ -3,9 +3,31 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class Order extends Model
 {
+    public const FINAL_DELIVERY_STATUSES = ['delivered', 'cancelled'];
+
+    /**
+     * Moves the order to $status unless it is already delivered or cancelled. The row is
+     * locked, so of two simultaneous requests only one gets true and runs the refunds,
+     * restocking and payouts that go with the change.
+     */
+    public function claimDeliveryStatus($status): bool
+    {
+        return DB::transaction(function () use ($status) {
+            $current = static::whereKey($this->getKey())->lockForUpdate()->value('delivery_status');
+            if (in_array($current, self::FINAL_DELIVERY_STATUSES)) {
+                $this->delivery_status = $current;
+                return false;
+            }
+            static::whereKey($this->getKey())->update(['delivery_status' => $status]);
+
+            return true;
+        });
+    }
+
     public function orderDetails()
     {
         return $this->hasMany(OrderDetail::class);
