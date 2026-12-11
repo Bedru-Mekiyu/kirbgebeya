@@ -144,6 +144,13 @@ class CartController extends Controller
         $tax = CartUtility::tax_calculation($product, $price);
         
         CartUtility::save_cart_data($cart, $product, $price, $tax, $quantity);
+
+        // Buy Now goes straight to the cart page, so it needs neither the "added to cart" pop-up
+        // (which also queries related products) nor the header cart: skip rendering them.
+        if ($request->boolean('buy_now')) {
+            return array('status' => 1);
+        }
+
         $carts = get_user_cart();
 
         return array(

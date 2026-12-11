@@ -1,175 +1,136 @@
 @extends('auth.layouts.authentication')
 
+@section('css')
+    @include('auth.boxed.partials.kg_auth_styles')
+@endsection
+
 @section('content')
-    <!-- aiz-main-wrapper -->
-    <div class="aiz-main-wrapper d-flex flex-column justify-content-md-center bg-white">
-        <section class="bg-white overflow-hidden">
-            <div class="row">
-                <div class="col-xxl-6 col-xl-9 col-lg-10 col-md-7 mx-auto py-lg-4">
-                    <div class="card shadow-none rounded-0 border-0">
-                        <div class="row no-gutters">
-                            <!-- Left Side Image-->
-                            <div class="col-lg-6">
-                                <img src="{{ uploaded_asset(get_setting('customer_login_page_image')) }}" alt="{{ translate('Customer Login Page Image') }}" class="img-fit h-100">
-                            </div>
+    @php
+        $header_logo = get_setting('header_logo');
+        $logo_src = $header_logo ? uploaded_asset($header_logo) : static_asset('assets/img/logo.png');
+        $site_name = get_setting('website_name') ?: config('app.name');
+    @endphp
 
-                            <!-- Right Side -->
-                            <div class="col-lg-6 p-4 p-lg-5 d-flex flex-column justify-content-center border right-content" style="height: auto;">
-                                <!-- Site Icon -->
-                                <div class="size-48px mb-3 mx-auto mx-lg-0">
-                                    <img src="{{ uploaded_asset(get_setting('site_icon')) }}" alt="{{ translate('Site Icon')}}" class="img-fit h-100">
-                                </div>
+    <div class="kg-auth">
+        <!-- Brand panel (desktop) -->
+        @include('auth.boxed.partials.kg_auth_panel', [
+            'panel_image_setting' => 'customer_login_page_image',
+            'panel_title' => translate('Your neighbourhood market, online.'),
+            'panel_sub' => translate('Groceries, electronics, fashion and more from sellers near you, in one place.'),
+        ])
 
-                                <!-- Titles -->
-                                <div class="text-center text-lg-left">
-                                    <h1 class="fs-20 fs-md-24 fw-700 text-primary" style="text-transform: uppercase;">{{ translate('Welcome Back !')}}</h1>
-                                    <h5 class="fs-14 fw-400 text-dark">{{ translate('Login to your account')}}</h5>
-                                </div>
+        <!-- Form column -->
+        <main class="kg-auth-main">
+            <a href="{{ route('home') }}" class="kg-auth-back">
+                <i class="las la-arrow-left"></i>{{ translate('Back to store') }}
+            </a>
 
-                                <!-- Login form -->
-                                <div class="pt-3">
-                                    <div class="">
-                                        <form class="form-default" role="form" action="{{ route('login') }}" method="POST">
-                                            @csrf
-                                            
-                                            <!-- Email or Phone -->
-                                            @if (addon_is_activated('otp_system'))
-                                                <div class="form-group phone-form-group mb-1">
-                                                    <label for="phone" class="fs-12 fw-700 text-soft-dark">{{  translate('Phone') }}</label>
-                                                    <input type="tel" id="phone-code" class="form-control{{ $errors->has('phone') ? ' is-invalid' : '' }} rounded-0" value="{{ old('phone') }}" placeholder="" name="phone" autocomplete="off">
-                                                </div>
+            <div class="kg-auth-form">
+                <a href="{{ route('home') }}" aria-label="{{ $site_name }}">
+                    <img src="{{ $logo_src }}" alt="{{ $site_name }}" class="kg-auth-logo">
+                </a>
+                <h1 class="kg-auth-title">{{ translate('Welcome back') }}</h1>
+                <p class="kg-auth-lead">{{ translate('Log in to track your orders, see your wishlist and check out faster.') }}</p>
 
-                                                <input type="hidden" name="country_code" value="">
-                                                
-                                                <div class="form-group email-form-group mb-1 d-none">
-                                                    <label for="email" class="fs-12 fw-700 text-soft-dark">{{  translate('Email') }}</label>
-                                                    <input type="email" class="form-control rounded-0 {{ $errors->has('email') ? ' is-invalid' : '' }}" value="{{ old('email') }}" placeholder="{{  translate('halido@example.com') }}" name="email" id="email" autocomplete="off">
-                                                    @if ($errors->has('email'))
-                                                        <span class="invalid-feedback" role="alert">
-                                                            <strong>{{ $errors->first('email') }}</strong>
-                                                        </span>
-                                                    @endif
-                                                </div>
-                                                
-                                                <div class="form-group text-right">
-                                                    <button class="btn btn-link p-0 text-primary fs-12 fw-400" type="button" onclick="toggleEmailPhone(this)"><i>*{{ translate('Use Email Instead') }}</i></button>
-                                                </div>
-                                            @else
-                                                <div class="form-group">
-                                                    <label for="email" class="fs-12 fw-700 text-soft-dark">{{  translate('Email') }}</label>
-                                                    <input type="email" class="form-control{{ $errors->has('email') ? ' is-invalid' : '' }} rounded-0" value="{{ old('email') }}" placeholder="{{  translate('halido@example.com') }}" name="email" id="email" autocomplete="off">
-                                                    @if ($errors->has('email'))
-                                                        <span class="invalid-feedback" role="alert">
-                                                            <strong>{{ $errors->first('email') }}</strong>
-                                                        </span>
-                                                    @endif
-                                                </div>
-                                            @endif
-                                                
-                                            <!-- password -->
-                                            <div class="form-group">
-                                                <label for="password" class="fs-12 fw-700 text-soft-dark">{{  translate('Password') }}</label>
-                                                <div class="position-relative">
-                                                    <input type="password" class="form-control rounded-0 {{ $errors->has('password') ? ' is-invalid' : '' }}" placeholder="{{ translate('Password')}}" name="password" id="password">
-                                                    <i class="password-toggle las la-2x la-eye"></i>
-                                                </div>
-                                            </div>
+                <form class="form-default" role="form" action="{{ route('login') }}" method="POST">
+                    @csrf
 
-                                            <div class="row mb-2">
-                                                <!-- Remember Me -->
-                                                <div class="col-6">
-                                                    <label class="aiz-checkbox">
-                                                        <input type="checkbox" name="remember" {{ old('remember') ? 'checked' : '' }}>
-                                                        <span class="has-transition fs-12 fw-400 text-gray-dark hov-text-primary">{{  translate('Remember Me') }}</span>
-                                                        <span class="aiz-square-check"></span>
-                                                    </label>
-                                                </div>
-                                                <!-- Forgot password -->
-                                                <div class="col-6 text-right">
-                                                    <a href="{{ route('password.request') }}" class="text-reset fs-12 fw-400 text-gray-dark hov-text-primary"><u>{{ translate('Forgot password?')}}</u></a>
-                                                </div>
-                                            </div>
-
-                                            <!-- Submit Button -->
-                                            <div class="mb-4 mt-4">
-                                                <button type="submit" class="btn btn-primary btn-block fw-700 fs-14 rounded-0">{{  translate('Login') }}</button>
-                                            </div>
-                                        </form>
-
-                                        <!-- DEMO MODE -->
-                                        @if (config('app.demo_mode') == "On")
-                                            <div class="mb-4">
-                                                <table class="table table-bordered mb-0">
-                                                    <tbody>
-                                                        <tr>
-                                                            <td>{{ translate('Customer Account')}}</td>
-                                                            <td class="text-center">
-                                                                <button class="btn btn-info btn-sm" onclick="autoFillCustomer()">{{ translate('Copy credentials') }}</button>
-                                                            </td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        @endif
-
-                                        <!-- Social Login -->
-                                        @if(get_setting('google_login') == 1 || get_setting('facebook_login') == 1 || get_setting('twitter_login') == 1 || get_setting('apple_login') == 1)
-                                            <div class="text-center mb-3">
-                                                <span class="bg-white fs-12 text-gray">{{ translate('Or Login With')}}</span>
-                                            </div>
-                                            <ul class="list-inline social colored text-center mb-4">
-                                                @if (get_setting('facebook_login') == 1)
-                                                    <li class="list-inline-item">
-                                                        <a href="{{ route('social.login', ['provider' => 'facebook']) }}" class="facebook">
-                                                            <i class="lab la-facebook-f"></i>
-                                                        </a>
-                                                    </li>
-                                                @endif
-                                                @if(get_setting('google_login') == 1)
-                                                    <li class="list-inline-item">
-                                                        <a href="{{ route('social.login', ['provider' => 'google']) }}" class="google">
-                                                            <i class="lab la-google"></i>
-                                                        </a>
-                                                    </li>
-                                                @endif
-                                                @if (get_setting('twitter_login') == 1)
-                                                    <li class="list-inline-item">
-                                                        <a href="{{ route('social.login', ['provider' => 'twitter']) }}" class="twitter">
-                                                            <i class="lab la-twitter"></i>
-                                                        </a>
-                                                    </li>
-                                                @endif
-                                                @if (get_setting('apple_login') == 1)
-                                                    <li class="list-inline-item">
-                                                        <a href="{{ route('social.login', ['provider' => 'apple']) }}"
-                                                            class="apple">
-                                                            <i class="lab la-apple"></i>
-                                                        </a>
-                                                    </li>
-                                                @endif
-                                            </ul>
-                                        @endif
-                                    </div>
-
-                                    <!-- Register Now -->
-                                    <p class="fs-12 text-gray mb-0">
-                                        {{ translate('Dont have an account?')}}
-                                        <a href="{{ route('user.registration') }}" class="ml-2 fs-14 fw-700 animate-underline-primary">{{ translate('Register Now')}}</a>
-                                    </p>
-                                </div>
-                            </div>
+                    <!-- Email or Phone -->
+                    @if (addon_is_activated('otp_system'))
+                        <div class="form-group phone-form-group mb-1">
+                            <label for="phone-code" class="kg-label">{{ translate('Phone') }}</label>
+                            <input type="tel" id="phone-code" class="form-control{{ $errors->has('phone') ? ' is-invalid' : '' }}" value="{{ old('phone') }}" placeholder="" name="phone" autocomplete="tel">
                         </div>
-                        <!-- Go Back -->
-                        <div class="mt-3 mr-4 mr-md-0">
-                            <a href="{{ url()->previous() }}" class="ml-auto fs-14 fw-700 d-flex align-items-center text-primary" style="max-width: fit-content;">
-                                <i class="las la-arrow-left fs-20 mr-1"></i>
-                                {{ translate('Back to Previous Page')}}
-                            </a>
+
+                        <input type="hidden" name="country_code" value="">
+
+                        <div class="form-group email-form-group mb-1 d-none">
+                            <label for="email" class="kg-label">{{ translate('Email') }}</label>
+                            <input type="email" class="form-control{{ $errors->has('email') ? ' is-invalid' : '' }}" value="{{ old('email') }}" placeholder="{{ translate('you@example.com') }}" name="email" id="email" autocomplete="email">
+                            @if ($errors->has('email'))
+                                <span class="invalid-feedback" role="alert">
+                                    <strong>{{ $errors->first('email') }}</strong>
+                                </span>
+                            @endif
+                        </div>
+
+                        <div class="form-group text-right">
+                            <button class="btn btn-link p-0 kg-auth-link fs-13" type="button" onclick="toggleEmailPhone(this)">{{ translate('Use Email Instead') }}</button>
+                        </div>
+                    @else
+                        <div class="form-group">
+                            <label for="email" class="kg-label">{{ translate('Email') }}</label>
+                            <input type="email" class="form-control{{ $errors->has('email') ? ' is-invalid' : '' }}" value="{{ old('email') }}" placeholder="{{ translate('you@example.com') }}" name="email" id="email" autocomplete="email" autofocus>
+                            @if ($errors->has('email'))
+                                <span class="invalid-feedback" role="alert">
+                                    <strong>{{ $errors->first('email') }}</strong>
+                                </span>
+                            @endif
+                        </div>
+                    @endif
+
+                    <!-- Password -->
+                    <div class="form-group">
+                        <label for="password" class="kg-label">{{ translate('Password') }}</label>
+                        <div class="position-relative">
+                            <input type="password" class="form-control{{ $errors->has('password') ? ' is-invalid' : '' }}" placeholder="{{ translate('Enter your password') }}" name="password" id="password" autocomplete="current-password">
+                            <i class="password-toggle las la-eye" role="button" tabindex="0" aria-label="{{ translate('Show password') }}"></i>
                         </div>
                     </div>
-                </div>
+
+                    <div class="kg-auth-row">
+                        <label class="aiz-checkbox">
+                            <input type="checkbox" name="remember" {{ old('remember') ? 'checked' : '' }}>
+                            <span class="has-transition">{{ translate('Remember me') }}</span>
+                            <span class="aiz-square-check"></span>
+                        </label>
+                        <a href="{{ route('password.request') }}" class="kg-auth-link">{{ translate('Forgot password?') }}</a>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block kg-auth-submit">{{ translate('Log in') }}</button>
+                </form>
+
+                <!-- DEMO MODE -->
+                @if (config('app.demo_mode') == "On")
+                    <div class="mt-4">
+                        <table class="table table-bordered mb-0">
+                            <tbody>
+                                <tr>
+                                    <td>{{ translate('Customer Account')}}</td>
+                                    <td class="text-center">
+                                        <button class="btn btn-info btn-sm" onclick="autoFillCustomer()">{{ translate('Copy credentials') }}</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+
+                <!-- Social Login -->
+                @if (get_setting('google_login') == 1 || get_setting('facebook_login') == 1 || get_setting('twitter_login') == 1 || get_setting('apple_login') == 1)
+                    <div class="kg-auth-or">{{ translate('or') }}</div>
+                    <div class="kg-social">
+                        @if (get_setting('google_login') == 1)
+                            <a href="{{ route('social.login', ['provider' => 'google']) }}"><i class="lab la-google"></i>{{ translate('Continue with Google') }}</a>
+                        @endif
+                        @if (get_setting('facebook_login') == 1)
+                            <a href="{{ route('social.login', ['provider' => 'facebook']) }}"><i class="lab la-facebook-f"></i>{{ translate('Continue with Facebook') }}</a>
+                        @endif
+                        @if (get_setting('apple_login') == 1)
+                            <a href="{{ route('social.login', ['provider' => 'apple']) }}"><i class="lab la-apple"></i>{{ translate('Continue with Apple') }}</a>
+                        @endif
+                        @if (get_setting('twitter_login') == 1)
+                            <a href="{{ route('social.login', ['provider' => 'twitter']) }}"><i class="lab la-twitter"></i>{{ translate('Continue with X') }}</a>
+                        @endif
+                    </div>
+                @endif
+
+                <p class="kg-auth-switch">
+                    {{ translate('New here?') }}
+                    <a href="{{ route('user.registration') }}" class="kg-auth-link ml-1">{{ translate('Create an account') }}</a>
+                </p>
             </div>
-        </section>
+        </main>
     </div>
 @endsection
 
@@ -179,5 +140,9 @@
             $('#email').val('customer@example.com');
             $('#password').val('123456');
         }
+        // Keyboard support for the show/hide password icon
+        $(document).on('keydown', '.password-toggle', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $(this).trigger('click'); }
+        });
     </script>
 @endsection

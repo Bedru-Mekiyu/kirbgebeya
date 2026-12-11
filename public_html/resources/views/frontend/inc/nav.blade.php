@@ -77,21 +77,8 @@
                                         <button class="btn px-2" type="button"><i
                                                 class="la la-2x la-long-arrow-left"></i></button>
                                     </div>
-                                    <!-- Amazon-style search: [All v | keyword | ->] -->
+                                    <!-- Search: [keyword | ->] -->
                                     <div class="header-search-group d-flex align-items-stretch w-100">
-                                        @php
-                                            $selected_search_category = isset($category_id) ? $category_id : null;
-                                        @endphp
-                                        <select class="header-search-category d-none d-md-block" id="header-search-category"
-                                            aria-label="{{ translate('Search in category') }}">
-                                            <option value="">{{ translate('All') }}</option>
-                                            @foreach (get_level_zero_categories() as $search_category)
-                                                <option value="{{ route('products.category', $search_category->slug) }}"
-                                                    @if ($selected_search_category == $search_category->id) selected @endif>
-                                                    {{ $search_category->getTranslation('name') }}
-                                                </option>
-                                            @endforeach
-                                        </select>
                                         <input type="text"
                                             class="form-control fs-14 header-search-input live-search-input"
                                             id="search" name="keyword"
@@ -133,13 +120,13 @@
                         </div>
                     </div>
                     <!-- Compare -->
-                    <div class="d-none d-lg-block ml-3 mr-0">
+                    <div class="d-none d-lg-block kg-hslot ml-3">
                         <div class="" id="compare">
                             @include('frontend.'.get_setting('homepage_select').'.partials.compare')
                         </div>
                     </div>
                     <!-- Wishlist -->
-                    <div class="d-none d-lg-block mr-3" style="margin-left: 36px;">
+                    <div class="d-none d-lg-block kg-hslot">
                         <div class="" id="wishlist">
                             @include('frontend.'.get_setting('homepage_select').'.partials.wishlist')
                         </div>
@@ -147,26 +134,17 @@
                     @if (!isAdmin())
                         <!-- Notifications -->
                         <ul class="list-inline mb-0 h-100 d-none d-xl-flex justify-content-end align-items-center">
-                            <li class="list-inline-item ml-3 mr-3 pr-3 pl-0 dropdown">
-                                <a class="dropdown-toggle no-arrow text-secondary fs-12" data-toggle="dropdown"
-                                    href="javascript:void(0);" role="button" aria-haspopup="false"
-                                    aria-expanded="false">
-                                    <span class="">
-                                        <span class="position-relative d-inline-block">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="14.668" height="16"
-                                                viewBox="0 0 14.668 16">
-                                                <path id="_26._Notification" data-name="26. Notification"
-                                                    d="M8.333,16A3.34,3.34,0,0,0,11,14.667H5.666A3.34,3.34,0,0,0,8.333,16ZM15.06,9.78a2.457,2.457,0,0,1-.727-1.747V6a6,6,0,1,0-12,0V8.033A2.457,2.457,0,0,1,1.606,9.78,2.083,2.083,0,0,0,3.08,13.333H13.586A2.083,2.083,0,0,0,15.06,9.78Z"
-                                                    transform="translate(-0.999)" fill="#91919b" />
-                                            </svg>
-                                            @php
-                                                $navUnreadSummary = Auth::check() ? get_user_unread_notifications_summary(10) : ['count' => 0, 'items' => collect()];
-                                            @endphp
-                                            @if ($navUnreadSummary['count'] > 0)
-                                                <span
-                                                    class="badge badge-primary badge-inline badge-pill absolute-top-right--10px">{{ $navUnreadSummary['count'] }}</span>
-                                            @endif
-                                        </span>
+                            <li class="list-inline-item kg-hslot mr-0 p-0 dropdown">
+                                <a class="dropdown-toggle no-arrow kg-hicon" data-toggle="dropdown" href="javascript:void(0);" role="button"
+                                    aria-haspopup="true" aria-expanded="false"
+                                    title="{{ translate('Notifications') }}" aria-label="{{ translate('Notifications') }}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                                    @php
+                                        $navUnreadSummary = Auth::check() ? get_user_unread_notifications_summary(10) : ['count' => 0, 'items' => collect()];
+                                    @endphp
+                                    @if ($navUnreadSummary['count'] > 0)
+                                        <span class="kg-hbadge">{{ $navUnreadSummary['count'] }}</span>
+                                    @endif
                                 </a>
 
                                 @auth
@@ -221,7 +199,7 @@
                         </ul>
                     @endif
 
-                    <div class="d-none d-xl-block ml-auto mr-0">
+                    <div class="d-none d-xl-block kg-hslot kg-hslot--account">
                         @auth
                             <span
                                 class="d-flex align-items-center nav-user-info py-20px @if (isAdmin()) ml-5 @endif"
@@ -243,19 +221,10 @@
                             </span>
                         @else
                             <!--Login & Registration (icon only: opens sign in page, which links to sign up) -->
-                            <a href="{{ route('user.login') }}" class="d-flex align-items-center nav-user-info ml-3"
+                            <a href="{{ route('user.login') }}" class="kg-hicon kg-hicon--account"
                                 title="{{ translate('Login') }} / {{ translate('Registration') }}"
                                 aria-label="{{ translate('Login') }} / {{ translate('Registration') }}">
-                                <!-- Image -->
-                                <span
-                                    class="size-40px rounded-circle overflow-hidden border d-flex align-items-center justify-content-center nav-user-img hov-border-primary">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="19.902" height="20.012"
-                                        viewBox="0 0 19.902 20.012">
-                                        <path id="fe2df171891038b33e9624c27e96e367"
-                                            d="M15.71,12.71a6,6,0,1,0-7.42,0,10,10,0,0,0-6.22,8.18,1.006,1.006,0,1,0,2,.22,8,8,0,0,1,15.9,0,1,1,0,0,0,1,.89h.11a1,1,0,0,0,.88-1.1,10,10,0,0,0-6.25-8.19ZM12,12a4,4,0,1,1,4-4A4,4,0,0,1,12,12Z"
-                                            transform="translate(-2.064 -1.995)" fill="#91919b" />
-                                    </svg>
-                                </span>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
                             </a>
                         @endauth
                     </div>
@@ -458,49 +427,174 @@
         </div>
 
         <!-- Menu Bar -->
-        <div class="d-none d-lg-block position-relative bg-primary h-50px">
+        <style>
+            /* Desktop menu bar: same brand colours (bg-primary + white), modern spacing and states.
+               Signature detail: a rounded white indicator on the bar's bottom edge marks the current page
+               and grows (faint) under the link you hover or focus. */
+            .kg-navbar { height: 52px; }
+            .kg-navbar a, .kg-navbar button { -webkit-tap-highlight-color: transparent; }
+            .kg-navbar :focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 8px; }
+
+            /* Header action icons (compare, wishlist, notifications, account): one line-icon set,
+               40px round hit area, neutral ink that turns brand green on hover, matching count badges. */
+            .kg-hslot { margin-left: 4px; display: flex; align-items: center; }
+            .kg-hslot.ml-3 { margin-left: 20px !important; }
+            .kg-hslot--account { position: relative; margin-left: 12px; padding-left: 16px; }
+            .kg-hslot--account::before { content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 28px; margin-top: -14px; background: #e6e6ea; }
+            .kg-hicon {
+                position: relative; display: inline-flex; align-items: center; justify-content: center;
+                width: 40px; height: 40px; border-radius: 50%;
+                color: #33333d; background: transparent;
+                transition: background-color .15s ease, color .15s ease;
+            }
+            .kg-hicon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+            .kg-hicon:hover, .kg-hicon:focus, .dropdown.show > .kg-hicon {
+                color: var(--primary); text-decoration: none;
+                background: #eef6f1; background: color-mix(in srgb, var(--primary) 9%, transparent);
+            }
+            .kg-hicon:focus { outline: none; }
+            .kg-hicon:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+            .kg-hicon--account { border: 1.5px solid #dcdce2; }
+            .kg-hicon--account:hover, .kg-hicon--account:focus { border-color: var(--primary); }
+            .kg-hbadge {
+                position: absolute; top: 2px; right: 0;
+                min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+                background: var(--primary); color: #fff; border: 2px solid #fff;
+                font-size: 10px; font-weight: 700; line-height: 14px; text-align: center;
+                box-sizing: border-box; pointer-events: none;
+            }
+            .kg-hslot--account .nav-user-img { width: 40px; height: 40px; border: 1.5px solid #dcdce2 !important; }
+            @media (prefers-reduced-motion: reduce) { .kg-hicon { transition: none; } }
+
+            /* All categories chip */
+            .kg-nav-cat {
+                display: inline-flex; align-items: center; gap: 8px;
+                height: 36px; padding: 0 14px 0 12px;
+                border-radius: 10px;
+                background: rgba(0, 0, 0, .12);
+                font-size: 14px; font-weight: 600; line-height: 1;
+                transition: background-color .15s ease;
+            }
+            .kg-nav-cat:hover, .kg-nav-cat:focus { background: rgba(0, 0, 0, .2); color: #fff; box-shadow: none; }
+            .kg-nav-cat .la-bars { font-size: 20px; }
+            .kg-nav-cat .la-angle-down { font-size: 13px; opacity: .8; }
+            /* Keep the button perfectly still while it is pressed or held:
+               no press shift, no text selection, no animated arrow flip. */
+            .kg-nav-cat, .kg-nav-cat:active, .kg-nav-cat:focus, .kg-nav-cat:active:focus {
+                transform: none !important; top: auto; box-shadow: none !important;
+                padding: 0 14px 0 12px; border: 0;
+                -webkit-user-select: none; user-select: none; touch-action: manipulation;
+            }
+            .kg-nav-cat::-moz-focus-inner { border: 0; padding: 0; }
+            .kg-nav-cat *, .kg-nav-cat:active * { position: static; transform: none; transition: none !important; }
+            .kg-nav-cat .la-angle-down.show { transform: rotate(180deg); }
+
+            .kg-nav-divider { width: 1px; height: 22px; margin: 0 10px 0 14px; background: rgba(255, 255, 255, .28); flex-shrink: 0; }
+            .kg-nav-main { min-width: 0; }
+
+            /* Main links + bottom-edge indicator */
+            .kg-nav-link {
+                position: relative;
+                display: flex; align-items: center; height: 100%;
+                padding: 0 14px;
+                font-size: 14px; font-weight: 500; letter-spacing: .01em;
+                opacity: .9;
+                transition: opacity .15s ease;
+            }
+            .kg-nav-link::after {
+                content: ""; position: absolute; left: 50%; bottom: 0;
+                width: calc(100% - 28px); height: 3px;
+                border-radius: 3px 3px 0 0;
+                background: currentColor;
+                transform: translateX(-50%) scaleX(0);
+                opacity: .45;
+                transition: transform .2s ease, opacity .2s ease;
+            }
+            .kg-nav-link:hover, .kg-nav-link:focus-visible { opacity: 1; text-decoration: none; }
+            .kg-nav-link:hover::after, .kg-nav-link:focus-visible::after { transform: translateX(-50%) scaleX(1); }
+            .kg-navbar .kg-nav-link.active { opacity: 1; font-weight: 600; background: transparent !important; } /* theme's .header_menu_links.active adds a dark block; the indicator replaces it */
+            .kg-nav-link.active::after { transform: translateX(-50%) scaleX(1); opacity: 1; }
+
+            /* Right-hand utilities */
+            .kg-nav-utils { gap: 2px; }
+            .kg-nav-util {
+                display: inline-flex; align-items: center; gap: 6px;
+                height: 34px; padding: 0 10px;
+                border-radius: 8px;
+                font-size: 13px; font-weight: 500;
+                opacity: .9;
+                transition: background-color .15s ease, opacity .15s ease;
+            }
+            .kg-nav-util .la-globe { font-size: 17px; }
+            .kg-nav-util:hover, .kg-navbar .show > .kg-nav-util { background: rgba(0, 0, 0, .12); opacity: 1; text-decoration: none; }
+            .kg-nav-util.dropdown-toggle::after { margin-left: 2px; opacity: .75; }
+            .kg-nav-sep { width: 1px; height: 20px; margin: 0 8px; background: rgba(255, 255, 255, .28); }
+            .kg-nav-ghost {
+                display: inline-flex; align-items: center;
+                height: 34px; padding: 0 14px;
+                border: 1px solid rgba(255, 255, 255, .5);
+                border-radius: 8px;
+                font-size: 13px; font-weight: 600;
+                transition: background-color .15s ease, border-color .15s ease;
+            }
+            .kg-nav-ghost:hover { background: rgba(255, 255, 255, .12); border-color: #fff; text-decoration: none; }
+
+            /* Cart icon button */
+            .kg-nav-cart { height: 40px; border-radius: 10px; transition: background-color .15s ease; }
+            .kg-nav-cart:hover, .kg-nav-cart .show { background: rgba(0, 0, 0, .12); border-radius: 10px; }
+            .kg-nav-cart #cart_items > a { padding: 0 9px !important; }
+
+            /* Dropdowns open just below the bar with a softer card look */
+            .kg-navbar .kg-nav-utils .dropdown-menu { margin-top: 9px; border: 0; border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .12); padding: 6px; }
+            .kg-navbar .kg-nav-utils .dropdown-item { border-radius: 6px; }
+
+            @media (prefers-reduced-motion: reduce) {
+                .kg-navbar *, .kg-navbar *::after { transition: none !important; }
+            }
+        </style>
+        <div class="d-none d-lg-block position-relative bg-primary kg-navbar">
             <div class="container h-100">
-                <div class="d-flex h-100">
+                <div class="d-flex align-items-center h-100">
                     <!-- All Categories button (opens #click-category-menu) -->
                     <button type="button" id="category-menu-bar"
-                        class="btn d-flex align-items-center flex-shrink-0 h-100 px-3 rounded-0 border-0 bg-black-10 text-white fs-14 fw-700 hov-opacity-80"
+                        class="btn kg-nav-cat flex-shrink-0 border-0 text-white"
                         aria-label="{{ translate('All Categories') }}" aria-controls="click-category-menu">
-                        <i class="las la-bars fs-20 mr-2"></i>
-                        <span>{{ translate('All') }}</span>
-                        <i class="las la-angle-down fs-14 ml-2 has-transition" id="category-menu-bar-icon"></i>
+                        <i class="las la-bars"></i>
+                        <span>{{ translate('All Categories') }}</span>
+                        <i class="las la-angle-down has-transition" id="category-menu-bar-icon"></i>
                     </button>
+                    <span class="kg-nav-divider" aria-hidden="true"></span>
                     <!-- Header Menus -->
                     @php
                         $nav_txt_color = ((get_setting('header_nav_menu_text') == 'light') ||  (get_setting('header_nav_menu_text') == null)) ? 'text-white' : 'text-dark';
                     @endphp
-                    <div class="w-100 overflow-hidden">
-                        <div class="d-flex align-items-center justify-content-center justify-content-xl-start h-100">
-                            <ul class="list-inline mb-0 pl-0 hor-swipe c-scrollbar-light">
-                                @if (get_setting('header_menu_labels') != null)
-                                    @foreach (json_decode(get_setting('header_menu_labels'), true) as $key => $value)
-                                        @php
-                                            $raw_menu_link = json_decode(get_setting('header_menu_links'), true)[$key] ?? '/';
-                                            $menu_url = url(str_replace(['http://domain.com', 'https://domain.com'], '', $raw_menu_link));
-                                        @endphp
-                                        <li class="list-inline-item mr-0 animate-underline-white">
-                                            <a href="{{ $menu_url }}"
-                                                class="fs-13 px-3 py-3 d-inline-block text-nowrap fw-700 {{ $nav_txt_color }} header_menu_links hov-bg-black-10
-                                            @if (url()->current() == $menu_url) active @endif">
-                                                {{ translate($value) }}
-                                            </a>
-                                        </li>
-                                    @endforeach
-                                @endif
-                            </ul>
-                        </div>
-                    </div>
+                    <nav class="kg-nav-main h-100 overflow-hidden" aria-label="{{ translate('Main menu') }}">
+                        <ul class="list-unstyled mb-0 pl-0 h-100 d-flex align-items-stretch hor-swipe c-scrollbar-light">
+                            @if (get_setting('header_menu_labels') != null)
+                                @foreach (json_decode(get_setting('header_menu_labels'), true) as $key => $value)
+                                    @php
+                                        $raw_menu_link = json_decode(get_setting('header_menu_links'), true)[$key] ?? '/';
+                                        $menu_url = url(str_replace(['http://domain.com', 'https://domain.com'], '', $raw_menu_link));
+                                        $menu_active = url()->current() == $menu_url;
+                                    @endphp
+                                    <li class="h-100">
+                                        <a href="{{ $menu_url }}"
+                                            class="kg-nav-link text-nowrap {{ $nav_txt_color }} header_menu_links @if ($menu_active) active @endif"
+                                            @if ($menu_active) aria-current="page" @endif>
+                                            {{ translate($value) }}
+                                        </a>
+                                    </li>
+                                @endforeach
+                            @endif
+                        </ul>
+                    </nav>
                     <!-- Right side: Language, Currency, Seller Login -->
-                    <ul class="list-inline mb-0 d-flex align-items-center flex-shrink-0 ml-auto pl-2 mr-n1">
+                    <ul class="list-unstyled mb-0 d-flex align-items-center flex-shrink-0 ml-auto pl-3 kg-nav-utils">
                         @if (get_setting('show_language_switcher') == 'on')
-                            <li class="list-inline-item dropdown mr-0" id="lang-change">
-                                <a href="javascript:void(0)" class="dropdown-toggle fs-12 fw-700 px-2 py-3 d-inline-block text-nowrap {{ $nav_txt_color }} hov-bg-black-10"
+                            <li class="dropdown" id="lang-change">
+                                <a href="javascript:void(0)" class="dropdown-toggle kg-nav-util text-nowrap {{ $nav_txt_color }}"
                                     data-toggle="dropdown" data-display="static">
-                                    {{ $system_language->name }}
+                                    <i class="las la-globe"></i>{{ $system_language->name }}
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-right">
                                     @foreach (get_all_active_language() as $key => $language)
@@ -523,8 +617,8 @@
                                 $system_currency = get_system_currency();
                                 $system_currency_code = $system_currency?->code;
                             @endphp
-                            <li class="list-inline-item dropdown mr-0" id="currency-change">
-                                <a href="javascript:void(0)" class="dropdown-toggle fs-12 fw-700 px-2 py-3 d-inline-block text-nowrap {{ $nav_txt_color }} hov-bg-black-10"
+                            <li class="dropdown" id="currency-change">
+                                <a href="javascript:void(0)" class="dropdown-toggle kg-nav-util text-nowrap {{ $nav_txt_color }}"
                                     data-toggle="dropdown" data-display="static">
                                     {{ currency_iso_code($system_currency_code) }}
                                 </a>
@@ -541,15 +635,15 @@
                         @endif
 
                         @if (get_setting('vendor_system_activation') == 1)
-                            <li class="list-inline-item mr-0">
+                            <li class="kg-nav-sep" aria-hidden="true"></li>
+                            <li>
                                 <a href="{{ route('seller.login') }}"
-                                    class="fs-12 fw-700 px-2 py-3 d-inline-block text-nowrap {{ $nav_txt_color }} hov-bg-black-10">{{ translate('Seller Login') }}</a>
+                                    class="kg-nav-ghost text-nowrap {{ $nav_txt_color }}">{{ translate('Seller Login') }}</a>
                             </li>
                         @endif
                     </ul>
                     <!-- Cart -->
-                    <div class="d-none d-xl-block align-self-stretch ml-2 mr-n2 has-transition hov-bg-black-10"
-                        data-hover="dropdown">
+                    <div class="d-none d-xl-block kg-nav-cart ml-2" data-hover="dropdown">
                         <div class="nav-cart-box dropdown h-100" id="cart_items" style="width: max-content;">
                             @include('frontend.'.get_setting('homepage_select').'.partials.cart')
                         </div>

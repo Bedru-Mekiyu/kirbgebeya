@@ -432,6 +432,7 @@
                 }
                 return csrfPromise;
             }
+            window.kgEnsureCsrf = ensureCsrf; // lets buy buttons fetch the token early
             document.addEventListener('submit', function (e) {
                 var form = e.target;
                 if (!form || hasXsrfCookie() || (form.method || 'get').toLowerCase() === 'get') {
@@ -589,31 +590,6 @@
                 });
             }
         });
-
-        // Header search "All" category dropdown: search inside the chosen category
-        (function(){
-            var $form = $('#header-search-form');
-            var $cat = $('#header-search-category');
-            if (!$form.length || !$cat.length) return;
-
-            function fitCategoryWidth(){
-                var $m = $('<span>').text($cat.find('option:selected').text().trim())
-                    .css({position:'absolute', visibility:'hidden', whiteSpace:'nowrap', fontSize:$cat.css('font-size'), fontFamily:$cat.css('font-family')})
-                    .appendTo('body');
-                $cat.css('width', Math.ceil($m.width()) + 44 + 'px');
-                $m.remove();
-            }
-            fitCategoryWidth();
-
-            $cat.on('change', function(){
-                fitCategoryWidth();
-                $('#search').trigger('focus');
-            });
-
-            $form.on('submit', function(){
-                this.action = $cat.is(':visible') && $cat.val() ? $cat.val() : $form.data('search-url');
-            });
-        })();
 
         var searchDebounceTimer = null;
         var activeSearchXhr = null;
@@ -878,39 +854,59 @@
             }
         }
 
+        // Buy Now: add to cart and go straight to the cart page. The server skips building the
+        // "added to cart" pop-up for this (buy_now flag in CartController@addToCart); the pop-up
+        // only opens when something is wrong (out of stock, minimum quantity, ...).
+        var buyNowBusy = false;
         function buyNow(){
             @if (Auth::check() && Auth::user()->user_type != 'customer')
                 AIZ.plugins.notify('warning', "{{ translate('Please Login as a customer to add products to the Cart.') }}");
                 return false;
             @endif
-            
-            if(checkAddToCartValidity()) {
-                $('#addToCart-modal-body').html(null);
-                $('#addToCart').modal();
-                $('.c-preloader').show();
-                $.ajax({
-                    type:"POST",
-                    url: '{{ route('cart.addToCart') }}',
-                    data: $('#option-choice-form').serializeArray(),
-                    success: function(data){
-                        if(data.status == 1){
-                            $('#addToCart-modal-body').html(data.modal_view);
-                            updateNavCart(data.nav_cart_view,data.cart_count);
-                            window.location.replace("{{ route('cart') }}");
-                        }
-                        else{
-                            $('#addToCart-modal-body').html(null);
-                            $('.c-preloader').hide();
-                            $('#modal-size').removeClass('modal-lg');
-                            $('#addToCart-modal-body').html(data.modal_view);
-                        }
-                    }
-               });
-            }
-            else{
+
+            if (!checkAddToCartValidity()) {
                 AIZ.plugins.notify('warning', "{{ translate('Please choose all the options') }}");
+                return;
             }
+            if (buyNowBusy) return;
+            buyNowBusy = true;
+
+            var $btns = $('.buy-now[onclick^="buyNow"]');
+            $btns.prop('disabled', true).addClass('kg-busy').attr('aria-busy', 'true');
+            function done(){ buyNowBusy = false; $btns.prop('disabled', false).removeClass('kg-busy').removeAttr('aria-busy'); }
+
+            var formData = $('#option-choice-form').serializeArray();
+            formData.push({ name: 'buy_now', value: 1 });
+            $.ajax({
+                type: "POST",
+                url: '{{ route('cart.addToCart') }}',
+                data: formData,
+                success: function(data){
+                    if (data.status == 1) {
+                        if ("{{ get_setting('facebook_pixel') }}" == 1 && window.fbq) { fbq('track', 'AddToCart', {content_type: 'product'}); }
+                        window.location.assign("{{ route('cart') }}"); // spinner stays until the cart page loads
+                        return;
+                    }
+                    done();
+                    $('#modal-size').removeClass('modal-lg');
+                    $('#addToCart-modal-body').html(data.modal_view);
+                    $('#addToCart').modal();
+                },
+                error: function(){
+                    done();
+                    AIZ.plugins.notify('danger', "{{ translate('Something went wrong') }}");
+                }
+            });
         }
+
+        // Start fetching the security token as soon as the shopper points at, touches or focuses
+        // a buy button, so the click itself does not wait for it.
+        $(document).one('pointerenter touchstart focusin', '.add-to-cart, .buy-now', function(){
+            if (window.kgEnsureCsrf) window.kgEnsureCsrf();
+        });
+
+        // Browsers can restore this page from the back/forward cache with the button still busy
+        window.addEventListener('pageshow', function(){ buyNowBusy = false; $('.buy-now.kg-busy').prop('disabled', false).removeClass('kg-busy').removeAttr('aria-busy'); });
 
         function bid_single_modal(bid_product_id, min_bid_amount){
             @if (Auth::check() && (isCustomer() || isSeller()))

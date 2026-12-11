@@ -1,16 +1,9 @@
-<a href="{{ route('wishlists.index') }}" class="d-flex align-items-center text-dark" data-toggle="tooltip" data-title="{{ translate('Wishlist') }}" data-placement="top">
-    <span class="position-relative d-inline-block">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="14.4" viewBox="0 0 16 14.4">
-            <g id="_51a3dbe0e593ba390ac13cba118295e4" data-name="51a3dbe0e593ba390ac13cba118295e4" transform="translate(-3.05 -4.178)">
-              <path id="Path_32649" data-name="Path 32649" d="M11.3,5.507l-.247.246L10.8,5.506A4.538,4.538,0,1,0,4.38,11.919l.247.247,6.422,6.412,6.422-6.412.247-.247A4.538,4.538,0,1,0,11.3,5.507Z" transform="translate(0 0)" fill="#919199"/>
-              <path id="Path_32650" data-name="Path 32650" d="M11.3,5.507l-.247.246L10.8,5.506A4.538,4.538,0,1,0,4.38,11.919l.247.247,6.422,6.412,6.422-6.412.247-.247A4.538,4.538,0,1,0,11.3,5.507Z" transform="translate(0 0)" fill="#919199"/>
-            </g>
-        </svg>
-        @php
-            $wishlistCount = Auth::check() ? get_user_wishlist_count() : 0;
-        @endphp
-        @if($wishlistCount > 0)
-            <span class="badge badge-primary badge-inline badge-pill absolute-top-right--10px">{{ $wishlistCount }}</span>
-        @endif
-    </span>
+<a href="{{ route('wishlists.index') }}" class="kg-hicon" data-toggle="tooltip" data-title="{{ translate('Wishlist') }}" data-placement="bottom" aria-label="{{ translate('Wishlist') }}">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+    @php
+        $wishlistCount = Auth::check() ? get_user_wishlist_count() : 0;
+    @endphp
+    @if($wishlistCount > 0)
+        <span class="kg-hbadge">{{ $wishlistCount }}</span>
+    @endif
 </a>

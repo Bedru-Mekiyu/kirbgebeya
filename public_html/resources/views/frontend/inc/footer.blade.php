@@ -314,15 +314,9 @@
             <div class="col-lg-3 col-md-4 col-sm-6">
                 <div class="text-center text-sm-left mt-4">
                     <!-- Seller -->
-                    @if (get_setting('vendor_system_activation') == 1)
+                    @if (get_setting('vendor_system_activation') == 1 && (auth()->guest() || get_setting('seller_app_link')))
                         <h4 class="fs-14 text-secondary text-uppercase fw-700 mb-3">{{ translate('Seller Zone') }}</h4>
                         <ul class="list-unstyled">
-                            <li class="mb-2">
-                                <p class="fs-13 text-soft-light mb-0">
-                                    {{ translate('Become A Seller') }} 
-                                    <a href="{{ route('shops.create') }}" class="fs-13 fw-700 text-secondary-base ml-2">{{ translate('Apply Now') }}</a>
-                                </p>
-                            </li>
                             @guest
                                 <li class="mb-2">
                                     <a class="fs-13 text-soft-light animate-underline-white" href="{{ route('seller.login') }}">
@@ -477,7 +471,7 @@
         </div>
 
         <!-- Seller -->
-        @if (get_setting('vendor_system_activation') == 1)
+        @if (get_setting('vendor_system_activation') == 1 && (auth()->guest() || get_setting('seller_app_link')))
         <div class="aiz-accordion-wrap bg-black">
             <div class="aiz-accordion-heading container bg-black">
                 <button class="aiz-accordion fs-14 text-white bg-transparent">{{ translate('Seller Zone') }}</button>
@@ -485,12 +479,6 @@
             <div class="aiz-accordion-panel bg-transparent" style="background-color: #212129 !important;">
                 <div class="container">
                     <ul class="list-unstyled mt-3">
-                        <li class="mb-2 pb-2 {{ areActiveRoutes(['shops.create'],' active')}}">
-                            <p class="fs-13 text-soft-light text-sm-secondary mb-0">
-                                {{ translate('Become A Seller') }} 
-                                <a href="{{ route('shops.create') }}" class="fs-13 fw-700 text-secondary-base ml-2">{{ translate('Apply Now') }}</a>
-                            </p>
-                        </li>
                         @guest
                             <li class="mb-2 pb-2 {{ areActiveRoutes(['deliveryboy.login'],' active')}}">
                                 <a class="fs-13 text-soft-light text-sm-secondary animate-underline-white" href="{{ route('seller.login') }}">

@@ -1,5 +1,11 @@
 @extends('auth.layouts.authentication')
 
+@section('css')
+    @if (get_setting('authentication_layout_select') == 'boxed')
+        @include('auth.boxed.partials.kg_auth_styles')
+    @endif
+@endsection
+
 @section('content')
 
     @include('auth.'.get_setting('authentication_layout_select').'.forgot_password')
@@ -55,13 +61,13 @@
                 $('.email-form-group').removeClass('d-none');
                 $('input[name=phone]').val(null);
                 isPhoneShown = false;
-                $(el).html('<i>*{{ translate('Use Phone Number Instead') }}</i>');
+                $(el).text('{{ translate('Use Phone Number Instead') }}');
             } else {
                 $('.phone-form-group').removeClass('d-none');
                 $('.email-form-group').addClass('d-none');
                 $('input[name=email]').val(null);
                 isPhoneShown = true;
-                $(el).html('<i>*{{ translate('Use Email Instead') }}</i>');
+                $(el).text('{{ translate('Use Email Instead') }}');
             }
         }
     @endif

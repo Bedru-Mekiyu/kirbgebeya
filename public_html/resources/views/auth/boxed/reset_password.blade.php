@@ -1,96 +1,95 @@
 @extends('auth.layouts.authentication')
 
+@section('css')
+    @include('auth.boxed.partials.kg_auth_styles')
+@endsection
+
 @section('content')
-    <!-- aiz-main-wrapper -->
-    <div class="aiz-main-wrapper d-flex flex-column justify-content-md-center bg-white">
-        <section class="bg-white overflow-hidden">
-            <div class="row">
-                <div class="col-xxl-6 col-xl-9 col-lg-10 col-md-7 mx-auto py-lg-4">
-                    <div class="card shadow-none rounded-0 border-0">
-                        <div class="row no-gutters">
-                            <!-- Left Side Image-->
-                            <div class="col-lg-6">
-                                <img src="{{ uploaded_asset(get_setting('password_reset_page_image')) }}" alt="{{ translate('Password Reset Page Image') }}" class="img-fit h-100">
-                            </div>
+    @php
+        $header_logo = get_setting('header_logo');
+        $logo_src = $header_logo ? uploaded_asset($header_logo) : static_asset('assets/img/logo.png');
+        $site_name = get_setting('website_name') ?: config('app.name');
+        // Shown right after "Send reset code", so the email the person just typed is still in the request
+        $reset_email = $email ?? old('email', request('email'));
+    @endphp
 
-                            <div class="col-lg-6 p-4 p-lg-5 d-flex flex-column justify-content-center border right-content" style="height: auto;">
-                                <!-- Site Icon -->
-                                <div class="size-48px mb-3 mx-auto mx-lg-0">
-                                    <img src="{{ uploaded_asset(get_setting('site_icon')) }}" alt="{{ translate('Site Icon')}}" class="img-fit h-100">
-                                </div>
+    <div class="kg-auth">
+        <!-- Brand panel (desktop): admin "password reset page image" if set, otherwise the product mosaic -->
+        @include('auth.boxed.partials.kg_auth_panel', [
+            'panel_image_setting' => 'password_reset_page_image',
+            'panel_title' => translate('Your neighbourhood market, online.'),
+            'panel_sub' => translate('Groceries, electronics, fashion and more from sellers near you, in one place.'),
+        ])
 
-                                <!-- Titles -->
-                                <div class="text-center text-lg-left">
-                                    <h1 class="fs-20 fs-md-20 fw-700 text-primary" style="text-transform: uppercase;">{{ translate('Reset Password') }}</h1>
-                                    <h5 class="fs-14 fw-400 text-dark">
-                                        {{ translate('Enter your email address and new password and confirm password.') }}
-                                    </h5>
-                                </div>
+        <!-- Form column -->
+        <main class="kg-auth-main">
+            <a href="{{ route('user.login') }}" class="kg-auth-back">
+                <i class="las la-arrow-left"></i>{{ translate('Back to log in') }}
+            </a>
 
-                                <!-- Reset password form -->
-                                <div class="pt-3">
-                                    <div class="">
-                                        <form class="form-default" role="form" action="{{ route('password.update') }}" method="POST">
-                                            @csrf
-                                            
-                                            <!-- Email -->
-                                            <div class="form-group">
-                                                <input id="email" type="email" class="form-control{{ $errors->has('email') ? ' is-invalid' : '' }}" name="email" value="{{ $email ?? old('email') }}" placeholder="{{ translate('Email') }}" required autofocus>
-                    
-                                                @if ($errors->has('email'))
-                                                    <span class="invalid-feedback" role="alert">
-                                                        <strong>{{ $errors->first('email') }}</strong>
-                                                    </span>
-                                                @endif
-                                            </div>
-                                            
-                                            <!-- Code -->
-                                            <div class="form-group">
-                                                <input id="code" type="text" class="form-control{{ $errors->has('code') ? ' is-invalid' : '' }}" name="code" value="{{ $email ?? old('code') }}" placeholder="{{translate('Code')}}" required autofocus>
-                    
-                                                @if ($errors->has('code'))
-                                                    <span class="invalid-feedback" role="alert">
-                                                        <strong>{{ $errors->first('code') }}</strong>
-                                                    </span>
-                                                @endif
-                                            </div>
-                    
-                                            <!-- Password -->
-                                            <div class="form-group">
-                                                <input id="password" type="password" class="form-control{{ $errors->has('password') ? ' is-invalid' : '' }}" name="password" placeholder="{{ translate('New Password') }}" required>
-                    
-                                                @if ($errors->has('password'))
-                                                    <span class="invalid-feedback" role="alert">
-                                                        <strong>{{ $errors->first('password') }}</strong>
-                                                    </span>
-                                                @endif
-                                            </div>
-                    
-                                            <!-- Password Confirmation-->
-                
-                                            <div class="form-group">
-                                                <input id="password-confirm" type="password" class="form-control" name="password_confirmation" placeholder="{{ translate('Reset Password') }}" required>
-                                            </div>
+            <div class="kg-auth-form">
+                <a href="{{ route('home') }}" aria-label="{{ $site_name }}">
+                    <img src="{{ $logo_src }}" alt="{{ $site_name }}" class="kg-auth-logo">
+                </a>
+                <h1 class="kg-auth-title">{{ translate('Set a new password') }}</h1>
+                <p class="kg-auth-lead">{{ translate('We sent a 6-digit code to your email. Enter it below with your new password.') }}</p>
 
-                                            <!-- Submit Button -->
-                                            <div class="mb-4 mt-4">
-                                                <button type="submit" class="btn btn-primary btn-block fw-700 fs-14 rounded-0">{{ translate('Reset Password') }}</button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
+                <form class="form-default" role="form" action="{{ route('password.update') }}" method="POST">
+                    @csrf
+
+                    <div class="form-group">
+                        <label for="email" class="kg-label">{{ translate('Email') }}</label>
+                        <input id="email" type="email" class="form-control{{ $errors->has('email') ? ' is-invalid' : '' }}" name="email" value="{{ $reset_email }}" placeholder="{{ translate('you@example.com') }}" autocomplete="email" required @if (!$reset_email) autofocus @endif>
+                        @if ($errors->has('email'))
+                            <span class="invalid-feedback" role="alert"><strong>{{ $errors->first('email') }}</strong></span>
+                        @endif
+                    </div>
+
+                    <div class="form-group">
+                        <label for="code" class="kg-label">{{ translate('Reset code') }}</label>
+                        <input id="code" type="text" class="form-control{{ $errors->has('code') ? ' is-invalid' : '' }}" name="code" value="{{ old('code') }}" placeholder="{{ translate('6-digit code') }}" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required @if ($reset_email) autofocus @endif>
+                        @if ($errors->has('code'))
+                            <span class="invalid-feedback" role="alert"><strong>{{ $errors->first('code') }}</strong></span>
+                        @endif
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password" class="kg-label">{{ translate('New Password') }}</label>
+                        <div class="position-relative">
+                            <input id="password" type="password" class="form-control{{ $errors->has('password') ? ' is-invalid' : '' }}" name="password" placeholder="{{ translate('Create a password') }}" autocomplete="new-password" aria-describedby="password-hint" required>
+                            <i class="password-toggle las la-eye" role="button" tabindex="0" aria-label="{{ translate('Show password') }}"></i>
                         </div>
-                        <!-- Go Back -->
-                        <div class="mt-3 mr-4 mr-md-0">
-                            <a href="{{ url()->previous() }}" class="ml-auto fs-14 fw-700 d-flex align-items-center text-primary" style="max-width: fit-content;">
-                                <i class="las la-arrow-left fs-20 mr-1"></i>
-                                {{ translate('Back to Previous Page')}}
-                            </a>
+                        <span class="kg-auth-hint" id="password-hint">{{ translate('Password must contain at least 6 digits') }}</span>
+                        @if ($errors->has('password'))
+                            <span class="invalid-feedback d-block" role="alert"><strong>{{ $errors->first('password') }}</strong></span>
+                        @endif
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password-confirm" class="kg-label">{{ translate('Confirm new password') }}</label>
+                        <div class="position-relative">
+                            <input id="password-confirm" type="password" class="form-control" name="password_confirmation" placeholder="{{ translate('Type it again') }}" autocomplete="new-password" required>
+                            <i class="password-toggle las la-eye" role="button" tabindex="0" aria-label="{{ translate('Show password') }}"></i>
                         </div>
                     </div>
-                </div>
+
+                    <button type="submit" class="btn btn-primary btn-block kg-auth-submit mt-2">{{ translate('Reset Password') }}</button>
+                </form>
+
+                <p class="kg-auth-switch">
+                    {{ translate('No code yet?') }}
+                    <a href="{{ route('password.request') }}" class="kg-auth-link ml-1">{{ translate('Send it again') }}</a>
+                </p>
             </div>
-        </section>
+        </main>
     </div>
+@endsection
+
+@section('script')
+    <script>
+        // Keyboard support for the show/hide password icons
+        $(document).on('keydown', '.password-toggle', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $(this).trigger('click'); }
+        });
+    </script>
 @endsection

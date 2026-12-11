@@ -48,34 +48,27 @@
             .kg-hero .kg-hero-frame { border-radius: 10px; }
         }
 
-        /* Home product cards: separate rounded cards, 15px gap, 190px "contain" image box,
-           price above a 2-line name (left aligned). Scoped to the home product sections only. */
+        /* Home product cards (like zemengebeya.et): 6 per row on desktop, square image filling the
+           card's width, compact text below, 15px gap. Scoped to the home product sections only. */
         .kg-home-products .aiz-carousel .slick-list { margin: 0 -7.5px; width: calc(100% + 15px); }
-        /* Slick rounds slide widths UP to whole pixels, so when the list width isn't divisible by the
-           visible card count the last card pokes past the edge (3px at 4-up, 1px at 2-up). In those
-           fixed-width container ranges, trim the list by 1px so it divides evenly (944/4, 524/2). */
-        @media (min-width: 992px) and (max-width: 1199.98px),
-               (min-width: 576px) and (max-width: 767.98px) {
-            #section_featured .aiz-carousel .slick-list,
-            #section_best_selling .aiz-carousel .slick-list,
-            #section_newest .aiz-carousel .slick-list { width: calc(100% + 14px); }
-        }
-        /* Phones: the container is fluid (2-up), so round the list width down to an even number. */
-        @media (max-width: 575.98px) {
-            #section_featured .aiz-carousel .slick-list,
-            #section_best_selling .aiz-carousel .slick-list,
-            #section_newest .aiz-carousel .slick-list { width: round(down, calc(100% + 15px), 2px); }
-        }
-        /* Recommended For You grid: same cards, 5/4/3/2 per row, 15px column gap, 20px row gap */
+        /* Slick rounds slide widths UP to whole pixels, so the last card can poke past the edge when
+           the list width isn't divisible by the visible card count: round the list down to a multiple. */
+        @media (min-width: 1200px)                           { .kg-home-products .aiz-carousel .slick-list { width: round(down, calc(100% + 15px), 6px); } }
+        @media (min-width: 992px) and (max-width: 1199.98px) { .kg-home-products .aiz-carousel .slick-list { width: round(down, calc(100% + 15px), 5px); } }
+        @media (min-width: 768px) and (max-width: 991.98px)  { .kg-home-products .aiz-carousel .slick-list { width: round(down, calc(100% + 15px), 4px); } }
+        @media (min-width: 576px) and (max-width: 767.98px)  { .kg-home-products .aiz-carousel .slick-list { width: round(down, calc(100% + 15px), 3px); } }
+        @media (max-width: 575.98px)                         { .kg-home-products .aiz-carousel .slick-list { width: round(down, calc(100% + 15px), 2px); } }
+        /* Recommended For You grid: same cards and counts as the carousels */
         .kg-product-grid {
             display: grid;
-            grid-template-columns: repeat(5, minmax(0, 1fr));
-            gap: 20px 15px;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 15px;
             padding: 10px 0;
         }
-        @media (max-width: 1199.98px) { .kg-product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-        @media (max-width: 991.98px)  { .kg-product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-        @media (max-width: 767.98px)  { .kg-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 15px; } }
+        @media (max-width: 1199.98px) { .kg-product-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+        @media (max-width: 991.98px)  { .kg-product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+        @media (max-width: 767.98px)  { .kg-product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } }
+        @media (max-width: 575.98px)  { .kg-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         .kg-home-products .aiz-carousel .slick-track { display: flex; }
         .kg-home-products .aiz-carousel .slick-slide { height: auto; }
         .kg-home-products .aiz-carousel .slick-slide > div { height: 100%; }
@@ -89,9 +82,10 @@
         .kg-home-products .carousel-box > .px-3 { height: 100%; padding: 0 !important; }
         .kg-home-products .aiz-card-box {
             height: 100% !important;
-            padding: 15px 18px !important;
-            border: 1px solid #e0e0e0;
-            border-radius: 6px;
+            padding: 0 !important;
+            overflow: hidden;
+            border: 1px solid #e6e6e6;
+            border-radius: 8px;
             background: #fff;
             transition: border-color .2s ease, box-shadow .2s ease;
         }
@@ -99,12 +93,14 @@
             border-color: var(--primary);
             box-shadow: 0 6px 18px rgba(0, 0, 0, .08);
         }
+        /* Square image box, full card width: every product image is the same size */
         .kg-home-products .aiz-card-box > .position-relative {
-            height: 190px !important;
+            height: auto !important;
+            aspect-ratio: 1 / 1;
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 4px;
+            background: #f6f6f7;
         }
         .kg-home-products .aiz-card-box > .position-relative > a {
             display: flex !important;
@@ -113,7 +109,6 @@
             width: 100%;
             height: 100%;
         }
-        /* Every product image fills the same box (identical width and height on all cards). */
         .kg-home-products .aiz-card-box > .position-relative img {
             width: 100% !important;
             height: 100% !important;
@@ -121,13 +116,13 @@
             max-height: none;
             object-fit: cover !important;
             object-position: center;
-            border-radius: 4px;
+            border-radius: 0;
         }
-        .kg-home-products .aiz-card-box.hov-scale-img:hover img { transform: none !important; opacity: .8; }
+        .kg-home-products .aiz-card-box.hov-scale-img:hover img { transform: none !important; opacity: .85; }
         .kg-home-products .aiz-card-box > .p-2 {
             display: flex;
             flex-direction: column;
-            padding: 0 !important;
+            padding: 8px 10px 12px !important;
         }
         /* Price row: current price first, struck-through old price to its right */
         .kg-home-products .aiz-card-box > .p-2 > .fs-14 {
@@ -135,30 +130,55 @@
             flex-direction: row-reverse;
             justify-content: flex-end !important;
             align-items: baseline;
-            margin: 10px 0 !important;
-            font-size: 16px !important;
-            line-height: 22px;
+            margin: 2px 0 4px !important;
+            font-size: 15px !important;
+            line-height: 21px;
             white-space: nowrap;
             overflow: hidden;
         }
         .kg-home-products .aiz-card-box > .p-2 > .fs-14 del {
-            font-size: 12px;
+            font-size: 11px;
             color: #999 !important;
-            margin: 0 0 0 10px !important;
+            margin: 0 0 0 8px !important;
         }
         .kg-home-products .aiz-card-box > .p-2 > h3 {
             text-align: left !important;
-            font-size: 15px !important;
-            line-height: 20px !important;
-            height: 40px !important;
+            font-size: 13px !important;
+            line-height: 18px !important;
+            height: 36px !important;
+            margin: 0 !important;
             color: #1c1c1c;
         }
         @media (max-width: 575px) {
-            .kg-home-products .aiz-card-box { padding: 10px 12px !important; }
-            .kg-home-products .aiz-card-box > .position-relative { height: 150px !important; }
-            .kg-home-products .aiz-card-box > .p-2 > .fs-14 { font-size: 14px !important; margin: 8px 0 !important; }
-            .kg-home-products .aiz-card-box > .p-2 > h3 { font-size: 13px !important; line-height: 18px !important; height: 36px !important; }
+            .kg-home-products .aiz-card-box > .p-2 { padding: 6px 8px 10px !important; }
+            .kg-home-products .aiz-card-box > .p-2 > .fs-14 { font-size: 14px !important; }
+            .kg-home-products .aiz-card-box > .p-2 > h3 { font-size: 12px !important; line-height: 17px !important; height: 34px !important; }
         }
+
+        /* Promo banner rows between product sections */
+        .kg-banner-track { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+        .kg-banner-track--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .kg-banner-track--1 { grid-template-columns: minmax(0, 1fr); }
+        .kg-banner {
+            position: relative; display: block; overflow: hidden; border-radius: 10px;
+            aspect-ratio: 2 / 1; background: #eef3f0;
+        }
+        .kg-banner-track--1 .kg-banner { aspect-ratio: 4 / 1; }
+        .kg-banner::before { content: ""; position: absolute; inset: -16px; background: var(--kg-bg) center / cover no-repeat; filter: blur(14px) brightness(.95); }
+        .kg-banner img { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; transition: transform .3s ease; }
+        .kg-banner:hover img { transform: scale(1.02); }
+        .kg-banner:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+        @media (max-width: 767.98px) {
+            /* phones: one banner and a peek of the next, swipe sideways */
+            .kg-banner-track {
+                display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory;
+                margin: 0 -15px; padding: 0 15px; scroll-padding: 0 15px; scrollbar-width: none;
+            }
+            .kg-banner-track::-webkit-scrollbar { display: none; }
+            .kg-banner { flex: 0 0 85%; scroll-snap-align: start; border-radius: 8px; }
+            .kg-banner-track--1 .kg-banner { flex-basis: 100%; aspect-ratio: 2 / 1; }
+        }
+        @media (prefers-reduced-motion: reduce) { .kg-banner img { transition: none; } }
     </style>
     {{-- Hero slider removed from the home page (code kept for easy restore: set $show_home_hero = true) --}}
     @php $show_home_hero = false; @endphp
@@ -302,40 +322,6 @@
         </section>
     @endif
     
-    <!-- Banner section 1 -->
-    {{-- Banner section 1 removed from the home page (code kept for easy restore) --}}
-    @php
-        $banner_1_items = []; // was: get_valid_home_banners(get_setting('home_banner1_images', null, $lang), get_setting('home_banner1_links', null, $lang));
-    @endphp
-    @if (count($banner_1_items) > 0)
-        <div class="mb-2 mb-md-3 mt-2 mt-md-3">
-            <div class="container">
-                @php
-                    $data_md = count($banner_1_items) >= 2 ? 2 : 1;
-                @endphp
-                <div class="w-100">
-                    <div class="aiz-carousel gutters-16 overflow-hidden arrow-inactive-none arrow-dark arrow-x-15"
-                        data-items="{{ count($banner_1_items) }}" data-xxl-items="{{ count($banner_1_items) }}"
-                        data-xl-items="{{ count($banner_1_items) }}" data-lg-items="{{ $data_md }}"
-                        data-md-items="{{ $data_md }}" data-sm-items="1" data-xs-items="1" data-arrows="true"
-                        data-dots="false">
-                        @foreach ($banner_1_items as $banner_item)
-                            <div class="carousel-box overflow-hidden hov-scale-img">
-                                <a href="{{ $banner_item['link'] }}"
-                                    class="d-block text-reset overflow-hidden kg-banner-frame" style="--kg-bg: url('{{ $banner_item['src'] }}')">
-                                    <img src="{{ static_asset('assets/img/placeholder-rect.jpg') }}"
-                                        data-src="{{ $banner_item['src'] }}" alt="{{ config('app.name') }} promo"
-                                        class="img-fluid lazyload w-100 has-transition"
-                                        onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder-rect.jpg') }}';">
-                                </a>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-            </div>
-        </div>
-    @endif
-
     <!-- Featured Categories -->
     {{-- Featured Categories removed from the home page (code kept for easy restore: set $show_featured_categories = true) --}}
     @php $show_featured_categories = false; @endphp
@@ -401,84 +387,38 @@
         @include('frontend.classic.partials.featured_products_section')
     </div>
 
-    <!-- Banner Section 2 -->
-    {{-- Banner section 2 removed from the home page (code kept for easy restore) --}}
-    @php
-        $banner_2_items = []; // was: get_valid_home_banners(get_setting('home_banner2_images', null, $lang), get_setting('home_banner2_links', null, $lang));
-    @endphp
-    @if (count($banner_2_items) > 0)
-        <div class="mb-2 mb-md-3 mt-2 mt-md-3">
-            <div class="container">
-                @php
-                    $data_md = count($banner_2_items) >= 2 ? 2 : 1;
-                @endphp
-                <div class="aiz-carousel gutters-16 overflow-hidden arrow-inactive-none arrow-dark arrow-x-15"
-                    data-items="{{ count($banner_2_items) }}" data-xxl-items="{{ count($banner_2_items) }}"
-                    data-xl-items="{{ count($banner_2_items) }}" data-lg-items="{{ $data_md }}"
-                    data-md-items="{{ $data_md }}" data-sm-items="1" data-xs-items="1" data-arrows="true"
-                    data-dots="false">
-                    @foreach ($banner_2_items as $banner_item)
-                        <div class="carousel-box overflow-hidden hov-scale-img">
-                            <a href="{{ $banner_item['link'] }}"
-                                class="d-block text-reset overflow-hidden kg-banner-frame" style="--kg-bg: url('{{ $banner_item['src'] }}')">
-                                <img src="{{ static_asset('assets/img/placeholder-rect.jpg') }}"
-                                    data-src="{{ $banner_item['src'] }}" alt="{{ config('app.name') }} promo"
-                                    class="img-fluid lazyload w-100 has-transition"
-                                    onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder-rect.jpg') }}';">
-                            </a>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        </div>
-    @endif
-
     <!-- Best Selling  -->
     <div id="section_best_selling" class="kg-home-products">
         @include('frontend.classic.partials.best_selling_section')
     </div>
+
+    <!-- Banner row 1 (admin: Home Banner 1) -->
+    @include('frontend.classic.partials.home_banner_row', [
+        'banner_items' => get_valid_home_banners(get_setting('home_banner1_images', null, $lang), get_setting('home_banner1_links', null, $lang)),
+        'banner_label' => translate('Offers'),
+    ])
 
     <!-- New Products -->
     <div id="section_newest" class="kg-home-products">
         @include('frontend.classic.partials.newest_products_section', ['newest_products' => $newest_products])
     </div>
 
+    <!-- Banner row 2 (admin: Home Banner 2) -->
+    @include('frontend.classic.partials.home_banner_row', [
+        'banner_items' => get_valid_home_banners(get_setting('home_banner2_images', null, $lang), get_setting('home_banner2_links', null, $lang)),
+        'banner_label' => translate('More offers'),
+    ])
+
     <!-- Recommended For You (product grid) -->
     <div id="section_recommended" class="kg-home-products">
         @include('frontend.classic.partials.recommended_products_section', ['recommended_products' => $recommended_products ?? collect()])
     </div>
 
-    <!-- Banner Section 3 -->
-    {{-- Banner section 3 removed from the home page (code kept for easy restore) --}}
-    @php
-        $banner_3_items = []; // was: get_valid_home_banners(get_setting('home_banner3_images', null, $lang), get_setting('home_banner3_links', null, $lang));
-    @endphp
-    @if (count($banner_3_items) > 0)
-        <div class="mb-2 mb-md-3 mt-2 mt-md-3">
-            <div class="container">
-                @php
-                    $data_md = count($banner_3_items) >= 2 ? 2 : 1;
-                @endphp
-                <div class="aiz-carousel gutters-16 overflow-hidden arrow-inactive-none arrow-dark arrow-x-15"
-                    data-items="{{ count($banner_3_items) }}" data-xxl-items="{{ count($banner_3_items) }}"
-                    data-xl-items="{{ count($banner_3_items) }}" data-lg-items="{{ $data_md }}"
-                    data-md-items="{{ $data_md }}" data-sm-items="1" data-xs-items="1" data-arrows="true"
-                    data-dots="false">
-                    @foreach ($banner_3_items as $banner_item)
-                        <div class="carousel-box overflow-hidden hov-scale-img">
-                            <a href="{{ $banner_item['link'] }}"
-                                class="d-block text-reset overflow-hidden kg-banner-frame" style="--kg-bg: url('{{ $banner_item['src'] }}')">
-                                <img src="{{ static_asset('assets/img/placeholder-rect.jpg') }}"
-                                    data-src="{{ $banner_item['src'] }}" alt="{{ config('app.name') }} promo"
-                                    class="img-fluid lazyload w-100 has-transition"
-                                    onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder-rect.jpg') }}';">
-                            </a>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        </div>
-    @endif
+    <!-- Banner row 3 (admin: Home Banner 3) -->
+    @include('frontend.classic.partials.home_banner_row', [
+        'banner_items' => get_valid_home_banners(get_setting('home_banner3_images', null, $lang), get_setting('home_banner3_links', null, $lang)),
+        'banner_label' => translate('More offers'),
+    ])
 
     <!-- Auction Product -->
     @if (addon_is_activated('auction'))
