@@ -147,15 +147,16 @@ if (!function_exists('filter_products')) {
 
 //cache products based on category
 if (!function_exists('get_cached_products')) {
-    function get_cached_products($category_id = null)
+    function get_cached_products($category_id = null, $limit = 5)
     {
+        // A pool larger than one row, so the home page can skip products it already shows.
         return Cache::remember('products-category-' . $category_id, 86400, function () use ($category_id) {
             return filter_products(
                 Product::query()
                     ->with(['thumbnail', 'taxes', 'stocks', 'product_translations'])
                     ->where('category_id', $category_id)
-            )->latest()->take(5)->get();
-        });
+            )->latest()->take(30)->get();
+        })->take($limit);
     }
 }
 

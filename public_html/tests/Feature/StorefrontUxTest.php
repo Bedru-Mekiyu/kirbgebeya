@@ -74,6 +74,37 @@ class StorefrontUxTest extends TestCase
         $this->assertStringNotContainsString('class="kg-product-grid"', $this->get('/')->assertOk()->getContent());
     }
 
+    public function test_home_shows_each_product_in_only_one_section(): void
+    {
+        $this->setting('homepage_select', 'classic');
+        $this->setting('best_selling', '1');
+        $categoryIds = filter_products(Product::query())->pluck('category_id')->unique()->values()->all();
+        $this->setting('home_categories', json_encode($categoryIds));
+        Cache::flush();
+
+        $dom = new \DOMDocument();
+        @$dom->loadHTML($this->get('/')->assertOk()->getContent());
+        $xpath = new \DOMXPath($dom);
+
+        $seenIn = [];
+        $repeats = [];
+        foreach (['featured', 'best_selling', 'newest', 'recommended', 'home_categories'] as $section) {
+            $links = [];
+            foreach ($xpath->query("//div[@id='section_{$section}']//a[contains(@href, '/product/')]") as $link) {
+                $links[$link->getAttribute('href')] = true;
+            }
+            foreach (array_keys($links) as $href) {
+                if (isset($seenIn[$href])) {
+                    $repeats[] = basename($href) . ": {$seenIn[$href]} + {$section}";
+                }
+                $seenIn[$href] = $section;
+            }
+        }
+
+        $this->assertNotEmpty($seenIn, 'no products rendered');
+        $this->assertSame([], $repeats);
+    }
+
     public function test_header_offers_only_one_seller_entry(): void
     {
         $this->setting('vendor_system_activation', '1');

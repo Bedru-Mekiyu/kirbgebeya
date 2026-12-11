@@ -1,9 +1,6 @@
 @php
-    // only products the shopper has not already seen in the rows above
-    $shownIds = collect(get_featured_products())->pluck('id')
-        ->merge(collect(get_best_selling_products(20))->pluck('id'))
-        ->merge(collect($newest_products ?? [])->pluck('id'));
-    $recommended_products = collect($recommended_products ?? [])->whereNotIn('id', $shownIds->all())->take(12);
+    // the controller has already removed products shown in other sections
+    $recommended_products = $recommended_products ?? collect();
 @endphp
 @if (count($recommended_products) > 0)
     <section class="mb-2 mb-md-3 mt-2 mt-md-3">

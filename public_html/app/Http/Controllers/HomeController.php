@@ -44,7 +44,7 @@ class HomeController extends Controller
     private function getCachedNewestProducts()
     {
         return Cache::remember('newest_products', 3600, function () {
-            return filter_products(Product::with(['thumbnail', 'taxes', 'product_translations'])->latest())->limit(12)->get();
+            return filter_products(Product::with(['thumbnail', 'taxes', 'product_translations'])->latest())->limit(60)->get();
         });
     }
 
@@ -72,8 +72,42 @@ class HomeController extends Controller
         });
         $newest_products = $this->getCachedNewestProducts();
         $recommended_products = $this->getCachedRecommendedProducts();
+        $sections = get_setting('homepage_select') == 'classic'
+            ? $this->withoutRepeatedProducts($newest_products, $recommended_products)
+            : ['newest_products' => $newest_products->take(12), 'recommended_products' => $recommended_products];
 
-        return view('frontend.' . get_setting('homepage_select') . '.index', compact('featured_categories', 'lang', 'newest_products', 'recommended_products'));
+        return view('frontend.' . get_setting('homepage_select') . '.index', compact('featured_categories', 'lang') + $sections);
+    }
+
+    /**
+     * Give each product to one home page section only: featured, then the category rows, Best
+     * Selling, New Products, and "Recommended For You" last, because it is only filler.
+     */
+    private function withoutRepeatedProducts($newest, $recommended)
+    {
+        $shown = get_featured_products()->pluck('id')->flip()->all();
+        $claim = function ($products, $limit) use (&$shown) {
+            $picked = $products->reject(function ($product) use (&$shown) {
+                return isset($shown[$product->id]);
+            })->take($limit)->values();
+            foreach ($picked as $product) {
+                $shown[$product->id] = true;
+            }
+            return $picked;
+        };
+
+        // Category rows pick first: they can only use their own products, the rows above can use any.
+        $category_products = [];
+        foreach (get_category(json_decode(get_setting('home_categories') ?? '[]', true) ?: []) as $category) {
+            $category_products[$category->id] = $claim(get_cached_products($category->id, 30), 5);
+        }
+        $best_selling_products = get_setting('best_selling') == 1
+            ? $claim(get_best_selling_products(60), 12)
+            : collect();
+        $newest_products = $claim($newest, 12);
+        $recommended_products = $claim($recommended, 12);
+
+        return compact('best_selling_products', 'newest_products', 'category_products', 'recommended_products');
     }
 
     public function load_todays_deal_section()
@@ -89,7 +123,7 @@ class HomeController extends Controller
 
     public function load_newest_product_section()
     {
-        $newest_products = $this->getCachedNewestProducts();
+        $newest_products = $this->getCachedNewestProducts()->take(12);
 
         return view('frontend.' . get_setting('homepage_select') . '.partials.newest_products_section', compact('newest_products'));
     }
