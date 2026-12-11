@@ -1,7 +1,7 @@
 /*M!999999\- enable the sandbox mode */ 
 -- MariaDB dump 10.19  Distrib 10.11.16-MariaDB, for Win64 (AMD64)
 --
--- Host: localhost    Database: shop
+-- Host: 127.0.0.1    Database: shop
 -- ------------------------------------------------------
 -- Server version	10.11.16-MariaDB
 
@@ -68,7 +68,7 @@ CREATE TABLE `addresses` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -80,7 +80,8 @@ LOCK TABLES `addresses` WRITE;
 INSERT INTO `addresses` VALUES
 (1,8,'Bole Subcity, House 421',69,1119,48357,NULL,NULL,'1000','+251911223344',1,'2026-11-23 11:02:39','2026-11-23 11:02:39'),
 (2,10,'addis ababa',69,1119,48357,NULL,NULL,'09437','+251936317285',0,'2026-11-23 12:42:07','2026-11-23 12:42:07'),
-(3,12,'addis ababa',69,1119,48357,NULL,NULL,'849','+251936317285',0,'2026-11-26 09:03:42','2026-11-26 09:03:42');
+(3,12,'addis ababa',69,1119,48357,NULL,NULL,'849','+251936317285',0,'2026-11-26 09:03:42','2026-11-26 09:03:42'),
+(4,9,'addis ababa',69,1119,48357,NULL,NULL,'iu3','+251936317285',0,'2026-12-04 23:14:56','2026-12-04 23:14:56');
 /*!40000 ALTER TABLE `addresses` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -636,13 +637,13 @@ INSERT INTO `business_settings` VALUES
 (67,'header_stikcy','on',NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
 (68,'footer_logo',NULL,NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
 (69,'about_us_description',NULL,NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
-(70,'contact_address','Bole, Tropical Mall, 2nd Floor, No. 217',NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
-(71,'contact_phone','+251974967171  +251936177777',NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
-(72,'contact_email','skylinkictet@gmail.com',NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
+(70,'contact_address',NULL,NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
+(71,'contact_phone',NULL,NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
+(72,'contact_email',NULL,NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
 (73,'widget_one_labels',NULL,NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
 (74,'widget_one_links',NULL,NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
 (75,'widget_one',NULL,NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
-(76,'frontend_copyright_text','© 2024 SKY LINK TECHNOLOGIES PLC. ALL RIGHTS RESERVED',NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
+(76,'frontend_copyright_text',NULL,NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
 (77,'show_social_links',NULL,NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
 (78,'facebook_link',NULL,NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
 (79,'twitter_link',NULL,NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
@@ -650,20 +651,20 @@ INSERT INTO `business_settings` VALUES
 (81,'youtube_link',NULL,NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
 (82,'linkedin_link',NULL,NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
 (83,'payment_method_images',NULL,NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
-(84,'home_slider_images','[\"90\",\"91\",\"92\",\"93\",\"94\",\"95\"]','0','2020-11-16 07:26:36','2026-12-01 10:01:07'),
-(85,'home_slider_links','[\"\\/\",\"\\/\",\"\\/\",null,null,null]','0','2020-11-16 07:26:36','2026-12-01 10:01:07'),
-(86,'home_banner1_images','[\"96\",\"93\"]','0','2020-11-16 07:26:36','2026-12-01 09:59:17'),
-(87,'home_banner1_links','[\"\\/\",\"\\/\"]','0','2020-11-16 07:26:36','2026-12-01 09:59:17'),
+(84,'home_slider_images','[\"90\",\"91\",\"92\",\"93\",\"94\",\"95\",\"89\"]','0','2020-11-16 07:26:36','2026-12-01 10:01:07'),
+(85,'home_slider_links','[\"\\/\",\"\\/\",\"\\/\",null,null,null,null]','0','2020-11-16 07:26:36','2026-12-01 10:01:07'),
+(86,'home_banner1_images','[\"96\",\"93\",\"89\"]','0','2020-11-16 07:26:36','2026-12-01 09:59:17'),
+(87,'home_banner1_links','[\"\\/\",\"\\/\",\"\\/\"]','0','2020-11-16 07:26:36','2026-12-01 09:59:17'),
 (88,'home_banner2_images','[98,99,100]','en','2020-11-16 07:26:36','2026-12-01 12:51:21'),
 (89,'home_banner2_links','[\"/\",\"/\",\"/\"]','en','2020-11-16 07:26:36','2026-12-01 12:51:21'),
 (90,'home_categories','[]',NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
 (91,'top10_categories','[]',NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
 (92,'top10_brands','[]',NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
 (93,'website_name','Kirb Gebeya',NULL,'2020-11-16 07:26:36','2026-11-26 12:41:30'),
-(94,'site_motto','AFFORDABLE ETHIOPIAN ONLINE SHOPPING',NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
+(94,'site_motto',NULL,NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
 (95,'site_icon',NULL,NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
-(96,'base_color','#00674F',NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
-(97,'base_hov_color','#FFE600',NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
+(96,'base_color','#13814C',NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
+(97,'base_hov_color','#0f6f41',NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
 (98,'meta_title',NULL,NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
 (99,'meta_description',NULL,NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
 (100,'meta_keywords',NULL,NULL,'2020-11-16 07:26:36','2020-11-16 07:26:36'),
@@ -679,8 +680,8 @@ INSERT INTO `business_settings` VALUES
 (110,'nagad','0',NULL,'2021-01-22 10:30:03','2021-01-22 10:30:03'),
 (111,'bkash','0',NULL,'2021-01-22 10:30:03','2021-01-22 10:30:03'),
 (112,'bkash_sandbox','1',NULL,'2021-01-22 10:30:03','2021-01-22 10:30:03'),
-(113,'header_menu_labels','[\"Home\",\"Affiliate\",\"Track Order\",\"Be a Seller\"]',NULL,'2021-02-16 02:43:11','2026-11-24 09:37:06'),
-(114,'header_menu_links','[\"http:\\/\\/domain.com\",\"http:\\/\\/domain.com\\/affiliate\",\"http:\\/\\/domain.com\\/track-your-order\",\"http:\\/\\/domain.com\\/shops\\/create\"]',NULL,'2021-02-16 02:43:11','2026-11-24 09:37:06'),
+(113,'header_menu_labels','[\"Home\",\"Affiliate\",\"Track Order\"]',NULL,'2021-02-16 02:43:11','2026-12-09 11:48:29'),
+(114,'header_menu_links','[\"http:\\/\\/domain.com\",\"http:\\/\\/domain.com\\/affiliate\",\"http:\\/\\/domain.com\\/track-your-order\"]',NULL,'2021-02-16 02:43:11','2026-12-09 11:48:29'),
 (115,'proxypay','1',NULL,'2021-06-20 11:25:42','2021-06-20 11:25:42'),
 (116,'proxypay_sandbox','1',NULL,'2021-06-20 11:25:42','2021-06-20 11:25:42'),
 (117,'google_map','0',NULL,'2021-07-27 15:49:39','2021-07-27 15:49:39'),
@@ -691,13 +692,13 @@ INSERT INTO `business_settings` VALUES
 (122,'item_name','eCommerce',NULL,'2022-04-17 06:57:17','2022-04-17 06:57:17'),
 (123,'aamarpay','0',NULL,'2022-04-17 06:57:17','2022-04-17 06:57:17'),
 (124,'aamarpay_sandbox','0',NULL,'2022-04-17 06:57:17','2022-04-17 06:57:17'),
-(125,'secondary_base_color','#00674F',NULL,'2023-11-19 09:45:29','2023-11-19 09:45:29'),
-(126,'secondary_base_hov_color','#FFE600',NULL,'2023-11-19 09:45:29','2023-11-19 09:45:29'),
+(125,'secondary_base_color','#13814C',NULL,'2023-11-19 09:45:29','2023-11-19 09:45:29'),
+(126,'secondary_base_hov_color','#0f6f41',NULL,'2023-11-19 09:45:29','2023-11-19 09:45:29'),
 (127,'header_nav_menu_text','light',NULL,'2023-11-19 09:45:29','2023-11-19 09:45:29'),
 (128,'homepage_select','classic',NULL,'2023-11-19 09:45:29','2023-11-19 09:45:29'),
 (129,'todays_deal_section_bg','0',NULL,'2023-11-19 09:45:29','2023-11-19 09:45:29'),
 (130,'todays_deal_section_bg_color','#3d4666',NULL,'2023-11-19 09:45:29','2023-11-19 09:45:29'),
-(131,'flash_deal_bg_color','#00674F',NULL,'2023-11-19 09:45:29','2023-11-19 09:45:29'),
+(131,'flash_deal_bg_color','#13814C',NULL,'2023-11-19 09:45:29','2023-11-19 09:45:29'),
 (132,'flash_deal_bg_full_width','0',NULL,'2023-11-19 09:45:29','2023-11-19 09:45:29'),
 (133,'flash_deal_banner_menu_text','light',NULL,'2023-11-19 09:45:29','2023-11-19 09:45:29'),
 (134,'todays_deal_banner_text_color','light',NULL,'2023-11-19 09:45:29','2023-11-19 09:45:29'),
@@ -864,7 +865,7 @@ CREATE TABLE `carts` (
   `created_at` timestamp NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=27 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=41 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -873,10 +874,6 @@ CREATE TABLE `carts` (
 
 LOCK TABLES `carts` WRITE;
 /*!40000 ALTER TABLE `carts` DISABLE KEYS */;
-INSERT INTO `carts` VALUES
-(12,9,9,NULL,0,25,NULL,1200.00,0.00,0.00,'',NULL,NULL,0.00,NULL,NULL,0,1,'2026-11-23 17:28:43','2026-11-23 17:28:43'),
-(15,9,9,NULL,0,1,NULL,9999.00,0.00,0.00,'',NULL,NULL,0.00,NULL,NULL,0,1,'2026-11-23 17:30:43','2026-11-23 17:30:43'),
-(26,9,8,NULL,0,2,NULL,10.00,0.00,0.00,'',NULL,NULL,0.00,NULL,NULL,0,1,'2026-12-01 10:35:50','2026-12-01 10:35:50');
 /*!40000 ALTER TABLE `carts` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -49158,7 +49155,7 @@ CREATE TABLE `combined_orders` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=53 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=61 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -49183,7 +49180,11 @@ INSERT INTO `combined_orders` VALUES
 (13,12,'{\"name\":\"yasin ahmed\",\"email\":\"yasin@gmail.com\",\"address\":\"addis ababa\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"849\",\"phone\":\"+251936317285\"}',10.00,'2026-11-26 09:35:57','2026-11-26 09:35:58'),
 (50,8,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"1000\",\"phone\":\"+251911223344\"}',10.00,'2026-11-26 09:46:21','2026-11-26 09:46:21'),
 (51,12,'{\"name\":\"yasin ahmed\",\"email\":\"yasin@gmail.com\",\"address\":\"addis ababa\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"849\",\"phone\":\"+251936317285\"}',10.00,'2026-11-26 09:48:58','2026-11-26 09:49:00'),
-(52,8,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"1000\",\"phone\":\"+251911223344\"}',10450.00,'2026-12-01 10:32:16','2026-12-01 10:32:17');
+(52,8,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"1000\",\"phone\":\"+251911223344\"}',10450.00,'2026-12-01 10:32:16','2026-12-01 10:32:17'),
+(53,8,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"1000\",\"phone\":\"+251911223344\"}',1210.00,'2026-12-04 23:08:08','2026-12-04 23:08:08'),
+(54,9,'{\"name\":\"Admin\",\"email\":\"admin@example.com\",\"address\":\"addis ababa\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"iu3\",\"phone\":\"+251936317285\"}',11199.00,'2026-12-04 23:15:22','2026-12-04 23:15:23'),
+(55,8,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"1000\",\"phone\":\"+251911223344\"}',10.00,'2026-12-04 23:18:32','2026-12-04 23:18:32'),
+(56,8,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"1000\",\"phone\":\"+251911223344\"}',320560.00,'2026-12-09 10:51:47','2026-12-09 10:51:47');
 /*!40000 ALTER TABLE `combined_orders` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -49204,7 +49205,7 @@ CREATE TABLE `commission_histories` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -49607,32 +49608,32 @@ CREATE TABLE `currencies` (
 LOCK TABLES `currencies` WRITE;
 /*!40000 ALTER TABLE `currencies` DISABLE KEYS */;
 INSERT INTO `currencies` VALUES
-(1,'U.S. Dollar','$',1.00000,1,'USD','2018-10-09 11:35:08','2026-11-26 12:41:30'),
-(2,'Australian Dollar','$',1.28000,1,'AUD','2018-10-09 11:35:08','2026-11-26 12:41:30'),
-(5,'Brazilian Real','R$',3.25000,1,'BRL','2018-10-09 11:35:08','2026-11-26 12:41:30'),
-(6,'Canadian Dollar','$',1.27000,1,'CAD','2018-10-09 11:35:08','2026-11-26 12:41:30'),
-(7,'Czech Koruna','Kč',20.65000,1,'CZK','2018-10-09 11:35:08','2026-11-26 12:41:30'),
-(8,'Danish Krone','kr',6.05000,1,'DKK','2018-10-09 11:35:08','2026-11-26 12:41:30'),
-(9,'Euro','€',0.85000,1,'EUR','2018-10-09 11:35:08','2026-11-26 12:41:30'),
-(10,'Hong Kong Dollar','$',7.83000,1,'HKD','2018-10-09 11:35:08','2026-11-26 12:41:30'),
-(11,'Hungarian Forint','Ft',255.24000,1,'HUF','2018-10-09 11:35:08','2026-11-26 12:41:30'),
-(12,'Israeli New Sheqel','₪',3.48000,1,'ILS','2018-10-09 11:35:08','2026-11-26 12:41:30'),
-(13,'Japanese Yen','¥',107.12000,1,'JPY','2018-10-09 11:35:08','2026-11-26 12:41:30'),
-(14,'Malaysian Ringgit','RM',3.91000,1,'MYR','2018-10-09 11:35:08','2026-11-26 12:41:30'),
-(15,'Mexican Peso','$',18.72000,1,'MXN','2018-10-09 11:35:08','2026-11-26 12:41:30'),
-(16,'Norwegian Krone','kr',7.83000,1,'NOK','2018-10-09 11:35:08','2026-11-26 12:41:30'),
-(17,'New Zealand Dollar','$',1.38000,1,'NZD','2018-10-09 11:35:08','2026-11-26 12:41:30'),
-(18,'Philippine Peso','₱',52.26000,1,'PHP','2018-10-09 11:35:08','2026-11-26 12:41:30'),
-(19,'Polish Zloty','zł',3.39000,1,'PLN','2018-10-09 11:35:08','2026-11-26 12:41:30'),
-(20,'Pound Sterling','£',0.72000,1,'GBP','2018-10-09 11:35:08','2026-11-26 12:41:30'),
-(21,'Russian Ruble','руб',55.93000,1,'RUB','2018-10-09 11:35:08','2026-11-26 12:41:30'),
-(22,'Singapore Dollar','$',1.32000,1,'SGD','2018-10-09 11:35:08','2026-11-26 12:41:30'),
-(23,'Swedish Krona','kr',8.19000,1,'SEK','2018-10-09 11:35:08','2026-11-26 12:41:30'),
-(24,'Swiss Franc','CHF',0.94000,1,'CHF','2018-10-09 11:35:08','2026-11-26 12:41:30'),
-(26,'Thai Baht','฿',31.39000,1,'THB','2018-10-09 11:35:08','2026-11-26 12:41:30'),
-(27,'Taka','৳',84.00000,1,'BDT','2018-10-09 11:35:08','2026-11-26 12:41:30'),
-(28,'Indian Rupee','Rs',68.45000,1,'Rupee','2019-07-07 10:33:46','2026-11-26 12:41:30'),
-(29,'Ethiopian Birr','ETB',1.00000,1,'ETB','2026-11-26 12:41:30','2026-11-26 12:41:30');
+(1,'U.S. Dollar','$',1.00000,1,'USD','2018-10-09 11:35:08','2026-12-09 12:43:15'),
+(2,'Australian Dollar','$',1.28000,0,'AUD','2018-10-09 11:35:08','2026-11-26 12:41:30'),
+(5,'Brazilian Real','R$',3.25000,0,'BRL','2018-10-09 11:35:08','2026-11-26 12:41:30'),
+(6,'Canadian Dollar','$',1.27000,0,'CAD','2018-10-09 11:35:08','2026-11-26 12:41:30'),
+(7,'Czech Koruna','Kč',20.65000,0,'CZK','2018-10-09 11:35:08','2026-11-26 12:41:30'),
+(8,'Danish Krone','kr',6.05000,0,'DKK','2018-10-09 11:35:08','2026-11-26 12:41:30'),
+(9,'Euro','€',0.85000,0,'EUR','2018-10-09 11:35:08','2026-11-26 12:41:30'),
+(10,'Hong Kong Dollar','$',7.83000,0,'HKD','2018-10-09 11:35:08','2026-11-26 12:41:30'),
+(11,'Hungarian Forint','Ft',255.24000,0,'HUF','2018-10-09 11:35:08','2026-11-26 12:41:30'),
+(12,'Israeli New Sheqel','₪',3.48000,0,'ILS','2018-10-09 11:35:08','2026-11-26 12:41:30'),
+(13,'Japanese Yen','¥',107.12000,0,'JPY','2018-10-09 11:35:08','2026-11-26 12:41:30'),
+(14,'Malaysian Ringgit','RM',3.91000,0,'MYR','2018-10-09 11:35:08','2026-11-26 12:41:30'),
+(15,'Mexican Peso','$',18.72000,0,'MXN','2018-10-09 11:35:08','2026-11-26 12:41:30'),
+(16,'Norwegian Krone','kr',7.83000,0,'NOK','2018-10-09 11:35:08','2026-11-26 12:41:30'),
+(17,'New Zealand Dollar','$',1.38000,0,'NZD','2018-10-09 11:35:08','2026-11-26 12:41:30'),
+(18,'Philippine Peso','₱',52.26000,0,'PHP','2018-10-09 11:35:08','2026-11-26 12:41:30'),
+(19,'Polish Zloty','zł',3.39000,0,'PLN','2018-10-09 11:35:08','2026-11-26 12:41:30'),
+(20,'Pound Sterling','£',0.72000,0,'GBP','2018-10-09 11:35:08','2026-11-26 12:41:30'),
+(21,'Russian Ruble','руб',55.93000,0,'RUB','2018-10-09 11:35:08','2026-11-26 12:41:30'),
+(22,'Singapore Dollar','$',1.32000,0,'SGD','2018-10-09 11:35:08','2026-11-26 12:41:30'),
+(23,'Swedish Krona','kr',8.19000,0,'SEK','2018-10-09 11:35:08','2026-11-26 12:41:30'),
+(24,'Swiss Franc','CHF',0.94000,0,'CHF','2018-10-09 11:35:08','2026-11-26 12:41:30'),
+(26,'Thai Baht','฿',31.39000,0,'THB','2018-10-09 11:35:08','2026-11-26 12:41:30'),
+(27,'Taka','৳',84.00000,0,'BDT','2018-10-09 11:35:08','2026-11-26 12:41:30'),
+(28,'Indian Rupee','Rs',68.45000,0,'Rupee','2019-07-07 10:33:46','2026-11-26 12:41:30'),
+(29,'Ethiopian Birr','ETB',162.00000,1,'ETB','2026-11-26 12:41:30','2026-12-09 12:43:15');
 /*!40000 ALTER TABLE `currencies` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -49665,7 +49666,7 @@ CREATE TABLE `custom_alerts` (
 LOCK TABLES `custom_alerts` WRITE;
 /*!40000 ALTER TABLE `custom_alerts` DISABLE KEYS */;
 INSERT INTO `custom_alerts` VALUES
-(1,1,'small',NULL,'#','<p>We use cookie for better user experience, check our policy <a href=\"/privacy-policy\">here</a>&nbsp;</p>','dark','#ffffff','2024-03-26 20:02:20','2024-03-27 17:21:29');
+(1,1,'small',NULL,'#','<p>We use cookie for better user experience, check our policy <a href=\"https://demo.activeitzone.com/ecommerce/privacypolicy\">here</a>&nbsp;</p>','dark','#ffffff','2024-03-26 20:02:20','2024-03-27 17:21:29');
 /*!40000 ALTER TABLE `custom_alerts` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -49831,6 +49832,35 @@ CREATE TABLE `customer_products` (
 LOCK TABLES `customer_products` WRITE;
 /*!40000 ALTER TABLE `customer_products` DISABLE KEYS */;
 /*!40000 ALTER TABLE `customer_products` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `delivery_boys`
+--
+
+DROP TABLE IF EXISTS `delivery_boys`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `delivery_boys` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL,
+  `total_collection` double(20,2) DEFAULT 0.00,
+  `total_earning` double(20,2) DEFAULT 0.00,
+  `monthly_salary` double(20,2) DEFAULT NULL,
+  `order_commission` double(20,2) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `delivery_boys`
+--
+
+LOCK TABLES `delivery_boys` WRITE;
+/*!40000 ALTER TABLE `delivery_boys` DISABLE KEYS */;
+/*!40000 ALTER TABLE `delivery_boys` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -50078,7 +50108,7 @@ CREATE TABLE `languages` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -50089,8 +50119,8 @@ LOCK TABLES `languages` WRITE;
 /*!40000 ALTER TABLE `languages` DISABLE KEYS */;
 INSERT INTO `languages` VALUES
 (1,'English','en','en',0,1,'2019-01-20 12:13:20','2019-01-20 12:13:20'),
-(3,'Bangla','bd','bn',0,1,'2019-02-17 06:35:37','2019-02-18 06:49:51'),
-(4,'Arabic','sa','ar',1,1,'2019-04-28 18:34:12','2019-04-28 18:34:12');
+(4,'Arabic','sa','ar',1,1,'2019-04-28 18:34:12','2019-04-28 18:34:12'),
+(5,'አማርኛ','et','am',0,1,'2026-12-09 12:14:56','2026-12-09 12:14:56');
 /*!40000 ALTER TABLE `languages` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -50108,7 +50138,7 @@ CREATE TABLE `last_viewed_products` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -50121,7 +50151,12 @@ INSERT INTO `last_viewed_products` VALUES
 (1,10,22,'2026-11-23 10:28:21','2026-11-23 10:28:22'),
 (2,10,4,'2026-11-23 10:48:49','2026-11-23 10:48:49'),
 (3,12,2,'2026-11-26 09:48:11','2026-11-26 09:48:11'),
-(4,8,29,'2026-12-01 11:11:13','2026-12-01 11:11:13');
+(4,8,29,'2026-12-01 11:11:13','2026-12-09 11:04:44'),
+(5,8,22,'2026-12-04 23:19:53','2026-12-04 23:19:53'),
+(6,8,16,'2026-12-09 09:21:17','2026-12-09 09:21:17'),
+(7,8,2,'2026-12-09 10:32:57','2026-12-09 10:51:02'),
+(8,8,27,'2026-12-09 10:35:40','2026-12-09 10:53:54'),
+(9,8,32,'2026-12-09 10:48:49','2026-12-09 10:57:29');
 /*!40000 ALTER TABLE `last_viewed_products` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -50189,7 +50224,7 @@ CREATE TABLE `migrations` (
   `migration` varchar(191) NOT NULL,
   `batch` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -50201,7 +50236,8 @@ LOCK TABLES `migrations` WRITE;
 INSERT INTO `migrations` VALUES
 (1,'2014_10_12_000000_create_users_table',1),
 (2,'2014_10_12_100000_create_password_resets_table',1),
-(3,'2026_11_23_201000_create_halal_products_categories',2);
+(3,'2026_11_23_201000_create_halal_products_categories',2),
+(4,'2019_10_13_000000_create_social_credentials_table',3);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -50288,15 +50324,25 @@ CREATE TABLE `notifications` (
 LOCK TABLES `notifications` WRITE;
 /*!40000 ALTER TABLE `notifications` DISABLE KEYS */;
 INSERT INTO `notifications` VALUES
+('016826c8-6092-4a83-9c25-ff056f498890','App\\Notifications\\OrderNotification','App\\Models\\User',9,'{\"order_id\":55,\"order_code\":\"20261205-021832-E52D3240\",\"user_id\":8,\"seller_id\":9,\"status\":\"placed\"}',NULL,'2026-12-04 23:19:15','2026-12-04 23:19:15'),
+('044c8a9c-16aa-41ba-b78a-c4f421e1de57','App\\Notifications\\OrderNotification','App\\Models\\User',8,'{\"order_id\":56,\"order_code\":\"20261209-135147-26F15901\",\"user_id\":8,\"seller_id\":9,\"status\":\"placed\"}',NULL,'2026-12-09 10:52:44','2026-12-09 10:52:44'),
+('1df60587-5df5-4d7b-9fde-57ab20f18374','App\\Notifications\\OrderNotification','App\\Models\\User',9,'{\"order_id\":55,\"order_code\":\"20261205-021832-E52D3240\",\"user_id\":8,\"seller_id\":9,\"status\":\"confirmed\"}',NULL,'2026-12-04 23:21:35','2026-12-04 23:21:35'),
+('29d3f768-37bb-4ff5-8c6b-b3fca7c72d55','App\\Notifications\\OrderNotification','App\\Models\\User',9,'{\"order_id\":53,\"order_code\":\"20261205-020808-34BB0B4D\",\"user_id\":8,\"seller_id\":9,\"status\":\"delivered\"}',NULL,'2026-12-04 23:13:24','2026-12-04 23:13:24'),
 ('38c1edf8-b320-463f-9d13-9f5fd6adc47a','App\\Notifications\\OrderNotification','App\\Models\\User',8,'{\"order_id\":5,\"order_code\":\"20261123-14233478\",\"user_id\":8,\"seller_id\":9,\"status\":\"placed\"}',NULL,'2026-11-23 11:23:35','2026-11-23 11:23:35'),
+('4629b686-87ae-4e2b-aa29-133fa8149be0','App\\Notifications\\OrderNotification','App\\Models\\User',8,'{\"order_id\":53,\"order_code\":\"20261205-020808-34BB0B4D\",\"user_id\":8,\"seller_id\":9,\"status\":\"paid\"}',NULL,'2026-12-04 23:13:31','2026-12-04 23:13:31'),
+('4eaf055d-83d7-43a5-8975-759e475356a9','App\\Notifications\\OrderNotification','App\\Models\\User',9,'{\"order_id\":56,\"order_code\":\"20261209-135147-26F15901\",\"user_id\":8,\"seller_id\":9,\"status\":\"placed\"}',NULL,'2026-12-09 10:52:44','2026-12-09 10:52:44'),
 ('6cc77297-9286-4e01-9945-f627a8e0b24f','App\\Notifications\\OrderNotification','App\\Models\\User',8,'{\"order_id\":3,\"order_code\":\"20261123-14091112\",\"user_id\":8,\"seller_id\":9,\"status\":\"placed\"}',NULL,'2026-11-23 11:09:21','2026-11-23 11:09:21'),
 ('88beb569-f348-42ce-a7e5-3422be0ad5e8','App\\Notifications\\OrderNotification','App\\Models\\User',9,'{\"order_id\":51,\"order_code\":\"20261126-12485824\",\"user_id\":12,\"seller_id\":9,\"status\":\"placed\"}',NULL,'2026-11-26 09:51:31','2026-11-26 09:51:31'),
 ('8a970ea7-6492-4694-8396-f0fc72e36cf5','App\\Notifications\\OrderNotification','App\\Models\\User',9,'{\"order_id\":4,\"order_code\":\"20261123-14123158\",\"user_id\":8,\"seller_id\":9,\"status\":\"placed\"}',NULL,'2026-11-23 11:12:32','2026-11-23 11:12:32'),
+('8e3ffbd8-8247-4979-8cb1-96c2a6dfdd8a','App\\Notifications\\OrderNotification','App\\Models\\User',8,'{\"order_id\":55,\"order_code\":\"20261205-021832-E52D3240\",\"user_id\":8,\"seller_id\":9,\"status\":\"placed\"}',NULL,'2026-12-04 23:19:15','2026-12-04 23:19:15'),
+('920f5c0d-e45a-40e1-be09-d827453ad476','App\\Notifications\\OrderNotification','App\\Models\\User',8,'{\"order_id\":53,\"order_code\":\"20261205-020808-34BB0B4D\",\"user_id\":8,\"seller_id\":9,\"status\":\"delivered\"}',NULL,'2026-12-04 23:13:24','2026-12-04 23:13:24'),
 ('93e66810-0de4-44ee-bf84-35507c56c99a','App\\Notifications\\OrderNotification','App\\Models\\User',9,'{\"order_id\":3,\"order_code\":\"20261123-14091112\",\"user_id\":8,\"seller_id\":9,\"status\":\"placed\"}',NULL,'2026-11-23 11:09:21','2026-11-23 11:09:21'),
+('bd1b6272-a42a-4d30-8a39-ef935b30c853','App\\Notifications\\OrderNotification','App\\Models\\User',8,'{\"order_id\":55,\"order_code\":\"20261205-021832-E52D3240\",\"user_id\":8,\"seller_id\":9,\"status\":\"confirmed\"}',NULL,'2026-12-04 23:21:35','2026-12-04 23:21:35'),
 ('bec59183-b6a4-4ee9-9023-0d95c26cdc2e','App\\Notifications\\OrderNotification','App\\Models\\User',9,'{\"order_id\":5,\"order_code\":\"20261123-14233478\",\"user_id\":8,\"seller_id\":9,\"status\":\"placed\"}',NULL,'2026-11-23 11:23:35','2026-11-23 11:23:35'),
 ('c4123f1c-7103-41c4-af9c-c6473326feea','App\\Notifications\\OrderNotification','App\\Models\\User',8,'{\"order_id\":52,\"order_code\":\"20261201-13321637\",\"user_id\":8,\"seller_id\":9,\"status\":\"placed\"}',NULL,'2026-12-01 10:34:09','2026-12-01 10:34:09'),
 ('d2d3b0ff-b151-4da5-ab5c-0ec835ddb50a','App\\Notifications\\OrderNotification','App\\Models\\User',12,'{\"order_id\":51,\"order_code\":\"20261126-12485824\",\"user_id\":12,\"seller_id\":9,\"status\":\"placed\"}',NULL,'2026-11-26 09:51:31','2026-11-26 09:51:31'),
 ('d3a2e81f-d778-455b-b91d-22aa4bf95a7e','App\\Notifications\\OrderNotification','App\\Models\\User',9,'{\"order_id\":52,\"order_code\":\"20261201-13321637\",\"user_id\":8,\"seller_id\":9,\"status\":\"placed\"}',NULL,'2026-12-01 10:34:09','2026-12-01 10:34:09'),
+('ec8eaac1-8e2c-4efe-81ee-e7819d2e7ded','App\\Notifications\\OrderNotification','App\\Models\\User',9,'{\"order_id\":53,\"order_code\":\"20261205-020808-34BB0B4D\",\"user_id\":8,\"seller_id\":9,\"status\":\"paid\"}',NULL,'2026-12-04 23:13:31','2026-12-04 23:13:31'),
 ('f70048fc-475f-4b67-88a3-3b38aeb13272','App\\Notifications\\OrderNotification','App\\Models\\User',8,'{\"order_id\":4,\"order_code\":\"20261123-14123158\",\"user_id\":8,\"seller_id\":9,\"status\":\"placed\"}',NULL,'2026-11-23 11:12:32','2026-11-23 11:12:32');
 /*!40000 ALTER TABLE `notifications` ENABLE KEYS */;
 UNLOCK TABLES;
@@ -50327,7 +50373,7 @@ CREATE TABLE `order_details` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=18 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=31 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -50353,7 +50399,15 @@ INSERT INTO `order_details` VALUES
 (14,13,9,2,NULL,10.00,0.00,0.00,1,'unpaid','pending','home_delivery',NULL,NULL,0.00,'2026-11-26 09:35:57','2026-11-26 09:35:57'),
 (15,50,9,2,NULL,10.00,0.00,0.00,1,'unpaid','pending','home_delivery',NULL,NULL,0.00,'2026-11-26 09:46:21','2026-11-26 09:46:21'),
 (16,51,9,2,NULL,10.00,0.00,0.00,1,'unpaid','pending','home_delivery',NULL,NULL,0.00,'2026-11-26 09:48:59','2026-11-26 09:48:59'),
-(17,52,9,32,NULL,10450.00,0.00,0.00,19,'paid','pending','home_delivery',NULL,NULL,0.00,'2026-12-01 10:32:16','2026-12-01 10:34:14');
+(17,52,9,32,NULL,10450.00,0.00,0.00,19,'paid','pending','home_delivery',NULL,NULL,0.00,'2026-12-01 10:32:16','2026-12-01 10:34:14'),
+(18,53,9,2,NULL,10.00,0.00,0.00,1,'paid','delivered','home_delivery',NULL,NULL,0.00,'2026-12-04 23:08:08','2026-12-04 23:13:31'),
+(19,53,9,30,NULL,1200.00,0.00,0.00,1,'paid','delivered','home_delivery',NULL,NULL,0.00,'2026-12-04 23:08:08','2026-12-04 23:13:31'),
+(20,54,9,1,NULL,9999.00,0.00,0.00,1,'unpaid','pending','home_delivery',NULL,NULL,0.00,'2026-12-04 23:15:23','2026-12-04 23:15:23'),
+(21,54,9,25,NULL,1200.00,0.00,0.00,1,'unpaid','pending','home_delivery',NULL,NULL,0.00,'2026-12-04 23:15:23','2026-12-04 23:15:23'),
+(22,55,9,2,NULL,10.00,0.00,0.00,1,'paid','confirmed','home_delivery',NULL,NULL,0.00,'2026-12-04 23:18:32','2026-12-04 23:21:35'),
+(23,56,9,2,NULL,10.00,0.00,0.00,1,'paid','pending','home_delivery',NULL,NULL,0.00,'2026-12-09 10:51:47','2026-12-09 10:52:26'),
+(24,56,9,22,NULL,320000.00,0.00,0.00,1,'paid','pending','home_delivery',NULL,NULL,0.00,'2026-12-09 10:51:47','2026-12-09 10:52:26'),
+(25,56,9,32,NULL,550.00,0.00,0.00,1,'paid','pending','home_delivery',NULL,NULL,0.00,'2026-12-09 10:51:47','2026-12-09 10:52:26');
 /*!40000 ALTER TABLE `order_details` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -50380,6 +50434,7 @@ CREATE TABLE `orders` (
   `payment_type` varchar(20) DEFAULT NULL,
   `payment_status` varchar(20) DEFAULT 'unpaid',
   `payment_details` longtext DEFAULT NULL,
+  `tx_ref` varchar(191) DEFAULT NULL,
   `grand_total` double(20,2) DEFAULT NULL,
   `coupon_discount` double(20,2) NOT NULL DEFAULT 0.00,
   `code` mediumtext DEFAULT NULL,
@@ -50393,7 +50448,7 @@ CREATE TABLE `orders` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=53 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=62 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -50403,22 +50458,26 @@ CREATE TABLE `orders` (
 LOCK TABLES `orders` WRITE;
 /*!40000 ALTER TABLE `orders` DISABLE KEYS */;
 INSERT INTO `orders` VALUES
-(1,1,8,NULL,9,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Afghanistan\",\"state\":\"Andaman and Nicobar Islands\",\"city\":\"Sed ea dolore offici\",\"postal_code\":\"1000\",\"phone\":\"+251911223344\"}','Please call upon arrival at Bole Road.','home_delivery','web',0,NULL,'pending','cash_on_delivery','unpaid',NULL,4800.00,0.00,'20261123-14024041',NULL,1795442560,0,0,0,0,0,'2026-11-23 11:02:40','2026-11-23 11:02:40'),
-(2,2,8,NULL,9,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Afghanistan\",\"state\":\"Andaman and Nicobar Islands\",\"city\":\"Sed ea dolore offici\",\"postal_code\":\"1000\",\"phone\":\"+251911223344\"}','Please call upon arrival at Bole Road.','home_delivery','web',0,NULL,'pending','cash_on_delivery','unpaid',NULL,4800.00,0.00,'20261123-14043343',NULL,1795442673,0,0,0,0,0,'2026-11-23 11:04:33','2026-11-23 11:04:35'),
-(3,3,8,NULL,9,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Afghanistan\",\"state\":\"Andaman and Nicobar Islands\",\"city\":\"Sed ea dolore offici\",\"postal_code\":\"1000\",\"phone\":\"+251911223344\"}','Please call upon arrival at Bole Road.','home_delivery','web',0,NULL,'pending','cash_on_delivery','unpaid',NULL,4800.00,0.00,'20261123-14091112',NULL,1795442951,0,0,0,0,1,'2026-11-23 11:09:11','2026-11-23 11:09:22'),
-(4,4,8,NULL,9,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Afghanistan\",\"state\":\"Andaman and Nicobar Islands\",\"city\":\"Sed ea dolore offici\",\"postal_code\":\"1000\",\"phone\":\"+251911223344\"}','Please call upon arrival at Bole Road.','home_delivery','web',0,NULL,'pending','cash_on_delivery','unpaid',NULL,4800.00,0.00,'20261123-14123158',NULL,1795443151,0,0,0,0,1,'2026-11-23 11:12:31','2026-11-23 11:12:32'),
-(5,5,8,NULL,9,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Afghanistan\",\"state\":\"Andaman and Nicobar Islands\",\"city\":\"Sed ea dolore offici\",\"postal_code\":\"1000\",\"phone\":\"+251911223344\"}','Please call upon arrival at Bole Road.','home_delivery','web',0,NULL,'pending','cash_on_delivery','unpaid',NULL,4800.00,0.00,'20261123-14233478',NULL,1795443814,0,0,0,0,1,'2026-11-23 11:23:34','2026-11-23 11:23:35'),
-(6,6,10,NULL,9,'{\"name\":\"Yasin wake\",\"email\":\"yasingemal960@gmail.com\",\"address\":\"addis ababa\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"09437\",\"phone\":\"+251936317285\"}','thanks','home_delivery','web',0,NULL,'pending','iyzico','unpaid',NULL,320020.00,0.00,'20261123-15430567',NULL,1795448585,0,0,0,0,0,'2026-11-23 12:43:05','2026-11-23 12:43:07'),
-(7,7,8,NULL,9,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Ethiopia\",\"state\":\"Addis Ababa\",\"city\":\"Bole\",\"phone\":\"+251911223344\"}',NULL,'home_delivery','web',0,NULL,'confirmed','cash_on_delivery','unpaid',NULL,950.00,0.00,'20261123-20284282',NULL,1795465722,0,1,1,0,0,'2026-11-23 17:28:42','2026-11-23 17:28:42'),
-(8,8,8,NULL,9,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Ethiopia\",\"state\":\"Addis Ababa\",\"city\":\"Bole\",\"phone\":\"+251911223344\"}',NULL,'home_delivery','web',0,NULL,'confirmed','cash_on_delivery','unpaid',NULL,950.00,0.00,'20261123-20304178',NULL,1795465841,0,1,1,0,0,'2026-11-23 17:30:41','2026-11-23 17:30:42'),
-(9,9,8,NULL,9,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Ethiopia\",\"state\":\"Addis Ababa\",\"city\":\"Bole\",\"phone\":\"+251911223344\"}',NULL,'home_delivery','web',0,NULL,'confirmed','cash_on_delivery','unpaid',NULL,950.00,0.00,'20261123-20335119',NULL,1795466031,0,1,1,0,0,'2026-11-23 17:33:51','2026-11-23 17:33:52'),
-(10,10,12,NULL,9,'{\"name\":\"yasin ahmed\",\"email\":\"yasin@gmail.com\",\"address\":\"addis ababa\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"849\",\"phone\":\"+251936317285\"}','there is no additional info.','home_delivery','web',0,NULL,'pending','chapa','unpaid',NULL,10.00,0.00,'20261126-12044067',NULL,1795694680,0,0,0,0,0,'2026-11-26 09:04:40','2026-11-26 09:04:40'),
-(11,11,8,NULL,9,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"1000\",\"phone\":\"+251911223344\"}',NULL,'home_delivery','web',0,NULL,'pending','chapa','unpaid',NULL,10.00,0.00,'20261126-12295394',NULL,1795696193,0,0,0,0,0,'2026-11-26 09:29:53','2026-11-26 09:29:53'),
-(12,12,8,NULL,9,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"1000\",\"phone\":\"+251911223344\"}',NULL,'home_delivery','web',0,NULL,'pending','chapa','unpaid','{\"tx_ref\":\"kirbgebeya-12-ea9bab78-a902-4bf7-9991-ce66cd9a7db2\",\"payment_method\":\"chapa\"}',10.00,0.00,'20261126-12303994',NULL,1795696239,0,0,0,0,0,'2026-11-26 09:30:39','2026-11-26 09:30:40'),
-(13,13,12,NULL,9,'{\"name\":\"yasin ahmed\",\"email\":\"yasin@gmail.com\",\"address\":\"addis ababa\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"849\",\"phone\":\"+251936317285\"}',NULL,'home_delivery','web',0,NULL,'pending','chapa','unpaid','{\"tx_ref\":\"kirbgebeya-13-5406eb21-e5fd-4e2e-b327-2d4850039126\",\"payment_method\":\"chapa\"}',10.00,0.00,'20261126-12355776',NULL,1795696557,0,0,0,0,0,'2026-11-26 09:35:57','2026-11-26 09:35:59'),
-(50,50,8,NULL,9,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"1000\",\"phone\":\"+251911223344\"}',NULL,'home_delivery','web',0,NULL,'pending','chapa','unpaid','{\"payment_method\":\"chapa\",\"tx_ref\":\"kirbgebeya-50-61f62e4f-f8dc-43c1-8486-4322a14718d8\",\"tx_refs\":[\"kirbgebeya-50-61f62e4f-f8dc-43c1-8486-4322a14718d8\"],\"amount\":\"10.00\",\"currency\":\"ETB\"}',10.00,0.00,'20261126-12462110',NULL,1795697181,0,0,0,0,0,'2026-11-26 09:46:21','2026-11-26 09:46:22'),
-(51,51,12,NULL,9,'{\"name\":\"yasin ahmed\",\"email\":\"yasin@gmail.com\",\"address\":\"addis ababa\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"849\",\"phone\":\"+251936317285\"}',NULL,'home_delivery','web',0,NULL,'pending','chapa','unpaid','{\"payment_method\":\"chapa\",\"tx_ref\":\"kirbgebeya-51-1e4aa65e-0823-45cc-a564-668054591c3d\",\"tx_refs\":[\"kirbgebeya-51-1e4aa65e-0823-45cc-a564-668054591c3d\"],\"amount\":\"10.00\",\"currency\":\"ETB\"}',10.00,0.00,'20261126-12485824',NULL,1795697338,0,0,0,0,1,'2026-11-26 09:48:58','2026-11-26 09:51:31'),
-(52,52,8,NULL,9,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"1000\",\"phone\":\"+251911223344\"}',NULL,'home_delivery','web',0,NULL,'pending','chapa','paid','{\"payment_method\":\"chapa\",\"tx_ref\":\"kirbgebeya-52-72a24eab-2d6b-441b-99fd-cfa250e06712\",\"tx_refs\":[\"kirbgebeya-52-72a24eab-2d6b-441b-99fd-cfa250e06712\"],\"reference\":\"APUQUZnknTLoF\",\"amount\":10450,\"currency\":\"ETB\",\"method\":\"test\",\"mode\":\"test\",\"verified_at\":\"2026-12-01 13:34:14\",\"verified_via\":\"callback\"}',10450.00,0.00,'20261201-13321637',NULL,1796131936,0,0,0,1,1,'2026-12-01 10:32:16','2026-12-01 10:34:14');
+(1,1,8,NULL,9,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Afghanistan\",\"state\":\"Andaman and Nicobar Islands\",\"city\":\"Sed ea dolore offici\",\"postal_code\":\"1000\",\"phone\":\"+251911223344\"}','Please call upon arrival at Bole Road.','home_delivery','web',0,NULL,'pending','cash_on_delivery','unpaid',NULL,NULL,4800.00,0.00,'20261123-14024041',NULL,1795442560,0,0,0,0,0,'2026-11-23 11:02:40','2026-11-23 11:02:40'),
+(2,2,8,NULL,9,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Afghanistan\",\"state\":\"Andaman and Nicobar Islands\",\"city\":\"Sed ea dolore offici\",\"postal_code\":\"1000\",\"phone\":\"+251911223344\"}','Please call upon arrival at Bole Road.','home_delivery','web',0,NULL,'pending','cash_on_delivery','unpaid',NULL,NULL,4800.00,0.00,'20261123-14043343',NULL,1795442673,0,0,0,0,0,'2026-11-23 11:04:33','2026-11-23 11:04:35'),
+(3,3,8,NULL,9,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Afghanistan\",\"state\":\"Andaman and Nicobar Islands\",\"city\":\"Sed ea dolore offici\",\"postal_code\":\"1000\",\"phone\":\"+251911223344\"}','Please call upon arrival at Bole Road.','home_delivery','web',0,NULL,'pending','cash_on_delivery','unpaid',NULL,NULL,4800.00,0.00,'20261123-14091112',NULL,1795442951,0,0,0,0,1,'2026-11-23 11:09:11','2026-11-23 11:09:22'),
+(4,4,8,NULL,9,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Afghanistan\",\"state\":\"Andaman and Nicobar Islands\",\"city\":\"Sed ea dolore offici\",\"postal_code\":\"1000\",\"phone\":\"+251911223344\"}','Please call upon arrival at Bole Road.','home_delivery','web',0,NULL,'pending','cash_on_delivery','unpaid',NULL,NULL,4800.00,0.00,'20261123-14123158',NULL,1795443151,0,0,0,0,1,'2026-11-23 11:12:31','2026-11-23 11:12:32'),
+(5,5,8,NULL,9,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Afghanistan\",\"state\":\"Andaman and Nicobar Islands\",\"city\":\"Sed ea dolore offici\",\"postal_code\":\"1000\",\"phone\":\"+251911223344\"}','Please call upon arrival at Bole Road.','home_delivery','web',0,NULL,'pending','cash_on_delivery','unpaid',NULL,NULL,4800.00,0.00,'20261123-14233478',NULL,1795443814,0,0,0,0,1,'2026-11-23 11:23:34','2026-11-23 11:23:35'),
+(6,6,10,NULL,9,'{\"name\":\"Yasin wake\",\"email\":\"yasingemal960@gmail.com\",\"address\":\"addis ababa\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"09437\",\"phone\":\"+251936317285\"}','thanks','home_delivery','web',0,NULL,'pending','iyzico','unpaid',NULL,NULL,320020.00,0.00,'20261123-15430567',NULL,1795448585,0,0,0,0,0,'2026-11-23 12:43:05','2026-11-23 12:43:07'),
+(7,7,8,NULL,9,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Ethiopia\",\"state\":\"Addis Ababa\",\"city\":\"Bole\",\"phone\":\"+251911223344\"}',NULL,'home_delivery','web',0,NULL,'confirmed','cash_on_delivery','unpaid',NULL,NULL,950.00,0.00,'20261123-20284282',NULL,1795465722,0,1,1,0,0,'2026-11-23 17:28:42','2026-11-23 17:28:42'),
+(8,8,8,NULL,9,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Ethiopia\",\"state\":\"Addis Ababa\",\"city\":\"Bole\",\"phone\":\"+251911223344\"}',NULL,'home_delivery','web',0,NULL,'confirmed','cash_on_delivery','unpaid',NULL,NULL,950.00,0.00,'20261123-20304178',NULL,1795465841,0,1,1,0,0,'2026-11-23 17:30:41','2026-11-23 17:30:42'),
+(9,9,8,NULL,9,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Ethiopia\",\"state\":\"Addis Ababa\",\"city\":\"Bole\",\"phone\":\"+251911223344\"}',NULL,'home_delivery','web',0,NULL,'confirmed','cash_on_delivery','unpaid',NULL,NULL,950.00,0.00,'20261123-20335119',NULL,1795466031,0,1,1,0,0,'2026-11-23 17:33:51','2026-11-23 17:33:52'),
+(10,10,12,NULL,9,'{\"name\":\"yasin ahmed\",\"email\":\"yasin@gmail.com\",\"address\":\"addis ababa\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"849\",\"phone\":\"+251936317285\"}','there is no additional info.','home_delivery','web',0,NULL,'pending','chapa','unpaid',NULL,NULL,10.00,0.00,'20261126-12044067',NULL,1795694680,0,0,0,0,0,'2026-11-26 09:04:40','2026-11-26 09:04:40'),
+(11,11,8,NULL,9,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"1000\",\"phone\":\"+251911223344\"}',NULL,'home_delivery','web',0,NULL,'pending','chapa','unpaid',NULL,NULL,10.00,0.00,'20261126-12295394',NULL,1795696193,0,0,0,0,0,'2026-11-26 09:29:53','2026-11-26 09:29:53'),
+(12,12,8,NULL,9,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"1000\",\"phone\":\"+251911223344\"}',NULL,'home_delivery','web',0,NULL,'pending','chapa','unpaid','{\"tx_ref\":\"kirbgebeya-12-ea9bab78-a902-4bf7-9991-ce66cd9a7db2\",\"payment_method\":\"chapa\"}',NULL,10.00,0.00,'20261126-12303994',NULL,1795696239,0,0,0,0,0,'2026-11-26 09:30:39','2026-11-26 09:30:40'),
+(13,13,12,NULL,9,'{\"name\":\"yasin ahmed\",\"email\":\"yasin@gmail.com\",\"address\":\"addis ababa\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"849\",\"phone\":\"+251936317285\"}',NULL,'home_delivery','web',0,NULL,'pending','chapa','unpaid','{\"tx_ref\":\"kirbgebeya-13-5406eb21-e5fd-4e2e-b327-2d4850039126\",\"payment_method\":\"chapa\"}',NULL,10.00,0.00,'20261126-12355776',NULL,1795696557,0,0,0,0,0,'2026-11-26 09:35:57','2026-11-26 09:35:59'),
+(50,50,8,NULL,9,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"1000\",\"phone\":\"+251911223344\"}',NULL,'home_delivery','web',0,NULL,'pending','chapa','unpaid','{\"payment_method\":\"chapa\",\"tx_ref\":\"kirbgebeya-50-61f62e4f-f8dc-43c1-8486-4322a14718d8\",\"tx_refs\":[\"kirbgebeya-50-61f62e4f-f8dc-43c1-8486-4322a14718d8\"],\"amount\":\"10.00\",\"currency\":\"ETB\"}',NULL,10.00,0.00,'20261126-12462110',NULL,1795697181,0,0,0,0,0,'2026-11-26 09:46:21','2026-11-26 09:46:22'),
+(51,51,12,NULL,9,'{\"name\":\"yasin ahmed\",\"email\":\"yasin@gmail.com\",\"address\":\"addis ababa\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"849\",\"phone\":\"+251936317285\"}',NULL,'home_delivery','web',0,NULL,'pending','chapa','unpaid','{\"payment_method\":\"chapa\",\"tx_ref\":\"kirbgebeya-51-1e4aa65e-0823-45cc-a564-668054591c3d\",\"tx_refs\":[\"kirbgebeya-51-1e4aa65e-0823-45cc-a564-668054591c3d\"],\"amount\":\"10.00\",\"currency\":\"ETB\"}',NULL,10.00,0.00,'20261126-12485824',NULL,1795697338,0,0,0,0,1,'2026-11-26 09:48:58','2026-11-26 09:51:31'),
+(52,52,8,NULL,9,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"1000\",\"phone\":\"+251911223344\"}',NULL,'home_delivery','web',0,NULL,'pending','chapa','paid','{\"payment_method\":\"chapa\",\"tx_ref\":\"kirbgebeya-52-72a24eab-2d6b-441b-99fd-cfa250e06712\",\"tx_refs\":[\"kirbgebeya-52-72a24eab-2d6b-441b-99fd-cfa250e06712\"],\"reference\":\"APUQUZnknTLoF\",\"amount\":10450,\"currency\":\"ETB\",\"method\":\"test\",\"mode\":\"test\",\"verified_at\":\"2026-12-01 13:34:14\",\"verified_via\":\"callback\"}',NULL,10450.00,0.00,'20261201-13321637',NULL,1796131936,1,1,1,1,1,'2026-12-01 10:32:16','2026-12-04 23:08:45'),
+(53,53,8,NULL,9,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"1000\",\"phone\":\"+251911223344\"}',NULL,'home_delivery','web',0,NULL,'delivered','chapa','paid',NULL,NULL,1210.00,0.00,'20261205-020808-34BB0B4D','hhdj845e',1796436488,1,0,0,1,0,'2026-12-04 23:08:08','2026-12-04 23:13:50'),
+(54,54,9,NULL,9,'{\"name\":\"Admin\",\"email\":\"admin@example.com\",\"address\":\"addis ababa\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"iu3\",\"phone\":\"+251936317285\"}',NULL,'home_delivery','web',0,NULL,'pending','chapa','unpaid',NULL,NULL,11199.00,0.00,'20261205-021522-BB95832E',NULL,1796436922,0,0,0,0,0,'2026-12-04 23:15:22','2026-12-04 23:15:23'),
+(55,55,8,NULL,9,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"1000\",\"phone\":\"+251911223344\"}',NULL,'home_delivery','web',0,NULL,'confirmed','chapa','paid','{\"payment_method\":\"chapa\",\"tx_ref\":\"kirbgebeya-55-fba47ad7-a251-4726-905f-b3fdb40bb932\",\"tx_refs\":[\"kirbgebeya-55-fba47ad7-a251-4726-905f-b3fdb40bb932\"],\"reference\":\"APhSzk5bdiAyM\",\"amount\":10,\"currency\":\"ETB\",\"method\":\"test\",\"mode\":\"test\",\"verified_at\":\"2026-12-05 02:18:56\",\"verified_via\":\"callback\"}','kirbgebeya-55-fba47ad7-a251-4726-905f-b3fdb40bb932',10.00,0.00,'20261205-021832-E52D3240',NULL,1796437112,1,0,0,1,1,'2026-12-04 23:18:32','2026-12-04 23:21:35'),
+(56,56,8,NULL,9,'{\"name\":\"Mr. Customer\",\"email\":\"customer@example.com\",\"address\":\"Bole Subcity, House 421\",\"country\":\"Ethiopia\",\"state\":\"Addis Abeba\",\"city\":\"Bole\",\"postal_code\":\"1000\",\"phone\":\"+251911223344\"}',NULL,'home_delivery','web',0,NULL,'pending','chapa','paid','{\"payment_method\":\"chapa\",\"tx_ref\":\"kirbgebeya-56-5b921c92-2f26-4451-84aa-5661b2ffd576\",\"tx_refs\":[\"kirbgebeya-56-5b921c92-2f26-4451-84aa-5661b2ffd576\"],\"reference\":\"APK7s7PkBYXZk\",\"amount\":320560,\"currency\":\"ETB\",\"method\":\"test\",\"mode\":\"test\",\"verified_at\":\"2026-12-09 13:52:26\",\"verified_via\":\"callback\"}','kirbgebeya-56-5b921c92-2f26-4451-84aa-5661b2ffd576',320560.00,0.00,'20261209-135147-26F15901',NULL,1796824307,0,1,1,1,1,'2026-12-09 10:51:47','2026-12-09 10:53:43');
 /*!40000 ALTER TABLE `orders` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -50599,7 +50658,7 @@ CREATE TABLE `payments` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -51038,7 +51097,7 @@ CREATE TABLE `product_queries` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -51068,7 +51127,7 @@ CREATE TABLE `product_stocks` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=42 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=43 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -51078,8 +51137,8 @@ CREATE TABLE `product_stocks` (
 LOCK TABLES `product_stocks` WRITE;
 /*!40000 ALTER TABLE `product_stocks` DISABLE KEYS */;
 INSERT INTO `product_stocks` VALUES
-(1,1,'','akvision-outdoor-5-mp-colorvu',9999.00,60,NULL,'2026-11-18 13:32:45','2026-11-23 10:21:54'),
-(2,2,'','bag-2',10.00,42,NULL,'2026-11-18 13:32:45','2026-11-26 09:48:58'),
+(1,1,'','akvision-outdoor-5-mp-colorvu',9999.00,59,NULL,'2026-11-18 13:32:45','2026-12-04 23:15:22'),
+(2,2,'','bag-2',10.00,39,NULL,'2026-11-18 13:32:45','2026-12-09 10:51:47'),
 (3,3,'','bag-3',1000.00,50,NULL,'2026-11-18 13:32:46','2026-11-18 13:32:46'),
 (4,4,'','calvin-klein-womens-scuba-sleeveless-princess-seamed-sheath-dress',2150.00,50,NULL,'2026-11-18 13:32:46','2026-11-18 13:32:46'),
 (5,5,'','cleaning-products',1000.00,50,NULL,'2026-11-18 13:32:47','2026-11-18 13:32:47'),
@@ -51099,17 +51158,17 @@ INSERT INTO `product_stocks` VALUES
 (19,19,'','tp-link-ac750-dual-band-wi-fi',15500.00,50,NULL,'2026-11-18 13:32:48','2026-11-18 13:32:48'),
 (20,20,'','under-armour-mens-charged-assert-9-running-shoe',1658.00,50,NULL,'2026-11-18 13:32:49','2026-11-18 13:32:49'),
 (21,21,'','xiaomi-smart-camera-c301',5000.00,50,NULL,'2026-11-18 13:32:49','2026-11-18 13:32:49'),
-(22,22,'','SKU-22-7VHZ',320000.00,7,NULL,'2026-11-23 10:21:49','2026-11-23 12:43:05'),
+(22,22,'','SKU-22-7VHZ',320000.00,6,NULL,'2026-11-23 10:21:49','2026-12-09 10:51:47'),
 (23,23,'','SKU-23-WEXE',145000.00,25,NULL,'2026-11-23 10:21:51','2026-11-23 10:21:51'),
 (24,24,'','SKU-24-SL3G',198000.00,15,NULL,'2026-11-23 10:21:51','2026-11-23 10:21:51'),
-(25,25,'','SKU-25-F8YV',1200.00,100,NULL,'2026-11-23 10:21:51','2026-11-23 10:21:51'),
+(25,25,'','SKU-25-F8YV',1200.00,99,NULL,'2026-11-23 10:21:51','2026-12-04 23:15:23'),
 (26,26,'','SKU-26-NFIQ',240000.00,10,NULL,'2026-11-23 10:21:52','2026-11-23 10:21:52'),
 (27,27,'','SKU-27-ODA5',4800.00,35,NULL,'2026-11-23 10:21:52','2026-11-23 11:23:34'),
 (28,28,'','HL-MEAT-001',950.00,50,NULL,'2026-11-23 17:11:23','2026-11-23 17:11:23'),
 (29,29,'','HL-MEAT-002',650.00,40,NULL,'2026-11-23 17:11:23','2026-11-23 17:11:23'),
-(30,30,'','HL-GROC-001',1200.00,35,NULL,'2026-11-23 17:11:23','2026-11-23 17:11:23'),
+(30,30,'','HL-GROC-001',1200.00,34,NULL,'2026-11-23 17:11:23','2026-12-04 23:08:08'),
 (31,31,'','HL-GROC-002',850.00,60,NULL,'2026-11-23 17:11:23','2026-11-23 17:11:23'),
-(32,32,'','HL-DAIRY-001',550.00,11,NULL,'2026-11-23 17:11:23','2026-12-01 10:32:16'),
+(32,32,'','HL-DAIRY-001',550.00,10,NULL,'2026-11-23 17:11:23','2026-12-09 10:51:47'),
 (33,33,'','HL-SWT-001',750.00,80,NULL,'2026-11-23 17:11:23','2026-11-23 17:11:23'),
 (34,34,'','HL-SWT-002',900.00,25,NULL,'2026-11-23 17:11:23','2026-11-23 17:11:23'),
 (35,35,'','HL-PC-001',1100.00,45,NULL,'2026-11-23 17:11:23','2026-11-23 17:11:23'),
@@ -51135,7 +51194,7 @@ CREATE TABLE `product_taxes` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -51167,7 +51226,7 @@ CREATE TABLE `product_translations` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -51251,7 +51310,7 @@ CREATE TABLE `products` (
   KEY `tags` (`tags`(255)),
   KEY `unit_price` (`unit_price`),
   KEY `created_at` (`created_at`)
-) ENGINE=InnoDB AUTO_INCREMENT=42 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=43 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -51261,8 +51320,8 @@ CREATE TABLE `products` (
 LOCK TABLES `products` WRITE;
 /*!40000 ALTER TABLE `products` DISABLE KEYS */;
 INSERT INTO `products` VALUES
-(1,'AKvision  outdoor 5 MP ColorVu','admin',9,16,NULL,'1','1',NULL,NULL,NULL,'<p>AKvision&nbsp; outdoor</p><p>5 MP ColorVu&nbsp;</p><p>✅ High quality imaging with 5MP resolution</p><p>✅ Support Human and Vehicle Detection</p><p>✅ Smart Hybrid Light: advanced technology with long range</p><p>✅ Efficient H.265+ compression technology.</p><p>✅ Built-in microphone for real-time audio security</p><p>✅ Water and dust resistant (IP67)</p><p><br></p><p>Location: ?Bole Welo Sefer, Garad Mall, 1st floor B43&nbsp;</p><p><br></p><p>Contact?</p><p>&nbsp;? Call +251974967171&nbsp;</p><p>&nbsp;? Call +251936177777</p><p><br></p><p>ስካይ ሊንክ ቴክኖሎጂስ, የ Ak Vision ብቸኛ ወኪል አከፋፋይ&nbsp;</p><p><br></p><p>Join the Channel:</p><p>https://t.me/Skylinktechnologies</p>',9999.00,9750.00,0,'[]','[]','[]','[]',0,1,1,'quantity',0,0,0,60,'pcs',0.00,1,NULL,0.00,'amount',NULL,NULL,NULL,NULL,'flat_rate',0.00,0,NULL,0,'AKvision  outdoor 5 MP ColorVu','AKvision&nbsp; outdoor5 MP ColorVu&nbsp;✅ High quality imaging with 5MP resolution✅ Support Human and Vehicle Detection✅ Smart Hybrid Light: advanced technology with long range✅ Efficient H.265+ compression technology.✅ Built-in microphone for real-time audio security✅ Water and dust resistant (IP67','1',NULL,'akvision-outdoor-5-mp-colorvu',0.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-18 13:32:45','2026-11-23 10:21:53'),
-(2,'Bag','admin',9,25,NULL,'2','2',NULL,NULL,NULL,'<p></p>',10.00,10.00,0,'[]','[]','[]','[]',0,1,1,'quantity',0,0,0,42,'pcs',0.00,1,NULL,0.00,'amount',NULL,NULL,NULL,NULL,'flat_rate',0.00,0,NULL,8,'Bag','','2',NULL,'bag-2',0.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-18 13:32:45','2026-11-26 09:48:59'),
+(1,'AKvision  outdoor 5 MP ColorVu','admin',9,16,NULL,'1','1',NULL,NULL,NULL,'<p>AKvision&nbsp; outdoor</p><p>5 MP ColorVu&nbsp;</p><p>✅ High quality imaging with 5MP resolution</p><p>✅ Support Human and Vehicle Detection</p><p>✅ Smart Hybrid Light: advanced technology with long range</p><p>✅ Efficient H.265+ compression technology.</p><p>✅ Built-in microphone for real-time audio security</p><p>✅ Water and dust resistant (IP67)</p><p><br></p><p>Location: ?Bole Welo Sefer, Garad Mall, 1st floor B43&nbsp;</p><p><br></p><p>Contact?</p><p>&nbsp;? Call +251974967171&nbsp;</p><p>&nbsp;? Call +251936177777</p><p><br></p><p>ስካይ ሊንክ ቴክኖሎጂስ, የ Ak Vision ብቸኛ ወኪል አከፋፋይ&nbsp;</p><p><br></p><p>Join the Channel:</p><p>https://t.me/Skylinktechnologies</p>',9999.00,9750.00,0,'[]','[]','[]','[]',0,1,1,'quantity',0,0,0,59,'pcs',0.00,1,NULL,0.00,'amount',NULL,NULL,NULL,NULL,'flat_rate',0.00,0,NULL,1,'AKvision  outdoor 5 MP ColorVu','AKvision&nbsp; outdoor5 MP ColorVu&nbsp;✅ High quality imaging with 5MP resolution✅ Support Human and Vehicle Detection✅ Smart Hybrid Light: advanced technology with long range✅ Efficient H.265+ compression technology.✅ Built-in microphone for real-time audio security✅ Water and dust resistant (IP67','1',NULL,'akvision-outdoor-5-mp-colorvu',0.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-18 13:32:45','2026-12-04 23:15:22'),
+(2,'Bag','admin',9,25,NULL,'2','2',NULL,NULL,NULL,'<p></p>',10.00,10.00,0,'[]','[]','[]','[]',0,1,1,'quantity',0,0,0,39,'pcs',0.00,1,NULL,0.00,'amount',NULL,NULL,NULL,NULL,'flat_rate',0.00,0,NULL,11,'Bag','','2',NULL,'bag-2',0.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-18 13:32:45','2026-12-09 10:51:47'),
 (3,'Bag','admin',9,25,NULL,'3','3',NULL,NULL,NULL,'<p></p>',1000.00,1000.00,0,'[]','[]','[]','[]',0,1,1,'quantity',0,0,0,50,'pcs',0.00,1,NULL,0.00,'amount',NULL,NULL,NULL,NULL,'flat_rate',0.00,0,NULL,0,'Bag','','2',NULL,'bag-3',0.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-18 13:32:45','2026-11-23 10:42:01'),
 (4,'Calvin Klein Women\'s Scuba Sleeveless Princess Seamed Sheath Dress','admin',9,26,NULL,'4','4',NULL,NULL,NULL,'<ul class=\"a-unordered-list a-vertical a-spacing-mini\" style=\"margin-right: 0px; margin-bottom: 0px; margin-left: 18px; color: rgb(17, 17, 17); padding: 0px; font-family: &quot;Amazon Ember&quot;, Arial, sans-serif; font-size: 14px;\"><li style=\"list-style: disc; overflow-wrap: break-word; margin: 0px;\"><span class=\"a-list-item\" style=\"overflow-wrap: break-word; display: block;\">92% Polyester, 8% Spandex</span></li><li style=\"list-style: disc; overflow-wrap: break-word; margin: 0px;\"><span class=\"a-list-item\" style=\"overflow-wrap: break-word; display: block;\">Imported</span></li><li style=\"list-style: disc; overflow-wrap: break-word; margin: 0px;\"><span class=\"a-list-item\" style=\"overflow-wrap: break-word; display: block;\">Zipper closure</span></li><li style=\"list-style: disc; overflow-wrap: break-word; margin: 0px;\"><span class=\"a-list-item\" style=\"overflow-wrap: break-word; display: block;\">Dry Clean Only</span></li><li style=\"list-style: disc; overflow-wrap: break-word; margin: 0px;\"><span class=\"a-list-item\" style=\"overflow-wrap: break-word; display: block;\">Above-the-Knee</span></li><li style=\"list-style: disc; overflow-wrap: break-word; margin: 0px;\"><span class=\"a-list-item\" style=\"overflow-wrap: break-word; display: block;\">Sleeveless</span></li><li style=\"list-style: disc; overflow-wrap: break-word; margin: 0px;\"><span class=\"a-list-item\" style=\"overflow-wrap: break-word; display: block;\">Crew Neck</span></li></ul><div aria-live=\"polite\" class=\"a-row a-expander-container a-expander-inline-container\" style=\"width: 674.578px; color: rgb(15, 17, 17); font-family: &quot;Amazon Ember&quot;, Arial, sans-serif; font-size: 14px;\"><div aria-expanded=\"true\" class=\"a-expander-content a-expander-extend-content a-expander-content-expanded\" style=\"overflow: hidden;\"><ul class=\"a-unordered-list a-vertical a-spacing-none\" style=\"margin-right: 0px; margin-bottom: 0px; margin-left: 18px; color: rgb(17, 17, 17); padding: 0px;\"><li style=\"list-style: disc; overflow-wrap: break-word; margin: 0px;\"><span class=\"a-list-item\" style=\"overflow-wrap: break-word; display: block;\">Sheath Dress</span></li><li style=\"list-style: disc; overflow-wrap: break-word; margin: 0px;\"><span class=\"a-list-item\" style=\"overflow-wrap: break-word; display: block;\">Flattering fit</span></li><li style=\"list-style: disc; overflow-wrap: break-word; margin: 0px;\"><span class=\"a-list-item\" style=\"overflow-wrap: break-word; display: block;\">Zipper closure</span></li></ul>',2150.00,2150.00,0,'[]','[]','[]','[]',0,1,1,'quantity',0,0,0,50,'pcs',0.00,1,NULL,0.00,'amount',NULL,NULL,NULL,NULL,'flat_rate',0.00,0,NULL,0,'Calvin Klein Women\'s Scuba Sleeveless Princess Seamed Sheath Dress','92% Polyester, 8% SpandexImportedZipper closureDry Clean OnlyAbove-the-KneeSleevelessCrew NeckSheath DressFlattering fitZipper closure','3',NULL,'calvin-klein-womens-scuba-sleeveless-princess-seamed-sheath-dress',0.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-18 13:32:46','2026-11-23 10:42:01'),
 (5,'Cleaning products','admin',9,22,NULL,'5','5',NULL,NULL,NULL,'<p></p>',1000.00,1000.00,0,'[]','[]','[]','[]',0,1,1,'quantity',0,0,0,50,'pcs',0.00,1,NULL,0.00,'amount',NULL,NULL,NULL,NULL,'flat_rate',0.00,0,NULL,0,'Cleaning products','','4',NULL,'cleaning-products',0.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-18 13:32:47','2026-11-23 10:42:01'),
@@ -51282,23 +51341,23 @@ INSERT INTO `products` VALUES
 (19,'TP-Link AC750 Dual Band Wi-Fi','admin',9,20,NULL,'19','19',NULL,NULL,NULL,'<p>TP-Link AC750 Dual Band Wi-Fi</p><p>4G LTE Router&nbsp;</p><p>Archer MR200</p><p>✅LTE:Download Sleep 150 Mbps + Upload Speed 50 Mbps.&nbsp;</p><p>✅Wireless:300 Mbps on 2.4 GHz + 433 Mbps on 5 GHz.&nbsp;</p><p>✅Antennas:2 Detachable External 4G LTE Antennas.&nbsp;</p><p>✅Ports:1 10/100 Mbps LAN/WAN + 3 10/100 Mbps LANs.</p><p>✅Dimensions:6.85 x 4.9 x 1.32 in (174 x 124.5 x 33.5 Mm).</p><p>PACKAGE CONTENTS</p><p>✅AC750 wireless Dual Band 4G LTE Router Archer MR200.&nbsp;</p><p>✅Power Adapter.&nbsp;</p><p>✅RJ45 Ethernet Cable.&nbsp;</p><p>✅Quick Installation Guide.</p><p>PRICE:15,500</p>',15500.00,15500.00,0,'[]','[]','[]','[]',0,1,1,'quantity',0,0,0,50,'pcs',0.00,1,NULL,0.00,'amount',NULL,NULL,NULL,NULL,'flat_rate',0.00,0,NULL,0,'TP-Link AC750 Dual Band Wi-Fi','TP-Link AC750 Dual Band Wi-Fi4G LTE Router&nbsp;Archer MR200✅LTE:Download Sleep 150 Mbps + Upload Speed 50 Mbps.&nbsp;✅Wireless:300 Mbps on 2.4 GHz + 433 Mbps on 5 GHz.&nbsp;✅Antennas:2 Detachable External 4G LTE Antennas.&nbsp;✅Ports:1 10/100 Mbps LAN/WAN + 3 10/100 Mbps LANs.✅Dimensions:6.85 x 4.9','18',NULL,'tp-link-ac750-dual-band-wi-fi',0.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-18 13:32:48','2026-11-23 10:42:07'),
 (20,'Under Armour Men\'s Charged Assert 9 Running Shoe','admin',9,25,NULL,'20','20',NULL,NULL,NULL,'<div class=\"bg-white mb-3 shadow-sm rounded\" style=\"color: rgb(27, 27, 40); font-family: &quot;Open Sans&quot;, sans-serif; font-size: 13px;\"><div class=\"tab-content pt-0\"><div class=\"tab-pane fade active show\" id=\"tab_default_1\"><div class=\"p-4\"><div class=\"mw-100 overflow-hidden text-left aiz-editor-data\"><p><span style=\"font-family: &quot;Open Sans&quot;, Arial, sans-serif; font-size: 14px; text-align: justify;\">\"On the other hand, we denounce with righteous indignation and dislike men who are so beguiled and demoralized by the charms of pleasure of the moment, so blinded by desire, that they cannot foresee the pain and trouble that are bound to ensue; and equal blame belongs to those who fail in their duty through weakness of will, which is the same as saying through shrinking from toil and pain. These cases are perfectly simple and easy to distinguish. In a free hour, when our power of choice is untrammelled and when nothing prevents our being able to do what we like best, every pleasure is to be welcomed and every pain avoided. But in certain circumstances and owing to the claims of duty or the obligations of business it will frequently occur that pleasures have to be repudiated and annoyances accepted. The wise man therefore always holds in these matters to this principle of selection: he rejects pleasures to secure other greater pleasures, or else he endures pains to avoid worse pains.\"</span><br></p>',1658.00,1658.00,0,'[]','[]','[]','[]',0,1,1,'quantity',0,0,0,50,'pcs',0.00,1,NULL,0.00,'amount',NULL,NULL,NULL,NULL,'flat_rate',0.00,0,NULL,0,'Under Armour Men\'s Charged Assert 9 Running Shoe','\"On the other hand, we denounce with righteous indignation and dislike men who are so beguiled and demoralized by the charms of pleasure of the moment, so blinded by desire, that they cannot foresee the pain and trouble that are bound to ensue; and equal blame belongs to those who fail in their duty','19',NULL,'under-armour-mens-charged-assert-9-running-shoe',0.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-18 13:32:48','2026-11-23 10:42:07'),
 (21,'Xiaomi Smart Camera C301','admin',9,16,NULL,'21','21',NULL,NULL,NULL,'<p>&nbsp;Xiaomi Smart Camera C301.<br>✅<b>Rated Input:</b> 5V⎓1A.<br>✅<b>Item Dimensions:</b> 78 × 76 × 115 mm.<br>✅<b>Resolution:</b> 2304 × 1296 (2K images).<br>✅<b>Video Codec:</b> H.265.<br>✅<b>Operating Temperature:</b> -10°C～45°C.<br>✅<b>Wireless Connectivity:</b> Wi-Fi IEEE 802.11b/g/n 2.4GHz.<br>✅<b>Compatible with:</b> Android 8.0 &amp; iOS 12.0 or above.<br>✅<b>Storage:</b> MicroSD card (8 GB–256 GB supported) / Cloud storage.<br>✅<b>Features:</b> Physical lens shielding, MJA1 security chip, fully encrypted data transmission, large aperture and 4P lens, dual gimbals for flexible rotation, two-way voice calls, works with Google Home and Alexa.&nbsp;</p>',5000.00,5000.00,0,'[]','[]','[]','[]',0,1,1,'quantity',0,0,0,50,'pcs',0.00,1,NULL,0.00,'amount',NULL,NULL,NULL,NULL,'flat_rate',0.00,0,NULL,0,'Xiaomi Smart Camera C301','&nbsp;Xiaomi Smart Camera C301.✅Rated Input: 5V⎓1A.✅Item Dimensions: 78 × 76 × 115 mm.✅Resolution: 2304 × 1296 (2K images).✅Video Codec: H.265.✅Operating Temperature: -10°C～45°C.✅Wireless Connectivity: Wi-Fi IEEE 802.11b/g/n 2.4GHz.✅Compatible with: Android 8.0 &amp; iOS 12.0 or above.✅Storage: Micr','20',NULL,'xiaomi-smart-camera-c301',0.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-18 13:32:49','2026-11-23 10:42:08'),
-(22,'Apple MacBook Pro 16 M3 Max','admin',9,20,NULL,'22','22',NULL,NULL,'apple,macbook,pro,16,m3,max',NULL,320000.00,NULL,0,'[]','[]','[]','[]',0,1,1,'quantity',0,0,0,7,'pc',0.00,1,NULL,0.00,'amount',NULL,NULL,NULL,NULL,'flat_rate',0.00,0,NULL,1,NULL,NULL,NULL,NULL,'apple-macbook-pro-16-m3-max-gdBLy',0.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-23 10:21:49','2026-11-23 12:43:06'),
+(22,'Apple MacBook Pro 16 M3 Max','admin',9,20,NULL,'22','22',NULL,NULL,'apple,macbook,pro,16,m3,max',NULL,320000.00,NULL,0,'[]','[]','[]','[]',0,1,1,'quantity',0,0,0,6,'pc',0.00,1,NULL,0.00,'amount',NULL,NULL,NULL,NULL,'flat_rate',0.00,0,NULL,2,NULL,NULL,NULL,NULL,'apple-macbook-pro-16-m3-max-gdBLy',0.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-23 10:21:49','2026-12-09 10:51:47'),
 (23,'Samsung Galaxy S24 Ultra 512GB','admin',9,15,NULL,'23','23',NULL,NULL,'samsung,galaxy,s24,ultra,512gb','Flagship smartphone with Snapdragon 8 Gen 3 and titanium frame.',145000.00,NULL,0,'[]','[]','[]','[]',0,1,1,'quantity',0,0,0,25,'pc',0.00,1,NULL,0.00,'amount',NULL,NULL,NULL,NULL,'flat_rate',0.00,0,NULL,0,NULL,NULL,NULL,NULL,'samsung-galaxy-s24-ultra-512gb-1IL10',0.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-23 10:21:51','2026-11-23 10:42:08'),
 (24,'Sony Alpha 7 IV Full-Frame Camera','admin',9,16,NULL,'24','24',NULL,NULL,'sony,alpha,7,iv,full,frame,camera','Full-frame mirrorless camera with 33MP Exmor R sensor.',198000.00,NULL,0,'[]','[]','[]','[]',0,1,1,'quantity',0,0,0,15,'pc',0.00,1,NULL,0.00,'amount',NULL,NULL,NULL,NULL,'flat_rate',0.00,0,NULL,0,NULL,NULL,NULL,NULL,'sony-alpha-7-iv-full-frame-camera-rRjA7',0.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-23 10:21:51','2026-11-23 10:42:09'),
-(25,'Ethiopian Yirgacheffe Organic Coffee 1kg','admin',9,19,NULL,'25','25',NULL,NULL,'ethiopian,yirgacheffe,organic,coffee,1kg','Premium grade single origin roasted Ethiopian Arabica coffee beans.',1200.00,NULL,0,'[]','[]','[]','[]',0,1,1,'quantity',0,0,0,100,'kg',0.00,1,NULL,0.00,'amount',NULL,NULL,NULL,NULL,'flat_rate',0.00,0,NULL,0,NULL,NULL,NULL,NULL,'ethiopian-yirgacheffe-organic-coffee-1kg-6Kwj1',0.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-23 10:21:51','2026-11-23 10:42:09'),
+(25,'Ethiopian Yirgacheffe Organic Coffee 1kg','admin',9,19,NULL,'25','25',NULL,NULL,'ethiopian,yirgacheffe,organic,coffee,1kg','Premium grade single origin roasted Ethiopian Arabica coffee beans.',1200.00,NULL,0,'[]','[]','[]','[]',0,1,1,'quantity',0,0,0,99,'kg',0.00,1,NULL,0.00,'amount',NULL,NULL,NULL,NULL,'flat_rate',0.00,0,NULL,1,NULL,NULL,NULL,NULL,'ethiopian-yirgacheffe-organic-coffee-1kg-6Kwj1',0.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-23 10:21:51','2026-12-04 23:15:23'),
 (26,'Dell XPS 15 9530 Intel Core i9','admin',9,20,NULL,'26','26',NULL,NULL,'dell,xps,15,9530,intel,core,i9','High-performance creator laptop with 3.5K OLED touchscreen.',240000.00,NULL,0,'[]','[]','[]','[]',0,1,1,'quantity',0,0,0,10,'pc',0.00,1,NULL,0.00,'amount',NULL,NULL,NULL,NULL,'flat_rate',0.00,0,NULL,0,NULL,NULL,NULL,NULL,'dell-xps-15-9530-intel-core-i9-jbXbA',0.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-23 10:21:52','2026-11-23 10:42:09'),
 (27,'Classic Genuine Leather Oxford Shoes','admin',9,25,NULL,'27','27',NULL,NULL,'classic,genuine,leather,oxford,shoes','Handcrafted premium Ethiopian leather formal dress shoes.',4800.00,NULL,0,'[]','[]','[]','[]',0,1,1,'quantity',0,0,0,36,'pair',0.00,1,NULL,0.00,'amount',NULL,NULL,NULL,NULL,'flat_rate',0.00,0,NULL,5,NULL,NULL,NULL,NULL,'classic-genuine-leather-oxford-shoes-HlLtc',0.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-23 10:21:52','2026-11-23 11:23:34'),
 (28,'Fresh Halal Beef Prime Cuts (1kg)','admin',9,27,NULL,'80','80',NULL,NULL,'halal, beef, meat, fresh, certified','100% Halal certified fresh beef prime cuts, hand-slaughtered in accordance with Islamic principles.',950.00,760.00,0,'[]',NULL,NULL,NULL,0,1,1,'quantity',0,0,0,47,'piece',0.00,1,NULL,0.00,'amount',NULL,NULL,0.00,'amount','flat_rate',0.00,0,NULL,0,NULL,NULL,NULL,NULL,'fresh-halal-beef-prime-cuts-1kg',5.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-23 17:10:47','2026-11-23 17:33:51'),
 (29,'Organic Halal Whole Chicken (1.5kg)','admin',9,27,NULL,'81','81',NULL,NULL,'halal, chicken, poultry, fresh, organic','Locally raised farm fresh organic chicken, certified Halal.',650.00,520.00,0,'[]',NULL,NULL,NULL,0,1,1,'quantity',0,0,0,40,'piece',0.00,1,NULL,0.00,'amount',NULL,NULL,0.00,'amount','flat_rate',0.00,0,NULL,0,NULL,NULL,NULL,NULL,'organic-halal-whole-chicken-15kg',5.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-23 17:11:23','2026-11-23 17:11:23'),
-(30,'Premium Basmati Rice (5kg)','admin',9,27,NULL,'82','82',NULL,NULL,'halal, rice, grains, grocery, basmati','Aromatic long-grain aged Basmati rice.',1200.00,960.00,0,'[]',NULL,NULL,NULL,0,1,1,'quantity',0,0,0,35,'piece',0.00,1,NULL,0.00,'amount',NULL,NULL,0.00,'amount','flat_rate',0.00,0,NULL,0,NULL,NULL,NULL,NULL,'premium-basmati-rice-5kg',5.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-23 17:11:23','2026-11-23 17:11:23'),
+(30,'Premium Basmati Rice (5kg)','admin',9,27,NULL,'82','82',NULL,NULL,'halal, rice, grains, grocery, basmati','Aromatic long-grain aged Basmati rice.',1200.00,960.00,0,'[]',NULL,NULL,NULL,0,1,1,'quantity',0,0,0,34,'piece',0.00,1,NULL,0.00,'amount',NULL,NULL,0.00,'amount','flat_rate',0.00,0,NULL,1,NULL,NULL,NULL,NULL,'premium-basmati-rice-5kg',5.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-23 17:11:23','2026-12-04 23:08:08'),
 (31,'Pure Halal Cold-Pressed Olive Oil (1L)','admin',9,27,NULL,'83','83',NULL,NULL,'halal, olive oil, cooking oil, organic','Extra virgin cold-pressed olive oil, 100% pure.',850.00,680.00,0,'[]',NULL,NULL,NULL,0,1,1,'quantity',0,0,0,60,'piece',0.00,1,NULL,0.00,'amount',NULL,NULL,0.00,'amount','flat_rate',0.00,0,NULL,0,NULL,NULL,NULL,NULL,'pure-halal-cold-pressed-olive-oil-1l',5.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-23 17:11:23','2026-11-23 17:11:23'),
-(32,'Artisanal Halal Gouda Cheese (500g)','admin',9,27,NULL,'84','84',NULL,NULL,'halal, cheese, dairy, microbial-rennet, gouda','Authentic Dutch Gouda cheese crafted with certified microbial rennet.',550.00,440.00,0,'[]',NULL,NULL,NULL,0,1,1,'quantity',0,0,0,11,'piece',0.00,1,NULL,0.00,'amount',NULL,NULL,0.00,'amount','flat_rate',0.00,0,NULL,19,NULL,NULL,NULL,NULL,'artisanal-halal-gouda-cheese-500g',5.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-23 17:11:23','2026-12-01 10:32:17'),
+(32,'Artisanal Halal Gouda Cheese (500g)','admin',9,27,NULL,'84','84',NULL,NULL,'halal, cheese, dairy, microbial-rennet, gouda','Authentic Dutch Gouda cheese crafted with certified microbial rennet.',550.00,440.00,0,'[]',NULL,NULL,NULL,0,1,1,'quantity',0,0,0,10,'piece',0.00,1,NULL,0.00,'amount',NULL,NULL,0.00,'amount','flat_rate',0.00,0,NULL,20,NULL,NULL,NULL,NULL,'artisanal-halal-gouda-cheese-500g',5.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-23 17:11:23','2026-12-09 10:51:47'),
 (33,'Medina Ajwa Premium Dates (500g)','admin',9,27,NULL,'85','85',NULL,NULL,'halal, dates, ajwa, sweets, sunnah, organic','Authentic Ajwa dates imported directly from Medina, soft and naturally sweet.',750.00,600.00,0,'[]',NULL,NULL,NULL,0,1,1,'quantity',0,0,0,80,'piece',0.00,1,NULL,0.00,'amount',NULL,NULL,0.00,'amount','flat_rate',0.00,0,NULL,0,NULL,NULL,NULL,NULL,'medina-ajwa-premium-dates-500g',5.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-23 17:11:23','2026-11-23 17:11:23'),
 (34,'Turkish Pistachio Baklava Box (750g)','admin',9,27,NULL,'86','86',NULL,NULL,'halal, baklava, sweets, dessert, pastry','Handcrafted flaky pastry with premium Antep pistachios and pure sugar cane syrup.',900.00,720.00,0,'[]',NULL,NULL,NULL,0,1,1,'quantity',0,0,0,25,'piece',0.00,1,NULL,0.00,'amount',NULL,NULL,0.00,'amount','flat_rate',0.00,0,NULL,0,NULL,NULL,NULL,NULL,'turkish-pistachio-baklava-box-750g',5.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-23 17:11:23','2026-11-23 17:11:23'),
 (35,'Alcohol-Free Arabian Oud Perfume Oil (12ml)','admin',9,27,NULL,'87','87',NULL,NULL,'halal, oud, perfume, alcohol-free, fragrance','Concentrated pure oud attar, completely alcohol-free and long-lasting.',1100.00,880.00,0,'[]',NULL,NULL,NULL,0,1,1,'quantity',0,0,0,45,'piece',0.00,1,NULL,0.00,'amount',NULL,NULL,0.00,'amount','flat_rate',0.00,0,NULL,0,NULL,NULL,NULL,NULL,'alcohol-free-arabian-oud-perfume-oil-12ml',5.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-23 17:11:23','2026-11-23 17:11:23'),
 (36,'Handwoven Velvet Prayer Rug / Mat','admin',9,27,NULL,'88','88',NULL,NULL,'prayer mat, prayer rug, lifestyle, islamic, velvet','Premium padded velvet prayer mat with classic arch motif and tassel edges.',800.00,640.00,0,'[]',NULL,NULL,NULL,0,1,1,'quantity',0,0,0,50,'piece',0.00,1,NULL,0.00,'amount',NULL,NULL,0.00,'amount','flat_rate',0.00,0,NULL,0,NULL,NULL,NULL,NULL,'handwoven-velvet-prayer-rug-mat',5.00,NULL,0,0,NULL,NULL,NULL,'Buy Now',0,'product','2026-11-23 17:11:23','2026-11-23 17:11:23'),
-(40,'Tea','seller',3,19,2,NULL,NULL,'youtube',NULL,'',NULL,1200.00,NULL,0,'[]','[]','[]',NULL,0,1,1,'quantity',1,0,0,1,'8',10.00,1,1,200.00,'amount',NULL,NULL,NULL,NULL,'free',0.00,0,NULL,0,'Tea','',NULL,NULL,'tea',0.00,NULL,0,0,NULL,NULL,NULL,NULL,0,'product','2026-12-01 09:30:03','2026-12-01 09:30:03'),
-(41,'Tea','seller',3,19,2,NULL,NULL,'youtube',NULL,'',NULL,1200.00,NULL,0,'[]','[]','[]',NULL,0,1,1,'quantity',1,0,0,1,'8',10.00,1,1,200.00,'amount',NULL,NULL,NULL,NULL,'free',0.00,0,NULL,0,'Tea','',NULL,NULL,'tea-2',0.00,NULL,0,0,NULL,NULL,NULL,NULL,0,'product','2026-12-01 09:30:17','2026-12-01 09:30:17');
+(40,'Tea','seller',3,19,2,'111','111','youtube',NULL,'',NULL,1200.00,NULL,0,'[]','[]','[]',NULL,0,1,1,'quantity',1,0,0,1,'8',10.00,1,1,200.00,'amount',NULL,NULL,NULL,NULL,'free',0.00,0,NULL,0,'Tea','',NULL,NULL,'tea',0.00,NULL,0,0,NULL,NULL,NULL,NULL,0,'product','2026-12-01 09:30:03','2026-12-01 09:30:03'),
+(41,'Tea','seller',3,19,2,'112','112','youtube',NULL,'',NULL,1200.00,NULL,0,'[]','[]','[]',NULL,0,1,1,'quantity',1,0,0,1,'8',10.00,1,1,200.00,'amount',NULL,NULL,NULL,NULL,'free',0.00,0,NULL,0,'Tea','',NULL,NULL,'tea-2',0.00,NULL,0,0,NULL,NULL,NULL,NULL,0,'product','2026-12-01 09:30:17','2026-12-01 09:30:17');
 /*!40000 ALTER TABLE `products` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -51494,7 +51553,7 @@ CREATE TABLE `seller_withdraw_requests` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -51595,7 +51654,7 @@ CREATE TABLE `shops` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -51670,6 +51729,40 @@ CREATE TABLE `size_charts` (
 LOCK TABLES `size_charts` WRITE;
 /*!40000 ALTER TABLE `size_charts` DISABLE KEYS */;
 /*!40000 ALTER TABLE `size_charts` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `social_credentials`
+--
+
+DROP TABLE IF EXISTS `social_credentials`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `social_credentials` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `access_token` text DEFAULT NULL,
+  `avatar` varchar(191) DEFAULT NULL,
+  `email` varchar(191) DEFAULT NULL,
+  `expires_at` varchar(191) DEFAULT NULL,
+  `name` varchar(191) DEFAULT NULL,
+  `nickname` varchar(191) DEFAULT NULL,
+  `provider_id` varchar(191) DEFAULT NULL,
+  `provider_name` varchar(191) DEFAULT NULL,
+  `refresh_token` text DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `social_credentials`
+--
+
+LOCK TABLES `social_credentials` WRITE;
+/*!40000 ALTER TABLE `social_credentials` DISABLE KEYS */;
+/*!40000 ALTER TABLE `social_credentials` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -55888,7 +55981,7 @@ CREATE TABLE `ticket_replies` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -55920,7 +56013,7 @@ CREATE TABLE `tickets` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -55978,7 +56071,7 @@ CREATE TABLE `translations` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=27173 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=27331 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -57090,182 +57183,6 @@ INSERT INTO `translations` VALUES
 (1380,'en','zip_file','Zip File','2020-11-17 06:58:45','2021-09-20 07:29:10'),
 (1381,'en','install','Install','2020-11-17 06:58:45','2021-09-20 07:29:10'),
 (1382,'en','this_version_is_not_capable_of_installing_addons_please_update','This version is not capable of installing Addons, Please update.','2020-11-17 06:59:11','2021-09-20 07:29:10'),
-(1383,'bd','categories','Categories','2021-02-03 03:50:34','2021-09-20 07:29:10'),
-(1384,'bd','see_all','See All','2021-02-03 03:50:34','2021-09-20 07:29:10'),
-(1385,'bd','top_10_categories','Top 10 Categories','2021-02-03 03:50:34','2021-09-20 07:29:10'),
-(1386,'bd','view_all_categories','View All Categories','2021-02-03 03:50:34','2021-09-20 07:29:10'),
-(1387,'bd','top_10_brands','Top 10 Brands','2021-02-03 03:50:34','2021-09-20 07:29:10'),
-(1388,'bd','view_all_brands','View All Brands','2021-02-03 03:50:34','2021-09-20 07:29:10'),
-(1389,'bd','login','Login','2021-02-03 03:50:34','2021-09-20 07:29:10'),
-(1390,'bd','registration','Registration','2021-02-03 03:50:34','2021-09-20 07:29:10'),
-(1391,'bd','i_am_shopping_for','I am shopping for...','2021-02-03 03:50:34','2021-09-20 07:29:10'),
-(1392,'bd','compare','Compare','2021-02-03 03:50:34','2021-09-20 07:29:10'),
-(1393,'bd','wishlist','Wishlist','2021-02-03 03:50:34','2021-09-20 07:29:10'),
-(1394,'bd','cart','Cart','2021-02-03 03:50:34','2021-09-20 07:29:10'),
-(1395,'bd','your_cart_is_empty','Your Cart is empty','2021-02-03 03:50:35','2021-09-20 07:29:10'),
-(1396,'bd','terms__conditions','Terms & conditions','2021-02-03 03:50:35','2021-09-20 07:29:10'),
-(1397,'bd','return_policy','Return Policy','2021-02-03 03:50:35','2021-09-20 07:29:10'),
-(1398,'bd','support_policy','Support Policy','2021-02-03 03:50:35','2021-09-20 07:29:10'),
-(1399,'bd','privacy_policy','Privacy Policy','2021-02-03 03:50:35','2021-09-20 07:29:10'),
-(1400,'bd','your_email_address','Your Email Address','2021-02-03 03:50:35','2021-09-20 07:29:10'),
-(1401,'bd','subscribe','Subscribe','2021-02-03 03:50:35','2021-09-20 07:29:10'),
-(1402,'bd','contact_info','Contact Info','2021-02-03 03:50:35','2021-09-20 07:29:10'),
-(1403,'bd','address','Address','2021-02-03 03:50:35','2021-09-20 07:29:10'),
-(1404,'bd','phone','Phone','2021-02-03 03:50:35','2021-09-20 07:29:10'),
-(1405,'bd','email','Email','2021-02-03 03:50:35','2021-09-20 07:29:10'),
-(1406,'bd','my_account','My Account','2021-02-03 03:50:35','2021-09-20 07:29:10'),
-(1407,'bd','order_history','Order History','2021-02-03 03:50:35','2021-09-20 07:29:10'),
-(1408,'bd','my_wishlist','My Wishlist','2021-02-03 03:50:35','2021-09-20 07:29:10'),
-(1409,'bd','track_order','Track Order','2021-02-03 03:50:35','2021-09-20 07:29:10'),
-(1410,'bd','welcome_to','Welcome to','2021-02-03 03:50:35','2021-09-20 07:29:10'),
-(1411,'bd','login_to_your_account','Login to your account.','2021-02-03 03:50:35','2021-09-20 07:29:10'),
-(1412,'bd','be_a_seller','Be a Seller','2021-02-03 03:50:35','2021-09-20 07:29:10'),
-(1413,'bd','apply_now','Apply Now','2021-02-03 03:50:35','2021-09-20 07:29:10'),
-(1414,'bd','password','Password','2021-02-03 03:50:35','2021-09-20 07:29:10'),
-(1415,'bd','remember_me','Remember Me','2021-02-03 03:50:35','2021-09-20 07:29:10'),
-(1416,'bd','confirmation','Confirmation','2021-02-03 03:50:35','2021-09-20 07:29:10'),
-(1417,'bd','delete_confirmation_message','Delete confirmation message','2021-02-03 03:50:35','2021-09-20 07:29:10'),
-(1418,'bd','cancel','Cancel','2021-02-03 03:50:35','2021-09-20 07:29:10'),
-(1419,'bd','delete','Delete','2021-02-03 03:50:35','2021-09-20 07:29:10'),
-(1420,'bd','item_has_been_added_to_compare_list','Item has been added to compare list','2021-02-03 03:50:35','2021-09-20 07:29:10'),
-(1421,'bd','please_login_first','Please login first','2021-02-03 03:50:35','2021-09-20 07:29:10'),
-(1422,'bd','please_configure_smtp_setting_to_work_all_email_sending_functionality','Please Configure SMTP Setting to work all email sending functionality','2021-02-03 03:50:41','2021-09-20 07:29:10'),
-(1423,'bd','configure_now','Configure Now','2021-02-03 03:50:41','2021-09-20 07:29:10'),
-(1424,'bd','total','Total','2021-02-03 03:50:41','2021-09-20 07:29:10'),
-(1425,'bd','customer','Customer','2021-02-03 03:50:41','2021-09-20 07:29:10'),
-(1426,'bd','order','Order','2021-02-03 03:50:41','2021-09-20 07:29:10'),
-(1427,'bd','product_category','Product category','2021-02-03 03:50:41','2021-09-20 07:29:10'),
-(1428,'bd','product_brand','Product brand','2021-02-03 03:50:41','2021-09-20 07:29:10'),
-(1429,'bd','products','Products','2021-02-03 03:50:41','2021-09-20 07:29:10'),
-(1430,'bd','sellers','Sellers','2021-02-03 03:50:41','2021-09-20 07:29:10'),
-(1431,'bd','category_wise_product_sale','Category wise product sale','2021-02-03 03:50:41','2021-09-20 07:29:10'),
-(1432,'bd','category_wise_product_stock','Category wise product stock','2021-02-03 03:50:41','2021-09-20 07:29:10'),
-(1433,'bd','top_12_products','Top 12 Products','2021-02-03 03:50:41','2021-09-20 07:29:10'),
-(1434,'bd','total_published_products','Total published products','2021-02-03 03:50:41','2021-09-20 07:29:10'),
-(1435,'bd','total_sellers_products','Total sellers products','2021-02-03 03:50:41','2021-09-20 07:29:10'),
-(1436,'bd','total_admin_products','Total admin products','2021-02-03 03:50:41','2021-09-20 07:29:10'),
-(1437,'bd','total_sellers','Total sellers','2021-02-03 03:50:41','2021-09-20 07:29:10'),
-(1438,'bd','total_approved_sellers','Total approved sellers','2021-02-03 03:50:41','2021-09-20 07:29:10'),
-(1439,'bd','total_pending_sellers','Total pending sellers','2021-02-03 03:50:41','2021-09-20 07:29:10'),
-(1440,'bd','number_of_sale','Number of sale','2021-02-03 03:50:41','2021-09-20 07:29:10'),
-(1441,'bd','number_of_stock','Number of Stock','2021-02-03 03:50:41','2021-09-20 07:29:10'),
-(1442,'bd','search_in_menu','Search in menu','2021-02-03 03:50:42','2021-09-20 07:29:10'),
-(1443,'bd','dashboard','Dashboard','2021-02-03 03:50:42','2021-09-20 07:29:10'),
-(1444,'bd','add_new_product','Add New product','2021-02-03 03:50:42','2021-09-20 07:29:10'),
-(1445,'bd','all_products','All Products','2021-02-03 03:50:42','2021-09-20 07:29:10'),
-(1446,'bd','in_house_products','In House Products','2021-02-03 03:50:42','2021-09-20 07:29:10'),
-(1447,'bd','seller_products','Seller Products','2021-02-03 03:50:42','2021-09-20 07:29:10'),
-(1448,'bd','digital_products','Digital Products','2021-02-03 03:50:42','2021-09-20 07:29:10'),
-(1449,'bd','bulk_import','Bulk Import','2021-02-03 03:50:42','2021-09-20 07:29:10'),
-(1450,'bd','bulk_export','Bulk Export','2021-02-03 03:50:42','2021-09-20 07:29:10'),
-(1451,'bd','category','Category','2021-02-03 03:50:42','2021-09-20 07:29:10'),
-(1452,'bd','brand','Brand','2021-02-03 03:50:42','2021-09-20 07:29:10'),
-(1453,'bd','attribute','Attribute','2021-02-03 03:50:42','2021-09-20 07:29:10'),
-(1454,'bd','product_reviews','Product Reviews','2021-02-03 03:50:42','2021-09-20 07:29:10'),
-(1455,'bd','sales','Sales','2021-02-03 03:50:42','2021-09-20 07:29:10'),
-(1456,'bd','all_orders','All Orders','2021-02-03 03:50:42','2021-09-20 07:29:10'),
-(1457,'bd','inhouse_orders','Inhouse orders','2021-02-03 03:50:42','2021-09-20 07:29:10'),
-(1458,'bd','seller_orders','Seller Orders','2021-02-03 03:50:42','2021-09-20 07:29:10'),
-(1459,'bd','pickup_point_order','Pick-up Point Order','2021-02-03 03:50:42','2021-09-20 07:29:10'),
-(1460,'bd','customers','Customers','2021-02-03 03:50:42','2021-09-20 07:29:10'),
-(1461,'bd','customer_list','Customer list','2021-02-03 03:50:42','2021-09-20 07:29:10'),
-(1462,'bd','all_seller','All Seller','2021-02-03 03:50:42','2021-09-20 07:29:10'),
-(1463,'bd','payouts','Payouts','2021-02-03 03:50:42','2021-09-20 07:29:10'),
-(1464,'bd','payout_requests','Payout Requests','2021-02-03 03:50:42','2021-09-20 07:29:10'),
-(1465,'bd','seller_commission','Seller Commission','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1466,'bd','seller_verification_form','Seller Verification Form','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1467,'bd','uploaded_files','Uploaded Files','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1468,'bd','reports','Reports','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1469,'bd','in_house_product_sale','In House Product Sale','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1470,'bd','seller_products_sale','Seller Products Sale','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1471,'bd','products_stock','Products Stock','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1472,'bd','products_wishlist','Products wishlist','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1473,'bd','user_searches','User Searches','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1474,'bd','marketing','Marketing','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1475,'bd','flash_deals','Flash deals','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1476,'bd','newsletters','Newsletters','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1477,'bd','subscribers','Subscribers','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1478,'bd','coupon','Coupon','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1479,'bd','support','Support','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1480,'bd','ticket','Ticket','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1481,'bd','product_queries','Product Queries','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1482,'bd','website_setup','Website Setup','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1483,'bd','header','Header','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1484,'bd','footer','Footer','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1485,'bd','pages','Pages','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1486,'bd','appearance','Appearance','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1487,'bd','setup__configurations','Setup & Configurations','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1488,'bd','general_settings','General Settings','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1489,'bd','features_activation','Features activation','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1490,'bd','languages','Languages','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1491,'bd','currency','Currency','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1492,'bd','pickup_point','Pickup point','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1493,'bd','smtp_settings','SMTP Settings','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1494,'bd','payment_methods','Payment Methods','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1495,'bd','file_system_configuration','File System Configuration','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1496,'bd','social_media_logins','Social media Logins','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1497,'bd','analytics_tools','Analytics Tools','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1498,'bd','facebook_chat','Facebook Chat','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1499,'bd','google_recaptcha','Google reCAPTCHA','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1500,'bd','shipping_configuration','Shipping Configuration','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1501,'bd','shipping_countries','Shipping Countries','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1502,'bd','shipping_cities','Shipping Cities','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1503,'bd','staffs','Staffs','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1504,'bd','all_staffs','All staffs','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1505,'bd','staff_permissions','Staff permissions','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1506,'bd','system','System','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1507,'bd','update','Update','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1508,'bd','server_status','Server status','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1509,'bd','addon_manager','Addon Manager','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1510,'bd','browse_website','Browse Website','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1511,'bd','notifications','Notifications','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1512,'bd','profile','Profile','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1513,'bd','logout','Logout','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1514,'bd','nothing_found','Nothing Found','2021-02-03 03:50:42','2021-09-20 07:29:11'),
-(1515,'bd','my_panel','My Panel','2021-02-03 03:54:10','2021-09-20 07:29:11'),
-(1516,'bd','featured_products','Featured Products','2021-02-03 03:54:11','2021-09-20 07:29:11'),
-(1517,'bd','all_brands','All Brands','2021-02-03 03:54:25','2021-09-20 07:29:11'),
-(1518,'bd','brands','Brands','2021-02-03 03:54:25','2021-09-20 07:29:11'),
-(1519,'bd','type_name__enter','Type name & Enter','2021-02-03 03:54:25','2021-09-20 07:29:11'),
-(1520,'bd','name','Name','2021-02-03 03:54:25','2021-09-20 07:29:11'),
-(1521,'bd','logo','Logo','2021-02-03 03:54:25','2021-09-20 07:29:11'),
-(1522,'bd','options','Options','2021-02-03 03:54:25','2021-09-20 07:29:11'),
-(1523,'bd','edit','Edit','2021-02-03 03:54:25','2021-09-20 07:29:11'),
-(1524,'bd','add_new_brand','Add New Brand','2021-02-03 03:54:25','2021-09-20 07:29:11'),
-(1525,'bd','120x80','120x80','2021-02-03 03:54:25','2021-02-03 03:54:25'),
-(1526,'bd','browse','Browse','2021-02-03 03:54:25','2021-09-20 07:29:11'),
-(1527,'bd','choose_file','Choose File','2021-02-03 03:54:25','2021-09-20 07:29:11'),
-(1528,'bd','meta_title','Meta Title','2021-02-03 03:54:25','2021-09-20 07:29:11'),
-(1529,'bd','meta_description','Meta Description','2021-02-03 03:54:25','2021-09-20 07:29:11'),
-(1530,'bd','save','Save','2021-02-03 03:54:25','2021-09-20 07:29:11'),
-(1531,'bd','delete_confirmation','Delete Confirmation','2021-02-03 03:54:25','2021-09-20 07:29:11'),
-(1532,'bd','are_you_sure_to_delete_this','Are you sure to delete this?','2021-02-03 03:54:25','2021-09-20 07:29:11'),
-(1533,'bd','all_categories','All categories','2021-02-03 03:54:30','2021-09-20 07:29:11'),
-(1534,'bd','add_new_category','Add New category','2021-02-03 03:54:30','2021-09-20 07:29:11'),
-(1535,'bd','parent_category','Parent Category','2021-02-03 03:54:30','2021-09-20 07:29:11'),
-(1536,'bd','level','Level','2021-02-03 03:54:30','2021-09-20 07:29:11'),
-(1537,'bd','banner','Banner','2021-02-03 03:54:30','2021-09-20 07:29:11'),
-(1538,'bd','icon','Icon','2021-02-03 03:54:30','2021-09-20 07:29:11'),
-(1539,'bd','featured','Featured','2021-02-03 03:54:30','2021-09-20 07:29:11'),
-(1540,'bd','commission','Commission','2021-02-03 03:54:30','2021-09-20 07:29:11'),
-(1541,'bd','featured_categories_updated_successfully','Featured categories updated successfully','2021-02-03 03:54:30','2021-09-20 07:29:11'),
-(1542,'bd','something_went_wrong','Something went wrong','2021-02-03 03:54:30','2021-09-20 07:29:11'),
-(1543,'bd','category_information','Category Information','2021-02-03 03:55:29','2021-09-20 07:29:11'),
-(1544,'bd','translatable','Translatable','2021-02-03 03:55:29','2021-09-20 07:29:11'),
-(1545,'bd','no_parent','No Parent','2021-02-03 03:55:29','2021-09-20 07:29:11'),
-(1546,'bd','type','Type','2021-02-03 03:55:30','2021-09-20 07:29:11'),
-(1547,'bd','physical','Physical','2021-02-03 03:55:30','2021-09-20 07:29:11'),
-(1548,'bd','digital','Digital','2021-02-03 03:55:30','2021-09-20 07:29:11'),
-(1549,'bd','200x200','200x200','2021-02-03 03:55:30','2021-02-03 03:55:30'),
-(1550,'bd','32x32','32x32','2021-02-03 03:55:30','2021-02-03 03:55:30'),
-(1551,'bd','slug','Slug','2021-02-03 03:55:30','2021-09-20 07:29:11'),
-(1552,'bd','default_language','Default Language','2021-02-03 03:55:45','2021-09-20 07:29:11'),
-(1553,'bd','add_new_language','Add New Language','2021-02-03 03:55:45','2021-09-20 07:29:11'),
-(1554,'bd','language','Language','2021-02-03 03:55:45','2021-09-20 07:29:11'),
-(1555,'bd','code','Code','2021-02-03 03:55:45','2021-09-20 07:29:11'),
-(1556,'bd','rtl','RTL','2021-02-03 03:55:45','2021-09-20 07:29:11'),
-(1557,'bd','translation','Translation','2021-02-03 03:55:45','2021-09-20 07:29:11'),
-(1558,'bd','settings_updated_successfully','Settings updated successfully','2021-02-03 03:55:48','2021-09-20 07:29:11'),
 (1559,'en','search_in_menu','Search in menu','2021-02-03 03:55:48','2021-09-20 07:29:11'),
 (1560,'en','uploaded_files','Uploaded Files','2021-02-03 03:55:48','2021-09-20 07:29:11'),
 (1561,'en','shipping_cities','Shipping Cities','2021-02-03 03:55:48','2021-09-20 07:29:11'),
@@ -65719,8 +65636,7 @@ INSERT INTO `translations` VALUES
 (10009,'af','support','ملاتړ','2021-02-09 07:17:44','2021-09-20 07:29:37'),
 (10010,'af','ticket','ټیکټ','2021-02-09 07:17:44','2021-09-20 07:29:37'),
 (10011,'af','product_queries','د محصول پوښتنې','2021-02-09 07:17:44','2021-09-20 07:29:37'),
-(10012,'af','website_setup','د ویب پا Setې تنظیم','2021-02-09 07:17:44','2021-09-20 07:29:37');
-INSERT INTO `translations` VALUES
+(10012,'af','website_setup','د ویب پا Setې تنظیم','2021-02-09 07:17:44','2021-09-20 07:29:37'),
 (10013,'af','header','سرۍ','2021-02-09 07:17:44','2021-09-20 07:29:37'),
 (10014,'af','footer','فوټر','2021-02-09 07:17:44','2021-09-20 07:29:37'),
 (10015,'af','pages','پا .ې','2021-02-09 07:17:44','2021-09-20 07:29:37'),
@@ -65861,7 +65777,8 @@ INSERT INTO `translations` VALUES
 (10150,'af','go_to_home','کور ته تلل','2021-02-09 07:18:15','2021-09-20 07:29:37'),
 (10151,'af','login_to_admin_panel','اډمین پینل ته ننوتل','2021-02-09 07:18:15','2021-09-20 07:29:37'),
 (10152,'af','s3_file_system_credentials','د S3 فایل سیسټم سندونه','2021-02-09 07:18:15','2021-09-20 07:29:37'),
-(10153,'af','aws_access_key_id','AWS_ACCESS_KEY_ID','2021-02-09 07:18:16','2021-09-20 07:29:37'),
+(10153,'af','aws_access_key_id','AWS_ACCESS_KEY_ID','2021-02-09 07:18:16','2021-09-20 07:29:37');
+INSERT INTO `translations` VALUES
 (10154,'af','aws_secret_access_key','AWS_SECRET_ACCESS_KEY','2021-02-09 07:18:16','2021-09-20 07:29:37'),
 (10155,'af','aws_default_region','AWS_DEFAULT_REGION','2021-02-09 07:18:16','2021-09-20 07:29:37'),
 (10156,'af','aws_bucket','AWS_BUCKET','2021-02-09 07:18:16','2021-09-20 07:29:37'),
@@ -75173,8 +75090,7 @@ INSERT INTO `translations` VALUES
 (19462,'ke','use_character_number_hypen_only','Tumia tabia, nambari, hypen tu','2021-02-09 08:22:57','2021-09-20 07:30:06'),
 (19463,'ke','add_content','Ongeza Yaliyomo','2021-02-09 08:22:57','2021-09-20 07:30:06'),
 (19464,'ke','seo_fields','Mashamba ya Seo','2021-02-09 08:22:57','2021-09-20 07:30:06'),
-(19465,'ke','update_page','Sasisha Ukurasa','2021-02-09 08:22:57','2021-09-20 07:30:06');
-INSERT INTO `translations` VALUES
+(19465,'ke','update_page','Sasisha Ukurasa','2021-02-09 08:22:57','2021-09-20 07:30:06'),
 (19466,'ke','default_language','Lugha Mbadala','2021-02-09 08:22:58','2021-09-20 07:30:06'),
 (19467,'ke','add_new_language','Ongeza Lugha Mpya','2021-02-09 08:22:58','2021-09-20 07:30:06'),
 (19468,'ke','rtl','RTL','2021-02-09 08:22:58','2021-09-20 07:30:06'),
@@ -75333,7 +75249,8 @@ INSERT INTO `translations` VALUES
 (19621,'ke','download_your_product','Pakua Bidhaa Yako','2021-02-09 08:23:01','2021-09-20 07:30:06'),
 (19622,'ke','option','Chaguo','2021-02-09 08:23:02','2021-09-20 07:30:06'),
 (19623,'ke','applied_refund_request','Ombi la Kurejeshewa Fedha','2021-02-09 08:23:02','2021-09-20 07:30:06'),
-(19624,'ke','item_has_been_renoved_from_wishlist','Kipengee kimebadilishwa kutoka orodha ya matamanio','2021-02-09 08:23:02','2021-09-20 07:30:06'),
+(19624,'ke','item_has_been_renoved_from_wishlist','Kipengee kimebadilishwa kutoka orodha ya matamanio','2021-02-09 08:23:02','2021-09-20 07:30:06');
+INSERT INTO `translations` VALUES
 (19625,'ke','bulk_products_upload','Bidhaa za Wingi Pakia','2021-02-09 08:23:02','2021-09-20 07:30:06'),
 (19626,'ke','upload_csv','Pakia CSV','2021-02-09 08:23:02','2021-09-20 07:30:06'),
 (19627,'ke','create_a_ticket','Unda Tiketi','2021-02-09 08:23:02','2021-09-20 07:30:06'),
@@ -82877,7 +82794,165 @@ INSERT INTO `translations` VALUES
 (27169,'en','homepage_3__minima','Homepage 3 - Minima','2026-12-01 10:52:53','2026-12-01 10:52:53'),
 (27170,'en','homepage_4__megamart','Homepage 4 - Megamart','2026-12-01 10:52:53','2026-12-01 10:52:53'),
 (27171,'en','configure_your_page_layout','Configure your page layout','2026-12-01 10:52:54','2026-12-01 10:52:54'),
-(27172,'en','no_products_in_this_category_yet','No products in this category yet.','2026-12-01 11:00:07','2026-12-01 11:00:07');
+(27172,'en','no_products_in_this_category_yet','No products in this category yet.','2026-12-01 11:00:07','2026-12-01 11:00:07'),
+(27173,'en','total_sales_alltime','Total Sales Alltime','2026-12-04 22:39:03','2026-12-04 22:39:03'),
+(27174,'en','payouts_this_month','Payouts this month','2026-12-04 22:39:03','2026-12-04 22:39:03'),
+(27175,'en','net_sales','Net Sales','2026-12-04 22:39:03','2026-12-04 22:39:03'),
+(27176,'en','by_sale_category','By Sale Category','2026-12-04 22:39:04','2026-12-04 22:39:04'),
+(27177,'en','by_expense_category','By Expense Category','2026-12-04 22:39:04','2026-12-04 22:39:04'),
+(27178,'en','sale_analytics','Sale Analytics','2026-12-04 22:39:04','2026-12-04 22:39:04'),
+(27179,'en','payouts_analytics','Payouts Analytics','2026-12-04 22:39:04','2026-12-04 22:39:04'),
+(27180,'en','product_sales','Product Sales','2026-12-04 22:39:04','2026-12-04 22:39:04'),
+(27181,'en','seller_subscription','Seller Subscription','2026-12-04 22:39:04','2026-12-04 22:39:04'),
+(27182,'en','customer_subscription','Customer Subscription','2026-12-04 22:39:04','2026-12-04 22:39:04'),
+(27183,'en','delivery','Delivery','2026-12-04 22:39:04','2026-12-04 22:39:04'),
+(27184,'en','seller_payout','Seller Payout','2026-12-04 22:39:04','2026-12-04 22:39:04'),
+(27185,'en','product_refund','Product Refund','2026-12-04 22:39:04','2026-12-04 22:39:04'),
+(27186,'en','filter_by_delivery_status','Filter by Delivery Status','2026-12-04 22:39:08','2026-12-04 22:39:08'),
+(27187,'en','seller','Seller','2026-12-04 22:39:08','2026-12-04 22:39:08'),
+(27188,'en','inhouse_order','Inhouse Order','2026-12-04 22:39:08','2026-12-04 22:39:08'),
+(27189,'en','tracking_code_optional','Tracking Code (optional)','2026-12-04 22:39:24','2026-12-04 22:39:24'),
+(27190,'en','additional_info','Additional Info','2026-12-04 22:39:27','2026-12-04 22:39:27'),
+(27191,'en','order_tracking_code_has_been_updated','Order tracking code has been updated','2026-12-04 22:39:28','2026-12-04 22:39:28'),
+(27192,'en','review','Review','2026-12-04 23:08:45','2026-12-04 23:08:45'),
+(27193,'en','not_delivered_yet','Not Delivered Yet','2026-12-04 23:08:46','2026-12-04 23:08:46'),
+(27194,'en','has_been_paid','has been Paid','2026-12-04 23:17:48','2026-12-04 23:17:48'),
+(27195,'en','has_been_delivered','has been Delivered','2026-12-04 23:17:48','2026-12-04 23:17:48'),
+(27196,'en','not_found','Not Found','2026-12-04 23:21:11','2026-12-04 23:21:11'),
+(27197,'en','_has_been_paid',' has been Paid','2026-12-04 23:21:11','2026-12-04 23:21:11'),
+(27198,'en','_has_been_delivered',' has been Delivered','2026-12-04 23:21:12','2026-12-04 23:21:12'),
+(27199,'en','_has_been_confirmed',' has been Confirmed','2026-12-08 03:53:31','2026-12-08 03:53:31'),
+(27200,'en','login_to_your_seller_account','Login To Your Seller Account','2026-12-09 05:08:56','2026-12-09 05:08:56'),
+(27201,'et','home','መነሻ','2026-12-09 12:16:17','2026-12-09 12:16:17'),
+(27202,'et','affiliate','አጋርነት','2026-12-09 12:16:17','2026-12-09 12:16:17'),
+(27203,'et','track_order','ትዕዛዝ ይከታተሉ','2026-12-09 12:16:17','2026-12-09 12:16:17'),
+(27204,'et','all','ሁሉም','2026-12-09 12:16:17','2026-12-09 12:16:17'),
+(27205,'et','all_categories','ሁሉም ምድቦች','2026-12-09 12:16:17','2026-12-09 12:16:17'),
+(27206,'et','categories','ምድቦች','2026-12-09 12:16:17','2026-12-09 12:16:17'),
+(27207,'et','i_am_shopping_for','ምን መግዛት ይፈልጋሉ?','2026-12-09 12:16:17','2026-12-09 12:16:17'),
+(27208,'et','search','ፈልግ','2026-12-09 12:16:17','2026-12-09 12:16:17'),
+(27209,'et','search_in_category','በምድብ ውስጥ ይፈልጉ','2026-12-09 12:16:17','2026-12-09 12:16:17'),
+(27210,'et','cart','ጋሪ','2026-12-09 12:16:18','2026-12-09 12:16:18'),
+(27211,'et','cart_items','በጋሪው ያሉ ዕቃዎች','2026-12-09 12:16:18','2026-12-09 12:16:18'),
+(27212,'et','view_cart','ጋሪውን ይመልከቱ','2026-12-09 12:16:18','2026-12-09 12:16:18'),
+(27213,'et','checkout','ክፍያ ፈጽም','2026-12-09 12:16:19','2026-12-09 12:16:19'),
+(27214,'et','subtotal','ንዑስ ድምር','2026-12-09 12:16:19','2026-12-09 12:16:19'),
+(27215,'et','your_cart_is_empty','ጋሪዎ ባዶ ነው','2026-12-09 12:16:19','2026-12-09 12:16:19'),
+(27216,'et','wishlist','የምኞት ዝርዝር','2026-12-09 12:16:19','2026-12-09 12:16:19'),
+(27217,'et','my_wishlist','የምኞት ዝርዝሬ','2026-12-09 12:16:19','2026-12-09 12:16:19'),
+(27218,'et','compare','አወዳድር','2026-12-09 12:16:19','2026-12-09 12:16:19'),
+(27219,'et','notifications','ማሳወቂያዎች','2026-12-09 12:16:19','2026-12-09 12:16:19'),
+(27220,'et','no_notification_found','ምንም ማሳወቂያ የለም','2026-12-09 12:16:19','2026-12-09 12:16:19'),
+(27221,'et','view_all_notifications','ሁሉንም ማሳወቂያዎች ይመልከቱ','2026-12-09 12:16:19','2026-12-09 12:16:19'),
+(27222,'et','my_account','የእኔ መለያ','2026-12-09 12:16:19','2026-12-09 12:16:19'),
+(27223,'et','dashboard','ዳሽቦርድ','2026-12-09 12:16:19','2026-12-09 12:16:19'),
+(27224,'et','logout','ውጣ','2026-12-09 12:16:19','2026-12-09 12:16:19'),
+(27225,'et','login','ግባ','2026-12-09 12:16:19','2026-12-09 12:16:19'),
+(27226,'et','log_in','ግባ','2026-12-09 12:16:19','2026-12-09 12:16:19'),
+(27227,'et','registration','ምዝገባ','2026-12-09 12:16:19','2026-12-09 12:16:19'),
+(27228,'et','order_history','የትዕዛዝ ታሪክ','2026-12-09 12:16:19','2026-12-09 12:16:19'),
+(27229,'et','purchase_history','የግዢ ታሪክ','2026-12-09 12:16:20','2026-12-09 12:16:20'),
+(27230,'et','my_wallet','የእኔ ቦርሳ','2026-12-09 12:16:20','2026-12-09 12:16:20'),
+(27231,'et','support_ticket','የድጋፍ ጥያቄ','2026-12-09 12:16:20','2026-12-09 12:16:20'),
+(27232,'et','conversations','ውይይቶች','2026-12-09 12:16:20','2026-12-09 12:16:20'),
+(27233,'et','downloads','ማውረዶች','2026-12-09 12:16:20','2026-12-09 12:16:20'),
+(27234,'et','seller_login','የሻጭ መግቢያ','2026-12-09 12:16:20','2026-12-09 12:16:20'),
+(27235,'et','seller_zone','የሻጮች ክፍል','2026-12-09 12:16:20','2026-12-09 12:16:20'),
+(27236,'et','login_to_seller_panel','ወደ ሻጭ ፓነል ይግቡ','2026-12-09 12:16:20','2026-12-09 12:16:20'),
+(27237,'et','download_seller_app','የሻጭ መተግበሪያ ያውርዱ','2026-12-09 12:16:20','2026-12-09 12:16:20'),
+(27238,'et','best_selling','በብዛት የተሸጡ','2026-12-09 12:16:20','2026-12-09 12:16:20'),
+(27239,'et','new_products','አዳዲስ ምርቶች','2026-12-09 12:16:20','2026-12-09 12:16:20'),
+(27240,'et','featured_products','ተለይተው የቀረቡ ምርቶች','2026-12-09 12:16:20','2026-12-09 12:16:20'),
+(27241,'et','recommended_for_you','ለእርስዎ የተመረጡ','2026-12-09 12:16:21','2026-12-09 12:16:21'),
+(27242,'et','last_viewed_products','በቅርቡ የታዩ ምርቶች','2026-12-09 12:16:21','2026-12-09 12:16:21'),
+(27243,'et','flash_sale','ፈጣን ቅናሽ','2026-12-09 12:16:21','2026-12-09 12:16:21'),
+(27244,'et','new','አዲስ','2026-12-09 12:16:21','2026-12-09 12:16:21'),
+(27245,'et','used','ያገለገለ','2026-12-09 12:16:21','2026-12-09 12:16:21'),
+(27246,'et','reviews','ግምገማዎች','2026-12-09 12:16:21','2026-12-09 12:16:21'),
+(27247,'et','classified_ads','ማስታወቂያዎች','2026-12-09 12:16:21','2026-12-09 12:16:21'),
+(27248,'et','view_all','ሁሉንም ይመልከቱ','2026-12-09 12:16:21','2026-12-09 12:16:21'),
+(27249,'et','view_all_brands','ሁሉንም ብራንዶች ይመልከቱ','2026-12-09 12:16:21','2026-12-09 12:16:21'),
+(27250,'et','view_all_categories','ሁሉንም ምድቦች ይመልከቱ','2026-12-09 12:16:21','2026-12-09 12:16:21'),
+(27251,'et','view_all_sellers','ሁሉንም ሻጮች ይመልከቱ','2026-12-09 12:16:21','2026-12-09 12:16:21'),
+(27252,'et','view_all_products','ሁሉንም ምርቶች ይመልከቱ','2026-12-09 12:16:21','2026-12-09 12:16:21'),
+(27253,'et','top_brands','ታዋቂ ብራንዶች','2026-12-09 12:16:21','2026-12-09 12:16:21'),
+(27254,'et','top_sellers','ምርጥ ሻጮች','2026-12-09 12:16:21','2026-12-09 12:16:21'),
+(27255,'et','visit_store','መደብሩን ይጎብኙ','2026-12-09 12:16:21','2026-12-09 12:16:21'),
+(27256,'et','contacts','ያግኙን','2026-12-09 12:16:21','2026-12-09 12:16:21'),
+(27257,'et','address','አድራሻ','2026-12-09 12:16:21','2026-12-09 12:16:21'),
+(27258,'et','phone','ስልክ','2026-12-09 12:16:22','2026-12-09 12:16:22'),
+(27259,'et','email','ኢሜይል','2026-12-09 12:16:22','2026-12-09 12:16:22'),
+(27260,'et','follow_us','ይከተሉን','2026-12-09 12:16:22','2026-12-09 12:16:22'),
+(27261,'et','mobile_apps','የሞባይል መተግበሪያዎች','2026-12-09 12:16:22','2026-12-09 12:16:22'),
+(27262,'et','subscribe','ይመዝገቡ','2026-12-09 12:16:22','2026-12-09 12:16:22'),
+(27263,'et','your_email_address','የኢሜይል አድራሻዎ','2026-12-09 12:16:22','2026-12-09 12:16:22'),
+(27264,'et','be_an_affiliate_partner','የአጋርነት ፕሮግራም ይቀላቀሉ','2026-12-09 12:16:22','2026-12-09 12:16:22'),
+(27265,'et','terms__conditions','ውሎች እና ሁኔታዎች','2026-12-09 12:16:22','2026-12-09 12:16:22'),
+(27266,'et','return_policy','የመመለሻ ፖሊሲ','2026-12-09 12:16:22','2026-12-09 12:16:22'),
+(27267,'et','support_policy','የድጋፍ ፖሊሲ','2026-12-09 12:16:22','2026-12-09 12:16:22'),
+(27268,'et','privacy_policy','የግላዊነት ፖሊሲ','2026-12-09 12:16:22','2026-12-09 12:16:22'),
+(27269,'et','main_menu','ዋና ምናሌ','2026-12-09 12:16:22','2026-12-09 12:16:22'),
+(27270,'et','or','ወይም','2026-12-09 12:16:22','2026-12-09 12:16:22'),
+(27271,'et','password','የይለፍ ቃል','2026-12-09 12:16:22','2026-12-09 12:16:22'),
+(27272,'et','confirm_password','የይለፍ ቃል ያረጋግጡ','2026-12-09 12:16:22','2026-12-09 12:16:22'),
+(27273,'et','full_name','ሙሉ ስም','2026-12-09 12:16:22','2026-12-09 12:16:22'),
+(27274,'et','your_name','ስምዎ','2026-12-09 12:16:22','2026-12-09 12:16:22'),
+(27275,'et','forgot_password','የይለፍ ቃል ረሱ?','2026-12-09 12:16:23','2026-12-09 12:16:23'),
+(27276,'et','remember_me','አስታውሰኝ','2026-12-09 12:16:23','2026-12-09 12:16:23'),
+(27277,'et','welcome_back','እንኳን በደህና ተመለሱ','2026-12-09 12:16:23','2026-12-09 12:16:23'),
+(27278,'et','back_to_store','ወደ መደብሩ ተመለስ','2026-12-09 12:16:23','2026-12-09 12:16:23'),
+(27279,'et','create_an_account','መለያ ይክፈቱ','2026-12-09 12:16:23','2026-12-09 12:16:23'),
+(27280,'et','create_your_account','መለያዎን ይክፈቱ','2026-12-09 12:16:23','2026-12-09 12:16:23'),
+(27281,'et','create_account','መለያ ክፈት','2026-12-09 12:16:23','2026-12-09 12:16:23'),
+(27282,'et','already_have_an_account','መለያ አለዎት?','2026-12-09 12:16:23','2026-12-09 12:16:23'),
+(27283,'et','it_takes_less_than_a_minute','ከአንድ ደቂቃ ያነሰ ጊዜ ይወስዳል።','2026-12-09 12:16:23','2026-12-09 12:16:23'),
+(27284,'et','enter_your_password','የይለፍ ቃልዎን ያስገቡ','2026-12-09 12:16:23','2026-12-09 12:16:23'),
+(27285,'et','create_a_password','የይለፍ ቃል ይፍጠሩ','2026-12-09 12:16:23','2026-12-09 12:16:23'),
+(27286,'et','type_it_again','እንደገና ያስገቡ','2026-12-09 12:16:23','2026-12-09 12:16:23'),
+(27287,'et','password_must_contain_at_least_6_digits','የይለፍ ቃል ቢያንስ 6 ቁምፊዎች ሊኖሩት ይገባል','2026-12-09 12:16:23','2026-12-09 12:16:23'),
+(27288,'et','use_email_instead','በኢሜይል ይጠቀሙ','2026-12-09 12:16:23','2026-12-09 12:16:23'),
+(27289,'et','show_password','የይለፍ ቃል አሳይ','2026-12-09 12:16:24','2026-12-09 12:16:24'),
+(27290,'et','continue_with_google','በGoogle ይቀጥሉ','2026-12-09 12:16:24','2026-12-09 12:16:24'),
+(27291,'et','continue_with_facebook','በFacebook ይቀጥሉ','2026-12-09 12:16:24','2026-12-09 12:16:24'),
+(27292,'et','continue_with_apple','በApple ይቀጥሉ','2026-12-09 12:16:24','2026-12-09 12:16:24'),
+(27293,'et','continue_with_x','በX ይቀጥሉ','2026-12-09 12:16:24','2026-12-09 12:16:24'),
+(27294,'et','your_neighbourhood_market_online','የሰፈርዎ ገበያ፣ በመስመር ላይ።','2026-12-09 12:16:24','2026-12-09 12:16:24'),
+(27295,'et','groceries_electronics_fashion_and_more_from_sellers_near_you_in_one_place','ግሮሰሪ፣ ኤሌክትሮኒክስ፣ ፋሽን እና ሌሎችም ከአቅራቢያዎ ሻጮች፣ በአንድ ቦታ።','2026-12-09 12:16:24','2026-12-09 12:16:24'),
+(27296,'et','log_in_to_track_your_orders_see_your_wishlist_and_check_out_faster','ትዕዛዞችዎን ለመከታተል፣ የምኞት ዝርዝርዎን ለማየት እና በፍጥነት ለመግዛት ይግቡ።','2026-12-09 12:16:24','2026-12-09 12:16:24'),
+(27297,'et','join_your_neighbourhood_market','የሰፈርዎን ገበያ ይቀላቀሉ።','2026-12-09 12:16:24','2026-12-09 12:16:24'),
+(27298,'et','create_a_free_account_to_save_favourites_check_out_faster_and_follow_every_order','ተወዳጆችዎን ለማስቀመጥ፣ በፍጥነት ለመግዛት እና እያንዳንዱን ትዕዛዝ ለመከታተል ነጻ መለያ ይክፈቱ።','2026-12-09 12:16:24','2026-12-09 12:16:24'),
+(27299,'et','new_here','አዲስ ነዎት?','2026-12-09 12:17:47','2026-12-09 12:17:47'),
+(27300,'et','sell_to_shoppers_near_you','በአቅራቢያዎ ላሉ ገዢዎች ይሽጡ።','2026-12-09 12:40:21','2026-12-09 12:40:21'),
+(27301,'et','open_your_shop_list_your_products_and_manage_every_order_from_one_seller_dashboard','መደብርዎን ይክፈቱ፣ ምርቶችዎን ይዘርዝሩ እና እያንዳንዱን ትዕዛዝ ከአንድ የሻጭ ዳሽቦርድ ያስተዳድሩ።','2026-12-09 12:40:21','2026-12-09 12:40:21'),
+(27302,'et','open_your_shop','መደብርዎን ይክፈቱ','2026-12-09 12:40:21','2026-12-09 12:40:21'),
+(27303,'et','create_your_seller_account_and_tell_us_about_your_shop','የሻጭ መለያዎን ይፍጠሩ እና ስለ መደብርዎ ይንገሩን።','2026-12-09 12:40:21','2026-12-09 12:40:21'),
+(27304,'et','your_details','የእርስዎ መረጃ','2026-12-09 12:40:21','2026-12-09 12:40:21'),
+(27305,'et','your_shop','የእርስዎ መደብር','2026-12-09 12:40:21','2026-12-09 12:40:21'),
+(27306,'et','shop_name','የመደብር ስም','2026-12-09 12:40:22','2026-12-09 12:40:22'),
+(27307,'et','shop_address','የመደብር አድራሻ','2026-12-09 12:40:22','2026-12-09 12:40:22'),
+(27308,'et','as_shoppers_will_see_it','ገዢዎች እንደሚያዩት','2026-12-09 12:40:22','2026-12-09 12:40:22'),
+(27309,'et','area_street_or_landmark','ሰፈር፣ መንገድ ወይም ምልክት','2026-12-09 12:40:22','2026-12-09 12:40:22'),
+(27310,'et','register_your_shop','መደብርዎን ያስመዝግቡ','2026-12-09 12:40:23','2026-12-09 12:40:23'),
+(27311,'et','already_selling_with_us','ቀድሞውኑ ከእኛ ጋር ይሸጣሉ?','2026-12-09 12:40:23','2026-12-09 12:40:23'),
+(27312,'et','please_verify_you_are_human','እባክዎ ሰው መሆንዎን ያረጋግጡ!','2026-12-09 12:40:24','2026-12-09 12:40:24'),
+(27313,'et','seller_log_in','የሻጭ መግቢያ','2026-12-09 13:05:45','2026-12-09 13:05:45'),
+(27314,'et','log_in_to_manage_your_shop_products_and_orders','መደብርዎን፣ ምርቶችዎን እና ትዕዛዞችዎን ለማስተዳደር ይግቡ።','2026-12-09 13:05:45','2026-12-09 13:05:45'),
+(27315,'et','not_selling_yet','ገና እየሸጡ አይደሉም?','2026-12-09 13:05:45','2026-12-09 13:05:45'),
+(27316,'et','back_to_log_in','ወደ መግቢያ ተመለስ','2026-12-09 13:41:53','2026-12-09 13:41:53'),
+(27317,'et','forgot_your_password','የይለፍ ቃልዎን ረሱ?','2026-12-09 13:41:54','2026-12-09 13:41:54'),
+(27318,'et','enter_the_email_on_your_account_and_we_will_send_you_a_code_to_reset_your_password','በመለያዎ ላይ ያለውን ኢሜይል ያስገቡ፤ የይለፍ ቃልዎን ለመቀየር ኮድ እንልክልዎታለን።','2026-12-09 13:41:54','2026-12-09 13:41:54'),
+(27319,'et','enter_the_phone_number_or_email_on_your_account_and_we_will_send_you_a_code_to_reset_your_password','በመለያዎ ላይ ያለውን ስልክ ቁጥር ወይም ኢሜይል ያስገቡ፤ የይለፍ ቃልዎን ለመቀየር ኮድ እንልክልዎታለን።','2026-12-09 13:41:54','2026-12-09 13:41:54'),
+(27320,'et','send_reset_code','ኮድ ላክ','2026-12-09 13:41:54','2026-12-09 13:41:54'),
+(27321,'et','remembered_it','አስታወሱት?','2026-12-09 13:41:54','2026-12-09 13:41:54'),
+(27322,'et','set_a_new_password','አዲስ የይለፍ ቃል ያዘጋጁ','2026-12-09 13:41:54','2026-12-09 13:41:54'),
+(27323,'et','we_sent_a_6digit_code_to_your_email_enter_it_below_with_your_new_password','ባለ 6 አሃዝ ኮድ ወደ ኢሜይልዎ ልከናል። ከአዲሱ የይለፍ ቃልዎ ጋር ከታች ያስገቡት።','2026-12-09 13:41:54','2026-12-09 13:41:54'),
+(27324,'et','reset_code','የማረጋገጫ ኮድ','2026-12-09 13:41:54','2026-12-09 13:41:54'),
+(27325,'et','6digit_code','ባለ 6 አሃዝ ኮድ','2026-12-09 13:41:54','2026-12-09 13:41:54'),
+(27326,'et','new_password','አዲስ የይለፍ ቃል','2026-12-09 13:41:54','2026-12-09 13:41:54'),
+(27327,'et','confirm_new_password','አዲሱን የይለፍ ቃል ያረጋግጡ','2026-12-09 13:41:54','2026-12-09 13:41:54'),
+(27328,'et','reset_password','የይለፍ ቃል ቀይር','2026-12-09 13:41:54','2026-12-09 13:41:54'),
+(27329,'et','no_code_yet','ኮዱ አልደረሰዎትም?','2026-12-09 13:41:54','2026-12-09 13:41:54'),
+(27330,'et','send_it_again','እንደገና ላክ','2026-12-09 13:41:54','2026-12-09 13:41:54');
 /*!40000 ALTER TABLE `translations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -82901,7 +82976,7 @@ CREATE TABLE `uploads` (
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=111 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=113 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -82916,18 +82991,18 @@ INSERT INTO `uploads` VALUES
 (3,'N2g15mvs7kJEqGqTXFpqhkFVX9L6lAdzXrMuHoLP','uploads/all/N2g15mvs7kJEqGqTXFpqhkFVX9L6lAdzXrMuHoLP.png',9,55958,'png','image','https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600&auto=format&fit=crop&q=80','2026-11-18 13:32:46','2026-11-23 10:42:00',NULL),
 (4,'XQ9m4kmgwMO6WJMbmkivJiMVgxdMzCHbpyhY0H1q','uploads/all/XQ9m4kmgwMO6WJMbmkivJiMVgxdMzCHbpyhY0H1q.png',9,77485,'png','image','https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600&auto=format&fit=crop&q=80','2026-11-18 13:32:46','2026-11-23 10:42:01',NULL),
 (5,'MojWAZPGjKHBVtNonq5gK29gRAvxe4qJaFBZqUxJ','uploads/all/MojWAZPGjKHBVtNonq5gK29gRAvxe4qJaFBZqUxJ.png',9,591150,'png','image','https://images.unsplash.com/photo-1585421514738-01798e348b17?w=600&auto=format&fit=crop&q=80','2026-11-18 13:32:47','2026-11-23 10:42:01',NULL),
-(6,'dD7v8s63jYuMus8g530IN7xJNcyJqXNgKDcOQGZb','uploads/all/dD7v8s63jYuMus8g530IN7xJNcyJqXNgKDcOQGZb.jpg',9,218992,'jpg','image','https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?w=600&auto=format&fit=crop&q=80','2026-11-18 13:32:47','2026-11-23 10:42:02',NULL),
+(6,'dD7v8s63jYuMus8g530IN7xJNcyJqXNgKDcOQGZb','uploads/all/dD7v8s63jYuMus8g530IN7xJNcyJqXNgKDcOQGZb.jpg',9,218992,'jpg','image','https://images.unsplash.com/photo-1550963295-019d8a8a61c5?w=600&auto=format&fit=crop&q=80','2026-11-18 13:32:47','2026-12-09 11:22:41',NULL),
 (7,'bv6s9RAqlsiUclTm5IJH9ytKMWD0UzwuZATkQfON','uploads/all/bv6s9RAqlsiUclTm5IJH9ytKMWD0UzwuZATkQfON.jpg',9,253470,'jpg','image','https://images.unsplash.com/photo-1587831990711-23ca6441447b?w=600&auto=format&fit=crop&q=80','2026-11-18 13:32:47','2026-11-23 10:42:02',NULL),
 (8,'SMwjGAsZDMTIhnjM16wtBVj9GPYdiMwpt7L3ulzr','uploads/all/SMwjGAsZDMTIhnjM16wtBVj9GPYdiMwpt7L3ulzr.jpg',9,59414,'jpg','image','https://images.unsplash.com/photo-1558002038-1055907df827?w=600&auto=format&fit=crop&q=80','2026-11-18 13:32:47','2026-11-23 10:42:02',NULL),
-(9,'Gk5ZMyvPbHsftpvR99RUjXPuwOn7dN8CbrwTjf3k','uploads/all/Gk5ZMyvPbHsftpvR99RUjXPuwOn7dN8CbrwTjf3k.jpg',9,74679,'jpg','image','https://images.unsplash.com/photo-1582139329536-e7284fece509?w=600&auto=format&fit=crop&q=80','2026-11-18 13:32:47','2026-11-23 10:42:03',NULL),
+(9,'Gk5ZMyvPbHsftpvR99RUjXPuwOn7dN8CbrwTjf3k','uploads/all/Gk5ZMyvPbHsftpvR99RUjXPuwOn7dN8CbrwTjf3k.jpg',9,74679,'jpg','image','https://images.unsplash.com/photo-1713857297379-6fc26e70f581?w=600&auto=format&fit=crop&q=80','2026-11-18 13:32:47','2026-12-09 11:22:41',NULL),
 (10,'ro7nI2t8LjkGpdeQE4gszEJJ7JHnI65AcZQyNAO8','uploads/all/ro7nI2t8LjkGpdeQE4gszEJJ7JHnI65AcZQyNAO8.jpg',9,35191,'jpg','image','https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600&auto=format&fit=crop&q=80','2026-11-18 13:32:47','2026-11-23 10:42:03',NULL),
 (11,'CwiGP57IRqiQxkafHQ0m27Q2cPyzxWBzbtVENvBt','uploads/all/CwiGP57IRqiQxkafHQ0m27Q2cPyzxWBzbtVENvBt.jpg',9,116877,'jpg','image','https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=600&auto=format&fit=crop&q=80','2026-11-18 13:32:48','2026-11-23 10:42:03',NULL),
 (12,'hvPdwsKtQVwhGb8fd1Hn1rwynrqs0z82JeuqT1jg','uploads/all/hvPdwsKtQVwhGb8fd1Hn1rwynrqs0z82JeuqT1jg.webp',9,27408,'webp','image','https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=600&auto=format&fit=crop&q=80','2026-11-18 13:32:48','2026-11-23 10:42:04',NULL),
 (13,'ATxixM2mGOKGcJxTp1UqMDdofhS4Jh4N1spopMgi','uploads/all/ATxixM2mGOKGcJxTp1UqMDdofhS4Jh4N1spopMgi.png',9,20494,'png','image','https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&auto=format&fit=crop&q=80','2026-11-18 13:32:48','2026-11-23 10:42:04',NULL),
-(14,'8sALM0ctu1XP9YYtecs2wJTySWbjL18ygZrzyWu5','uploads/all/8sALM0ctu1XP9YYtecs2wJTySWbjL18ygZrzyWu5.png',9,100445,'png','image','https://images.unsplash.com/photo-1580910051074-3eb694886505?w=600&auto=format&fit=crop&q=80','2026-11-18 13:32:48','2026-11-23 10:42:04',NULL),
+(14,'8sALM0ctu1XP9YYtecs2wJTySWbjL18ygZrzyWu5','uploads/all/8sALM0ctu1XP9YYtecs2wJTySWbjL18ygZrzyWu5.png',9,100445,'png','image','https://images.unsplash.com/photo-1559312379-6eff3ba65888?w=600&auto=format&fit=crop&q=80','2026-11-18 13:32:48','2026-12-09 11:22:41',NULL),
 (15,'X6FHcjyWMJyPcCeugFLxhAyuyL08cUyjfPXr8eQQ','uploads/all/X6FHcjyWMJyPcCeugFLxhAyuyL08cUyjfPXr8eQQ.jpg',9,46178,'jpg','image','https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=600&auto=format&fit=crop&q=80','2026-11-18 13:32:48','2026-11-23 10:42:05',NULL),
-(16,'yr31oAArwtVLE8O5UsKbEj0aF63sX2t6XuFUY33B','uploads/all/yr31oAArwtVLE8O5UsKbEj0aF63sX2t6XuFUY33B.jpg',9,31712,'jpg','image','https://images.unsplash.com/photo-1550009158-9ebf69173e03?w=600&auto=format&fit=crop&q=80','2026-11-18 13:32:48','2026-11-23 10:42:05',NULL),
-(17,'iKBDS0dn8abfiuGZ7vz2LSEkg21mAWmiJjSzx4XK','uploads/all/iKBDS0dn8abfiuGZ7vz2LSEkg21mAWmiJjSzx4XK.jpg',9,84747,'jpg','image','https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?w=600&auto=format&fit=crop&q=80','2026-11-18 13:32:48','2026-11-23 10:42:06',NULL),
+(16,'yr31oAArwtVLE8O5UsKbEj0aF63sX2t6XuFUY33B','uploads/all/yr31oAArwtVLE8O5UsKbEj0aF63sX2t6XuFUY33B.jpg',9,31712,'jpg','image','https://images.unsplash.com/photo-1716380703770-c3dd70781e82?w=600&auto=format&fit=crop&q=80','2026-11-18 13:32:48','2026-12-09 11:22:41',NULL),
+(17,'iKBDS0dn8abfiuGZ7vz2LSEkg21mAWmiJjSzx4XK','uploads/all/iKBDS0dn8abfiuGZ7vz2LSEkg21mAWmiJjSzx4XK.jpg',9,84747,'jpg','image','https://images.unsplash.com/photo-1563453392212-326f5e854473?w=600&auto=format&fit=crop&q=80','2026-11-18 13:32:48','2026-12-09 11:22:41',NULL),
 (18,'Y5DpuhnyttnSBhcummrpjgzUiAMAhJIDiE9gUnhx','uploads/all/Y5DpuhnyttnSBhcummrpjgzUiAMAhJIDiE9gUnhx.jpg',9,58736,'jpg','image','https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&auto=format&fit=crop&q=80','2026-11-18 13:32:48','2026-11-23 10:42:06',NULL),
 (19,'JKEwQntEQ3bxNaY0TYpDXNvGh8VEQzbifmSp26pc','uploads/all/JKEwQntEQ3bxNaY0TYpDXNvGh8VEQzbifmSp26pc.png',9,34657,'png','image','https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=600&auto=format&fit=crop&q=80','2026-11-18 13:32:48','2026-11-23 10:42:07',NULL),
 (20,'KizGW666vNebEFBJavjww205EKlrpoGeIZCVX6Uh','uploads/all/KizGW666vNebEFBJavjww205EKlrpoGeIZCVX6Uh.jpg',9,34733,'jpg','image','https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&auto=format&fit=crop&q=80','2026-11-18 13:32:49','2026-11-23 10:42:07',NULL),
@@ -82945,33 +83020,33 @@ INSERT INTO `uploads` VALUES
 (54,'promo_accessories_watches','uploads/all/promo_accessories_watches.jpg',9,90000,'jpg','image','https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&auto=format&fit=crop&q=80','2026-11-23 16:15:34','2026-11-23 16:15:34',NULL),
 (60,'cat_15','uploads/all/cat_15.jpg',9,60000,'jpg','image','https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&auto=format&fit=crop&q=80','2026-11-23 16:15:35','2026-11-23 16:15:35',NULL),
 (61,'cat_16','uploads/all/cat_16.jpg',9,60000,'jpg','image','https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=600&auto=format&fit=crop&q=80','2026-11-23 16:15:36','2026-11-23 16:15:36',NULL),
-(62,'cat_17','uploads/all/cat_17.jpg',9,60000,'jpg','image','https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=600&auto=format&fit=crop&q=80','2026-11-23 16:15:36','2026-11-23 16:15:36',NULL),
+(62,'cat_17','uploads/all/cat_17.jpg',9,60000,'jpg','image','https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80','2026-11-23 16:15:36','2026-12-09 11:26:24',NULL),
 (63,'cat_18','uploads/all/cat_18.jpg',9,60000,'jpg','image','https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=600&auto=format&fit=crop&q=80','2026-11-23 16:15:37','2026-11-23 16:15:37',NULL),
 (64,'cat_19','uploads/all/cat_19.jpg',9,60000,'jpg','image','https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=600&auto=format&fit=crop&q=80','2026-11-23 16:15:37','2026-11-23 16:15:37',NULL),
 (65,'cat_20','uploads/all/cat_20.jpg',9,60000,'jpg','image','https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600&auto=format&fit=crop&q=80','2026-11-23 16:15:37','2026-11-23 16:15:37',NULL),
 (66,'cat_21','uploads/all/cat_21.jpg',9,60000,'jpg','image','https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=600&auto=format&fit=crop&q=80','2026-11-23 16:15:38','2026-11-23 16:15:38',NULL),
 (67,'cat_22','uploads/all/cat_22.jpg',9,60000,'jpg','image','https://images.unsplash.com/photo-1585421514738-01798e348b17?w=600&auto=format&fit=crop&q=80','2026-11-23 16:15:38','2026-11-23 16:15:38',NULL),
-(68,'cat_23','uploads/all/cat_23.jpg',9,60000,'jpg','image','https://images.unsplash.com/photo-1581783342308-f792dbdd27c5?w=600&auto=format&fit=crop&q=80','2026-11-23 16:15:39','2026-11-23 16:15:39',NULL),
+(68,'cat_23','uploads/all/cat_23.jpg',9,60000,'jpg','image','https://images.unsplash.com/photo-1586864387967-d02ef85d93e8?w=600&auto=format&fit=crop&q=80','2026-11-23 16:15:39','2026-12-09 11:26:24',NULL),
 (69,'cat_24','uploads/all/cat_24.jpg',9,60000,'jpg','image','https://images.unsplash.com/photo-1534353473418-4cfa6c56fd38?w=600&auto=format&fit=crop&q=80','2026-11-23 16:15:39','2026-11-23 16:15:39',NULL),
 (70,'cat_25','uploads/all/cat_25.jpg',9,60000,'jpg','image','https://images.unsplash.com/photo-1617137984095-74e4e5e3613f?w=600&auto=format&fit=crop&q=80','2026-11-23 16:15:40','2026-11-23 16:15:40',NULL),
 (71,'cat_26','uploads/all/cat_26.jpg',9,60000,'jpg','image','https://images.unsplash.com/photo-1483985988355-763728e1935b?w=600&auto=format&fit=crop&q=80','2026-11-23 16:15:40','2026-11-23 16:15:40',NULL),
-(72,'halal_root_banner','uploads/all/halal_root_banner.jpg',9,85000,'jpg','image','https://images.unsplash.com/photo-1544816155-12df9643f363?w=1400&auto=format&fit=crop&q=80','2026-11-23 17:09:08','2026-11-23 17:09:08',NULL),
-(73,'halal_root_icon','uploads/all/halal_root_icon.png',9,85000,'jpg','image','https://images.unsplash.com/photo-1544816155-12df9643f363?w=64&auto=format&fit=crop&q=80','2026-11-23 17:09:08','2026-11-23 17:09:08',NULL),
-(74,'halal_sub_meat','uploads/all/halal_meat.jpg',9,85000,'jpg','image','https://images.unsplash.com/photo-1603048588665-791ca8aea617?w=600&auto=format&fit=crop&q=80','2026-11-23 17:09:08','2026-11-23 17:09:08',NULL),
+(72,'halal_root_banner','uploads/all/halal_root_banner.jpg',9,85000,'jpg','image','https://images.unsplash.com/photo-1648288725063-6b1b7981fa97?w=1400&auto=format&fit=crop&q=80','2026-11-23 17:09:08','2026-12-09 11:26:24',NULL),
+(73,'halal_root_icon','uploads/all/halal_root_icon.png',9,85000,'jpg','image','https://images.unsplash.com/photo-1648288725063-6b1b7981fa97?w=64&auto=format&fit=crop&q=80','2026-11-23 17:09:08','2026-12-09 11:26:25',NULL),
+(74,'halal_sub_meat','uploads/all/halal_meat.jpg',9,85000,'jpg','image','https://images.unsplash.com/photo-1690983322025-aab4f95a0269?w=600&auto=format&fit=crop&q=80','2026-11-23 17:09:08','2026-12-09 11:26:25',NULL),
 (75,'halal_sub_groceries','uploads/all/halal_groceries.jpg',9,85000,'jpg','image','https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=600&auto=format&fit=crop&q=80','2026-11-23 17:09:08','2026-11-23 17:09:08',NULL),
 (76,'halal_sub_dairy','uploads/all/halal_dairy.jpg',9,85000,'jpg','image','https://images.unsplash.com/photo-1628088062854-d1870b4553da?w=600&auto=format&fit=crop&q=80','2026-11-23 17:09:08','2026-11-23 17:09:08',NULL),
-(77,'halal_sub_sweets','uploads/all/halal_sweets.jpg',9,85000,'jpg','image','https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600&auto=format&fit=crop&q=80','2026-11-23 17:09:08','2026-11-23 17:09:08',NULL),
+(77,'halal_sub_sweets','uploads/all/halal_sweets.jpg',9,85000,'jpg','image','https://images.unsplash.com/photo-1598110750624-207050c4f28c?w=600&auto=format&fit=crop&q=80','2026-11-23 17:09:08','2026-12-09 11:26:25',NULL),
 (78,'halal_sub_personal_care','uploads/all/halal_personal_care.jpg',9,85000,'jpg','image','https://images.unsplash.com/photo-1608248597359-597551062f6b?w=600&auto=format&fit=crop&q=80','2026-11-23 17:09:08','2026-11-23 17:09:08',NULL),
-(79,'halal_sub_lifestyle','uploads/all/halal_lifestyle.jpg',9,85000,'jpg','image','https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=600&auto=format&fit=crop&q=80','2026-11-23 17:09:08','2026-11-23 17:09:08',NULL),
-(80,'prod_fresh-halal-beef-prime-cuts-1kg','uploads/all/prod_fresh-halal-beef-prime-cuts-1kg.jpg',9,95000,'jpg','image','https://images.unsplash.com/photo-1603048588665-791ca8aea617?w=600&auto=format&fit=crop&q=80','2026-11-23 17:10:47','2026-11-23 17:10:47',NULL),
+(79,'halal_sub_lifestyle','uploads/all/halal_lifestyle.jpg',9,85000,'jpg','image','https://images.unsplash.com/photo-1589725617374-6d1cd65c8014?w=600&auto=format&fit=crop&q=80','2026-11-23 17:09:08','2026-12-09 11:26:25',NULL),
+(80,'prod_fresh-halal-beef-prime-cuts-1kg','uploads/all/prod_fresh-halal-beef-prime-cuts-1kg.jpg',9,95000,'jpg','image','https://images.unsplash.com/photo-1690983322025-aab4f95a0269?w=600&auto=format&fit=crop&q=80','2026-11-23 17:10:47','2026-12-09 11:22:41',NULL),
 (81,'prod_organic-halal-whole-chicken-15kg','uploads/all/prod_organic-halal-whole-chicken-15kg.jpg',9,95000,'jpg','image','https://images.unsplash.com/photo-1587593810167-a84920ea0781?w=600&auto=format&fit=crop&q=80','2026-11-23 17:11:23','2026-11-23 17:11:23',NULL),
 (82,'prod_premium-basmati-rice-5kg','uploads/all/prod_premium-basmati-rice-5kg.jpg',9,95000,'jpg','image','https://images.unsplash.com/photo-1586201375761-83865001e31c?w=600&auto=format&fit=crop&q=80','2026-11-23 17:11:23','2026-11-23 17:11:23',NULL),
 (83,'prod_pure-halal-cold-pressed-olive-oil-1l','uploads/all/prod_pure-halal-cold-pressed-olive-oil-1l.jpg',9,95000,'jpg','image','https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=600&auto=format&fit=crop&q=80','2026-11-23 17:11:23','2026-11-23 17:11:23',NULL),
 (84,'prod_artisanal-halal-gouda-cheese-500g','uploads/all/prod_artisanal-halal-gouda-cheese-500g.jpg',9,95000,'jpg','image','https://images.unsplash.com/photo-1628088062854-d1870b4553da?w=600&auto=format&fit=crop&q=80','2026-11-23 17:11:23','2026-11-23 17:11:23',NULL),
-(85,'prod_medina-ajwa-premium-dates-500g','uploads/all/prod_medina-ajwa-premium-dates-500g.jpg',9,95000,'jpg','image','https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600&auto=format&fit=crop&q=80','2026-11-23 17:11:23','2026-11-23 17:11:23',NULL),
-(86,'prod_turkish-pistachio-baklava-box-750g','uploads/all/prod_turkish-pistachio-baklava-box-750g.jpg',9,95000,'jpg','image','https://images.unsplash.com/photo-1519869325930-281384150729?w=600&auto=format&fit=crop&q=80','2026-11-23 17:11:23','2026-11-23 17:11:23',NULL),
+(85,'prod_medina-ajwa-premium-dates-500g','uploads/all/prod_medina-ajwa-premium-dates-500g.jpg',9,95000,'jpg','image','https://images.unsplash.com/photo-1648288725055-5ba4063355b9?w=600&auto=format&fit=crop&q=80','2026-11-23 17:11:23','2026-12-09 11:22:41',NULL),
+(86,'prod_turkish-pistachio-baklava-box-750g','uploads/all/prod_turkish-pistachio-baklava-box-750g.jpg',9,95000,'jpg','image','https://images.unsplash.com/photo-1598110750624-207050c4f28c?w=600&auto=format&fit=crop&q=80','2026-11-23 17:11:23','2026-12-09 11:22:41',NULL),
 (87,'prod_alcohol-free-arabian-oud-perfume-oil-12ml','uploads/all/prod_alcohol-free-arabian-oud-perfume-oil-12ml.jpg',9,95000,'jpg','image','https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?w=600&auto=format&fit=crop&q=80','2026-11-23 17:11:23','2026-11-24 13:13:18',NULL),
-(88,'prod_handwoven-velvet-prayer-rug-mat','uploads/all/prod_handwoven-velvet-prayer-rug-mat.jpg',9,95000,'jpg','image','https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=600&auto=format&fit=crop&q=80','2026-11-23 17:11:23','2026-11-23 17:11:23',NULL),
+(88,'prod_handwoven-velvet-prayer-rug-mat','uploads/all/prod_handwoven-velvet-prayer-rug-mat.jpg',9,95000,'jpg','image','https://images.unsplash.com/photo-1589725617374-6d1cd65c8014?w=600&auto=format&fit=crop&q=80','2026-11-23 17:11:23','2026-12-09 11:22:41',NULL),
 (89,'kirbgebeya_hero_banner','uploads/all/kirbgebeya_hero_banner.png',9,931056,'png','image',NULL,'2026-11-26 08:27:28','2026-11-26 08:27:28',NULL),
 (90,'live_GQSjU71nXMTit80uGLJqTCM6nylwMp4GeQISLK4F','uploads/all/GQSjU71nXMTit80uGLJqTCM6nylwMp4GeQISLK4F.png',9,1388991,'png','image',NULL,'2026-12-01 12:51:13','2026-12-01 12:51:13',NULL),
 (91,'live_v7VfjOXEROhZ42y1Cs3ddt0viNUli02xfahL4Vok','uploads/all/v7VfjOXEROhZ42y1Cs3ddt0viNUli02xfahL4Vok.png',9,390505,'png','image',NULL,'2026-12-01 12:51:13','2026-12-01 12:51:13',NULL),
@@ -82993,7 +83068,9 @@ INSERT INTO `uploads` VALUES
 (107,'brand_Hikvision','uploads/all/daxfZBYmiAdYThmBEYUyI3rAfzfbcCvMiTwwFWII.png',9,83488,'png','image',NULL,'2026-12-01 14:57:57','2026-12-01 14:57:57',NULL),
 (108,'brand_HP','uploads/all/oAphhCpvhTu2ATVzIfGumYeuDKRpYWLVpWUFV1LL.png',9,65815,'png','image',NULL,'2026-12-01 14:57:57','2026-12-01 14:57:57',NULL),
 (109,'brand_Dell','uploads/all/lPlpYZ1nlRmlxYgxc19F1FOrc0288MogNmjSUSON.png',9,118689,'png','image',NULL,'2026-12-01 14:57:57','2026-12-01 14:57:57',NULL),
-(110,'brand_Lenovo','uploads/all/T1SiZcLZEQlsDIS5XkSvp4OAQ5Q3iOci2fZe66o7.png',9,82432,'png','image',NULL,'2026-12-01 14:57:57','2026-12-01 14:57:57',NULL);
+(110,'brand_Lenovo','uploads/all/T1SiZcLZEQlsDIS5XkSvp4OAQ5Q3iOci2fZe66o7.png',9,82432,'png','image',NULL,'2026-12-01 14:57:57','2026-12-01 14:57:57',NULL),
+(111,'prod_tea_40','uploads/all/prod_tea_40.jpg',9,95000,'jpg','image','https://images.unsplash.com/photo-1715017245474-5533582014a3?w=600&auto=format&fit=crop&q=80','2026-12-09 11:22:41','2026-12-09 11:22:41',NULL),
+(112,'prod_tea_41','uploads/all/prod_tea_41.jpg',9,95000,'jpg','image','https://images.unsplash.com/photo-1563822249366-3efb23b8e0c9?w=600&auto=format&fit=crop&q=80','2026-12-09 11:22:41','2026-12-09 11:22:41',NULL);
 /*!40000 ALTER TABLE `uploads` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -83065,7 +83142,7 @@ CREATE TABLE `users` (
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `users_email_unique` (`email`)
-) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -83076,8 +83153,8 @@ LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
 INSERT INTO `users` VALUES
 (3,NULL,NULL,NULL,NULL,NULL,'seller','Mr. Seller','seller@example.com','2018-12-11 18:00:00',NULL,NULL,'$2y$10$eUKRlkmm2TAug75cfGQ4i.WoUbcJ2uVPqUlVkox.cv4CCyGEIMQEm','4oNOc2EpwaFO0TGtnNi1BKxRgQf7z5iQWVP4pEDXNaD7OFgH2PUvLOEISX89',NULL,'https://lh3.googleusercontent.com/-7OnRtLyua5Q/AAAAAAAAAAI/AAAAAAAADRk/VqWKMl4f8CI/photo.jpg?sz=50',NULL,'Demo address','US',NULL,'Demo city','1234',NULL,0.00,0,'3dLUoHsR1l',NULL,NULL,'2018-10-07 04:42:57','2020-03-05 01:33:22'),
-(8,NULL,NULL,NULL,NULL,NULL,'customer','Mr. Customer','customer@example.com','2018-12-11 18:00:00',NULL,NULL,'$2y$10$eUKRlkmm2TAug75cfGQ4i.WoUbcJ2uVPqUlVkox.cv4CCyGEIMQEm','P0yVAR74Co25KbJ6gek4ztbRO4OOJWLcETuhaH22vr7QNhlXkfgFxTwHv2bK',NULL,'https://lh3.googleusercontent.com/-7OnRtLyua5Q/AAAAAAAAAAI/AAAAAAAADRk/VqWKMl4f8CI/photo.jpg?sz=50',NULL,'Demo address','US',NULL,'Demo city','1234',NULL,0.00,0,'8zJTyXTlTT',NULL,NULL,'2018-10-07 04:42:57','2020-03-03 04:26:11'),
-(9,NULL,NULL,NULL,NULL,NULL,'admin','Admin','admin@example.com','2026-11-18 11:52:29',NULL,NULL,'$2y$10$GWLLztJTf9sUstssse/rGO7dWi6CWKsHLTQXtHs2neS1oakjeGGJe','ABVspQ15B9TLJV7iaMUJPcUkoOw9cbyAXvMtMSTJQeVKH3MfAXfcJlo6mw5k',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,0.00,0,NULL,NULL,0,'2026-11-18 11:52:29','2026-11-18 11:52:29'),
+(8,NULL,NULL,NULL,NULL,NULL,'customer','Mr. Customer','customer@example.com','2018-12-11 18:00:00',NULL,NULL,'$2y$10$eUKRlkmm2TAug75cfGQ4i.WoUbcJ2uVPqUlVkox.cv4CCyGEIMQEm','aCkLn9c23xE8b0uYWqW3gqlX4l1Kpx9VK8N3O92u8LIMpQQbDF6wFMDQFvw7',NULL,'https://lh3.googleusercontent.com/-7OnRtLyua5Q/AAAAAAAAAAI/AAAAAAAADRk/VqWKMl4f8CI/photo.jpg?sz=50',NULL,'Demo address','US',NULL,'Demo city','1234',NULL,0.00,0,'8zJTyXTlTT',NULL,NULL,'2018-10-07 04:42:57','2020-03-03 04:26:11'),
+(9,NULL,NULL,NULL,NULL,NULL,'admin','Admin','admin@example.com','2026-11-18 11:52:29',NULL,NULL,'$2y$10$GWLLztJTf9sUstssse/rGO7dWi6CWKsHLTQXtHs2neS1oakjeGGJe','dUVhtKrl3e219R0SpF8j9QNIXuxPC6d5tYYwA6SMGmh5Nl1uBcaEksb7af8N',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,0.00,0,NULL,NULL,0,'2026-11-18 11:52:29','2026-11-18 11:52:29'),
 (10,NULL,NULL,NULL,NULL,NULL,'customer','Yasin wake','yasingemal960@gmail.com','2026-11-23 10:11:54',NULL,NULL,'$2y$10$S3pMKm7keY6SOwjku2h03uJ2pxvBtJmu7jAIqIR94e6YZDl7/E78e',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,0.00,0,NULL,NULL,0,'2026-11-23 10:27:53','2026-11-23 10:27:54'),
 (11,NULL,NULL,NULL,NULL,NULL,'admin','Super Admin','superadmin@kirbgebeya.com','2026-11-26 07:59:12',NULL,NULL,'$2y$10$ZEgmPjnxV.001LS9VddNeeM4uLPbfk3aU8WqkQbIYmg0kgB06BANq',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,0.00,0,NULL,NULL,0,'2026-11-26 07:59:12','2026-11-26 07:59:12'),
 (12,NULL,NULL,NULL,NULL,NULL,'customer','yasin ahmed','yasin@gmail.com','2026-11-26 09:11:20',NULL,NULL,'$2y$10$Sxn/2Gx/xCaNzhGuL87A1OxwxDRzMEYJxBL0gbFVc28xgKaMEijqu',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,0.00,0,NULL,NULL,0,'2026-11-26 09:02:20','2026-11-26 09:02:20');
@@ -83167,6 +83244,10 @@ LOCK TABLES `zones` WRITE;
 /*!40000 ALTER TABLE `zones` DISABLE KEYS */;
 /*!40000 ALTER TABLE `zones` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Dumping routines for database 'shop'
+--
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -83177,4 +83258,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-02 12:31:57
+-- Dump completed on 2026-12-11 16:42:36
