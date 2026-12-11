@@ -59,7 +59,7 @@ class HomeController extends Controller
                 ->orderBy('rating', 'desc')
                 ->orderBy('num_of_sale', 'desc')
                 ->orderBy('id', 'desc')
-                ->limit(20)
+                ->limit(60)
                 ->get();
         });
     }

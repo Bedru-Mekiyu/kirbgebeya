@@ -1,4 +1,11 @@
-@if (isset($recommended_products) && count($recommended_products) > 0)
+@php
+    // only products the shopper has not already seen in the rows above
+    $shownIds = collect(get_featured_products())->pluck('id')
+        ->merge(collect(get_best_selling_products(20))->pluck('id'))
+        ->merge(collect($newest_products ?? [])->pluck('id'));
+    $recommended_products = collect($recommended_products ?? [])->whereNotIn('id', $shownIds->all())->take(12);
+@endphp
+@if (count($recommended_products) > 0)
     <section class="mb-2 mb-md-3 mt-2 mt-md-3">
         <div class="container">
             <!-- Top Section -->

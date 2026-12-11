@@ -104,11 +104,11 @@
                     <!-- Right side -->
                     <div class="col-lg-9">
                         
-                        <!-- Reviews & Ratings -->
-                        @include('frontend.product_details.review_section')
-
                         <!-- Description, Video, Downloads -->
                         @include('frontend.product_details.description')
+
+                        <!-- Reviews & Ratings -->
+                        @include('frontend.product_details.review_section')
                         
                         <!-- Related products -->
                         @include('frontend.product_details.frequently_bought_products')
@@ -130,6 +130,7 @@
 @endsection
 
 @section('modal')
+    @include('frontend.product_details.buy_bar')
     <!-- Image Modal -->
     <div class="modal fade" id="image_modal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
         aria-hidden="true">

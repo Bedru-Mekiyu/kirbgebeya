@@ -383,6 +383,8 @@
     @endif
 
     <!-- Featured Products -->
+    @include('frontend.classic.partials.category_shortcuts')
+
     <div id="section_featured" class="kg-home-products">
         @include('frontend.classic.partials.featured_products_section')
     </div>
@@ -411,7 +413,7 @@
 
     <!-- Recommended For You (product grid) -->
     <div id="section_recommended" class="kg-home-products">
-        @include('frontend.classic.partials.recommended_products_section', ['recommended_products' => $recommended_products ?? collect()])
+        @include('frontend.classic.partials.recommended_products_section', ['recommended_products' => $recommended_products ?? collect(), 'newest_products' => $newest_products])
     </div>
 
     <!-- Banner row 3 (admin: Home Banner 3) -->

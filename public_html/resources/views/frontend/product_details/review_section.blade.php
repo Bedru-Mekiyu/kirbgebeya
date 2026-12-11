@@ -1,3 +1,13 @@
+@if ($detailedProduct->reviews->count() == 0)
+<div class="bg-white border mb-4 p-3 p-sm-4 d-flex flex-wrap align-items-center justify-content-between">
+    <div>
+        <h3 class="fs-16 fw-700 mb-1">{{ translate('Reviews & Ratings') }}</h3>
+        <span class="fs-13 opacity-60">{{ translate('There have been no reviews for this product yet.') }}</span>
+    </div>
+    <a href="javascript:void(0);" onclick="product_review('{{ $detailedProduct->id }}')"
+        class="btn btn-sm btn-secondary-base fw-400 rounded-0 text-white mt-2 mt-sm-0">{{ translate('Rate this Product') }}</a>
+</div>
+@else
 <div class="bg-white border mb-4">
     <div class="p-3 p-sm-4">
         <h3 class="fs-16 fw-700 mb-0">
@@ -39,3 +49,4 @@
     <!-- Reviews -->
     @include('frontend.product_details.reviews')
 </div>
+@endif

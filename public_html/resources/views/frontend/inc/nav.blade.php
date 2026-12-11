@@ -577,6 +577,8 @@
                                         $menu_url = url(str_replace(['http://domain.com', 'https://domain.com'], '', $raw_menu_link));
                                         $menu_active = url()->current() == $menu_url;
                                     @endphp
+                                    {{-- the header already has "Seller Login"; never offer a second seller entry beside it --}}
+                                    @continue(get_setting('vendor_system_activation') == 1 && \Illuminate\Support\Str::endsWith(rtrim($menu_url, '/'), '/shops/create'))
                                     <li class="h-100">
                                         <a href="{{ $menu_url }}"
                                             class="kg-nav-link text-nowrap {{ $nav_txt_color }} header_menu_links @if ($menu_active) active @endif"
@@ -715,6 +717,8 @@
                             $raw_mobile_menu_link = json_decode(get_setting('header_menu_links'), true)[$key] ?? '/';
                             $mobile_menu_url = url(str_replace(['http://domain.com', 'https://domain.com'], '', $raw_mobile_menu_link));
                         @endphp
+                        {{-- the header already has "Seller Login"; never offer a second seller entry beside it --}}
+                        @continue(get_setting('vendor_system_activation') == 1 && \Illuminate\Support\Str::endsWith(rtrim($mobile_menu_url, '/'), '/shops/create'))
                         <li class="mr-0">
                             <a href="{{ $mobile_menu_url }}"
                                 class="fs-13 px-3 py-3 w-100 d-inline-block fw-700 text-dark header_menu_links

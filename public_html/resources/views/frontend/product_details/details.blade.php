@@ -33,13 +33,6 @@
                     {{ translate('reviews') }})</span>
             </div>
         @endif
-        <!-- Estimate Shipping Time -->
-        @if ($detailedProduct->est_shipping_days)
-            <div class="col-auto fs-14 mt-1">
-                <small class="mr-1 opacity-50 fs-14">{{ translate('Estimate Shipping Time') }}:</small>
-                <span class="fw-500">{{ $detailedProduct->est_shipping_days }} {{ translate('Days') }}</span>
-            </div>
-        @endif
         <!-- In stock -->
         @if ($detailedProduct->digital == 1)
             <div class="col-12 mt-1">
@@ -342,6 +335,8 @@
         @endif
     @endif
 
+    @include('frontend.product_details.delivery_info')
+
     @if ($detailedProduct->auction_product != 1)
         <form id="option-choice-form">
             @csrf
@@ -488,7 +483,7 @@
         @endif
     @else
         <!-- Add to cart & Buy now Buttons -->
-        <div class="mt-3">
+        <div class="mt-3" id="kg-main-buy">
             @if ($detailedProduct->digital == 0)
                 @if ($detailedProduct->external_link != null)
                     <a type="button" class="btn btn-primary buy-now fw-600 add-to-cart px-4 rounded-0"
@@ -548,33 +543,6 @@
                 @endif
             </div>
         </div>
-
-        <!-- Refund -->
-        @php
-            $refund_sticker = get_setting('refund_sticker');
-        @endphp
-        @if (addon_is_activated('refund_request'))
-            <div class="row no-gutters mt-3">
-                <div class="col-sm-2">
-                    <div class="text-secondary fs-14 fw-400 mt-2">{{ translate('Refund') }}</div>
-                </div>
-                <div class="col-sm-10">
-                    @if ($detailedProduct->refundable == 1)
-                        <a href="{{ route('returnpolicy') }}" target="_blank">
-                            @if ($refund_sticker != null)
-                                <img src="{{ uploaded_asset($refund_sticker) }}" height="36">
-                            @else
-                                <img src="{{ static_asset('assets/img/refund-sticker.jpg') }}" height="36">
-                            @endif
-                        </a>
-                        <a href="{{ route('returnpolicy') }}" class="text-blue hov-text-primary fs-14 ml-3"
-                            target="_blank">{{ translate('View Policy') }}</a>
-                    @else
-                        <div class="text-dark fs-14 fw-400 mt-2">{{ translate('Not Applicable') }}</div>
-                    @endif
-                </div>
-            </div>
-        @endif
 
         <!-- Seller Guarantees -->
         @if ($detailedProduct->digital == 1)

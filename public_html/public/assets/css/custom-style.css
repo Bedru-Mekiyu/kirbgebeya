@@ -147,3 +147,62 @@
 }
 @keyframes kg-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .btn.kg-busy::after { animation-duration: 1.5s; } }
+
+/* ---- Storefront usability (2026-12) ---- */
+
+/* Search is always visible on phones and tablets, on its own row under the logo */
+@media (max-width: 991.98px) {
+    .logo-bar-area > .container > .d-flex { flex-wrap: wrap; }
+    .logo-bar-area [data-target=".front-header-search"] { display: none !important; }
+    .logo-bar-area .front-header-search {
+        position: static; order: 10; flex: 0 0 100%; height: auto;
+        opacity: 1; transform: none; padding-bottom: 10px;
+    }
+    .logo-bar-area .front-header-search .live-search-scope { padding-left: 0 !important; padding-right: 0 !important; }
+}
+
+/* Category shortcuts */
+.kg-cats { padding: 10px 0 4px; }
+.kg-cats ul { overflow-x: auto; gap: 12px; padding-bottom: 6px; scrollbar-width: none; }
+.kg-cats li { flex: 0 0 72px; }
+.kg-cats-icon {
+    display: flex; align-items: center; justify-content: center; width: 52px; height: 52px;
+    margin: 0 auto 4px; border-radius: 50%; border: 1px solid #e5e5e5;
+    font-weight: 700; font-size: 18px; color: var(--primary);
+}
+.kg-cats-name {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    font-size: 11px; line-height: 1.3; text-transform: capitalize;
+}
+
+/* One product card style: equal square-ish frame, nothing cropped */
+.aiz-card-box > .position-relative > a > img { width: 100%; height: 100%; object-fit: contain; }
+
+/* Buy bar on product pages; sits above the phone bottom menu */
+.kg-buybar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 1025; background: #fff;
+    border-top: 1px solid #e5e5e5; box-shadow: 0 -4px 12px rgba(0, 0, 0, .08); padding: 8px 0;
+}
+.kg-buybar .btn { white-space: nowrap; }
+@media (max-width: 1199.98px) { .kg-buybar { bottom: 58px; } }
+@media (max-width: 419.98px) { .kg-buybar .btn { padding-left: 10px; padding-right: 10px; font-size: 13px; } }
+
+/* Slim cookie notice that does not cover the bottom menu (bottom-positioned notices only) */
+@media (max-width: 1199.98px) {
+    .aiz-custom-alert.bottom-left, .aiz-custom-alert.bottom-right { bottom: 66px; }
+}
+@media (max-width: 767.98px) {
+    .aiz-custom-alert.bottom-left, .aiz-custom-alert.bottom-right { left: 8px; right: 8px; max-width: none; }
+    .aiz-cookie-alert > div { display: flex; align-items: center; gap: 10px; padding: 8px 12px !important; font-size: 12px; }
+    .aiz-cookie-alert > div > div { margin-bottom: 0 !important; }
+    .aiz-cookie-alert .btn-block { width: auto; flex: 0 0 auto; font-size: 12px; padding: 6px 12px; }
+    .aiz-cookie-alert p { margin-bottom: 0; }
+}
+/* the notice sits above the buy bar, and the footer can scroll clear of it */
+body:has(#kg-buybar:not([hidden])) { padding-bottom: 62px; }
+body:has(#kg-buybar:not([hidden])) .aiz-custom-alert.bottom-left,
+body:has(#kg-buybar:not([hidden])) .aiz-custom-alert.bottom-right { bottom: 128px; }
+@media (min-width: 1200px) {
+    body:has(#kg-buybar:not([hidden])) .aiz-custom-alert.bottom-left,
+    body:has(#kg-buybar:not([hidden])) .aiz-custom-alert.bottom-right { bottom: 70px; }
+}

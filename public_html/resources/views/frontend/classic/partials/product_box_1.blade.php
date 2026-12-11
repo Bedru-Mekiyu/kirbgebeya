@@ -30,12 +30,7 @@
     </div>
 
     <div class="p-2 p-md-3 text-left">
-        <!-- Product name -->
-        <h3 class="fw-400 fs-13 text-truncate-2 lh-1-4 mb-0 h-35px text-center">
-            <a href="{{ $product_url }}" class="d-block text-reset hov-text-primary"
-                title="{{ $product->getTranslation('name') }}">{{ $product->getTranslation('name') }}</a>
-        </h3>
-        <div class="fs-14 d-flex justify-content-center mt-3">
+        <div class="fs-14 d-flex flex-wrap">
             @if ($product->auction_product == 0)
                 <!-- Previous price -->
                 @if (home_base_price($product) != home_discounted_base_price($product))
@@ -55,5 +50,10 @@
                 </div>
             @endif
         </div>
+        <!-- Product name -->
+        <h3 class="fw-400 fs-13 text-truncate-2 lh-1-4 mt-1 mb-0 h-35px">
+            <a href="{{ $product_url }}" class="d-block text-reset hov-text-primary"
+                title="{{ $product->getTranslation('name') }}">{{ $product->getTranslation('name') }}</a>
+        </h3>
     </div>
 </div>
