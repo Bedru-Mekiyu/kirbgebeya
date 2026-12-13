@@ -161,6 +161,9 @@ $server->on('Request', function (SwooleRequest $swReq, SwooleResponse $swRes) us
     $app->setLocale($defaultLocale);
     Carbon::setLocale($defaultLocale);
 
+    // A guard must not keep a session store or user resolved for an earlier request.
+    $app->forgetInstance('session.store');
+    $app->forgetInstance('auth.driver');
     if ($app->resolved('auth')) {
         $app['auth']->forgetGuards();
     }
