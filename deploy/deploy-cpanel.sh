@@ -128,7 +128,9 @@ ssh -o BatchMode=yes -o ConnectTimeout=15 "$REMOTE_HOST" "
   if ! php -m | grep -qi '^sodium\$'; then
     COMPOSER_FLAGS='--ignore-platform-req=ext-sodium'
   fi
-  composer install --no-dev --prefer-dist --optimize-autoloader --classmap-authoritative --no-interaction \${COMPOSER_FLAGS}
+  # No --classmap-authoritative: PHP-FPM opcache can keep the old class map for some minutes, and
+  # without the PSR-4 fallback every newly added class is "not found" until it expires.
+  composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction \${COMPOSER_FLAGS}
 
   php artisan migrate --path=database/migrations/2026_12_04_000001_add_high_concurrency_indexes.php --force
   php artisan migrate --path=database/migrations/2026_12_04_000002_create_jobs_and_failed_jobs_tables.php --force
