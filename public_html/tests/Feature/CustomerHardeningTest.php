@@ -100,4 +100,71 @@ class CustomerHardeningTest extends TestCase
         \Laravel\Sanctum\Sanctum::actingAs($owner);
         $this->getJson('/api/v2/re-order/' . $order->id, ['System-Key' => 'audit-system-key'])->assertOk()->assertJsonStructure(['success_msgs', 'failed_msgs']);
     }
+
+    /** @return array{0: User, 1: int} a customer and one bought item of theirs */
+    private function boughtItem(string $payment = 'paid', string $delivery = 'delivered', int $daysAgo = 0): array
+    {
+        if (!\Illuminate\Support\Facades\Schema::hasTable('refund_requests') || !addon_is_activated('refund_request')) {
+            $this->markTestSkipped('Needs the refund add-on tables.');
+        }
+        DB::table('business_settings')->updateOrInsert(['type' => 'refund_request_time'], ['value' => '7']);
+        \Illuminate\Support\Facades\Cache::forget('business_settings');
+        $buyer = $this->customer();
+        $product = DB::table('products')->value('id');
+        DB::table('products')->where('id', $product)->update(['refundable' => 1]);
+        $order = new \App\Models\Order();
+        $order->forceFill(['user_id' => $buyer->id, 'code' => 'AUDIT-' . uniqid(), 'grand_total' => 10, 'date' => time(),
+            'payment_status' => $payment, 'delivery_status' => $delivery])->save();
+        $item = DB::table('order_details')->insertGetId(['order_id' => $order->id, 'product_id' => $product, 'seller_id' => User::where('user_type', 'admin')->value('id'),
+            'quantity' => 1, 'price' => 10, 'tax' => 0, 'payment_status' => $payment, 'delivery_status' => $delivery,
+            'created_at' => now()->subDays($daysAgo), 'updated_at' => now()]);
+
+        return [$buyer, $item];
+    }
+
+    private function askForRefund(User $buyer, int $item): void
+    {
+        $this->actingAs($buyer)->post(route('refund_request_send', $item), ['reason' => 'Audit']);
+    }
+
+    private function requests(int $item): int
+    {
+        return DB::table('refund_requests')->where('order_detail_id', $item)->count();
+    }
+
+    public function test_a_refund_can_be_asked_for_once_on_a_paid_delivered_item(): void
+    {
+        [$buyer, $item] = $this->boughtItem();
+
+        $this->askForRefund($buyer, $item);
+        $this->askForRefund($buyer, $item);
+
+        $this->assertSame(1, $this->requests($item));
+    }
+
+    public function test_no_refund_without_payment_delivery_or_after_the_time_limit(): void
+    {
+        foreach ([['unpaid', 'delivered', 0], ['paid', 'pending', 0], ['paid', 'delivered', 30]] as [$payment, $delivery, $days]) {
+            [$buyer, $item] = $this->boughtItem($payment, $delivery, $days);
+            $this->askForRefund($buyer, $item);
+
+            $this->assertSame(0, $this->requests($item), "$payment $delivery $days");
+        }
+    }
+
+    public function test_the_app_applies_the_same_refund_rules(): void
+    {
+        config(['app.system_key' => 'audit-system-key']);
+        [$buyer, $item] = $this->boughtItem('unpaid');
+        \Laravel\Sanctum\Sanctum::actingAs($buyer);
+        $send = fn () => $this->postJson('/api/v2/refund-request/send', ['id' => $item, 'reason' => 'Audit'], ['System-Key' => 'audit-system-key']);
+
+        $send()->assertStatus(422)->assertJson(['success' => false]);
+        $this->assertSame(0, $this->requests($item));
+
+        DB::table('order_details')->where('id', $item)->update(['payment_status' => 'paid']);
+        $send()->assertOk()->assertJson(['success' => true]);
+        $send()->assertStatus(422);
+        $this->assertSame(1, $this->requests($item));
+    }
 }

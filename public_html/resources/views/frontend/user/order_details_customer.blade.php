@@ -149,13 +149,8 @@
                                     </td>
                                     <td class="fw-700">{{ single_price($orderDetail->price) }}</td>
                                     @if (addon_is_activated('refund_request'))
-                                        @php
-                                            $no_of_max_day = get_setting('refund_request_time');
-                                            $last_refund_date = $orderDetail->created_at->addDays($no_of_max_day);
-                                            $today_date = Carbon\Carbon::now();
-                                        @endphp
                                         <td>
-                                            @if ($orderDetail->product != null && $orderDetail->product->refundable != 0 && $orderDetail->refund_request == null && $today_date <= $last_refund_date && $orderDetail->payment_status == 'paid' && $orderDetail->delivery_status == 'delivered')
+                                            @if ($orderDetail->canRequestRefund())
                                                 <a href="{{ route('refund_request_send_page', $orderDetail->id) }}"
                                                     class="btn btn-primary btn-sm rounded-0">{{ translate('Send') }}</a>
                                             @elseif ($orderDetail->refund_request != null && $orderDetail->refund_request->refund_status == 0)

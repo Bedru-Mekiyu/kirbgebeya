@@ -21,6 +21,20 @@ class OrderDetail extends Model
         return $this->belongsTo(PickupPoint::class);
     }
 
+    /**
+     * Whether the buyer may still ask for their money back for this item. The same rule decides
+     * whether the order page offers the button.
+     */
+    public function canRequestRefund(): bool
+    {
+        return $this->product !== null
+            && $this->product->refundable != 0
+            && $this->payment_status === 'paid'
+            && $this->delivery_status === 'delivered'
+            && now()->lte($this->created_at->copy()->addDays((int) get_setting('refund_request_time')))
+            && !$this->refund_request()->exists();
+    }
+
     public function refund_request()
     {
         return $this->hasOne(RefundRequest::class);
