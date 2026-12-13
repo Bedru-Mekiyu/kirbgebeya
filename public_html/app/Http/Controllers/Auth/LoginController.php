@@ -343,6 +343,9 @@ class LoginController extends Controller
 
         $redirect_route = 'home';
 
+        // The people who run the shop are removed from the admin panel, never by this customer button.
+        abort_if(in_array(auth()->user()->user_type, ['admin', 'staff']), 403);
+
         if (auth()->user()) {
             Cart::where('user_id', auth()->user()->id)->delete();
         }
@@ -368,7 +371,9 @@ class LoginController extends Controller
                         $upload->delete();
                     }
                 } else {
-                    unlink(public_path() . '/' . $upload->file_name);
+                    if (file_exists(public_path() . '/' . $upload->file_name)) {
+                        unlink(public_path() . '/' . $upload->file_name);
+                    }
                     $upload->delete();
                 }
             }

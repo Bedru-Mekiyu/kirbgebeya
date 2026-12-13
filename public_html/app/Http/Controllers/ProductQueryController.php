@@ -14,6 +14,13 @@ class ProductQueryController extends Controller
     {
         // Staff Permission Check
         $this->middleware(['permission:view_all_product_queries'])->only('admin_index');
+
+        // The shop's own questions from customers: for the people who run the shop only.
+        $this->middleware(function ($request, $next) {
+            abort_unless(in_array(optional($request->user())->user_type, ['admin', 'staff']), 403);
+
+            return $next($request);
+        })->only(['index', 'show', 'reply']);
     }
 
     /**

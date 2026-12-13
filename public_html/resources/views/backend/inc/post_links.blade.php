@@ -1,5 +1,5 @@
 {{--
-    These admin and seller routes change data, so they only answer POST. Views keep linking to them as before;
+    These admin, seller and customer routes change data, so they only answer POST. Views keep linking to them as before;
     a click on such a link is sent as a form carrying the CSRF token. A link on another site, or in a
     customer's message, can no longer trigger one.
 --}}
@@ -20,6 +20,8 @@
         'seller.addresses.set_default', 'seller.coupon.destroy', 'seller.digitalproducts.destroy',
         'seller.my_uploads.destroy', 'seller.products.destroy', 'seller.products.duplicate',
         'wholesale_product_destroy.seller',
+        'account_delete', 'addresses.destroy', 'addresses.set_default', 'conversations.destroy',
+        'customer_products.destroy', 'followed_seller.remove', 'followed_seller.store', 'purchase_history.destroy',
     ])
         // Routes of add-ons or features that are not registered are simply left out.
         ->map(fn ($name) => \Illuminate\Support\Facades\Route::getRoutes()->getByName($name))
@@ -50,7 +52,9 @@
             var token = document.createElement('input');
             token.type = 'hidden';
             token.name = '_token';
-            token.value = @json(csrf_token());
+            // Storefront pages may refresh the token after loading, so prefer the one in the page head.
+            var meta = document.querySelector('meta[name="csrf-token"]');
+            token.value = (meta && meta.content) || @json(csrf_token());
             form.appendChild(token);
             document.body.appendChild(form);
             form.submit();

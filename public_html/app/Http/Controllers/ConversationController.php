@@ -146,6 +146,7 @@ class ConversationController extends Controller
     public function refresh(Request $request)
     {
         $conversation = Conversation::findOrFail(decrypt($request->id));
+        $this->authorizeParticipant($conversation);
         if ($conversation->sender_id == Auth::user()->id) {
             $conversation->sender_viewed = 1;
             $conversation->save();
@@ -212,5 +213,12 @@ class ConversationController extends Controller
             flash(translate('Conversation has been deleted successfully'))->success();
             return back();
         }
+    }
+
+    private function authorizeParticipant(Conversation $conversation): void
+    {
+        $user = Auth::user();
+        abort_unless(in_array($user->user_type, ['admin', 'staff'])
+            || in_array($user->id, [(int) $conversation->sender_id, (int) $conversation->receiver_id]), 403);
     }
 }

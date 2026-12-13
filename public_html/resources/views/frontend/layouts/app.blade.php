@@ -371,6 +371,7 @@
     @include('frontend.'.get_setting('homepage_select').'.partials.modal')
     
     @include('frontend.'.get_setting('homepage_select').'.partials.account_delete_modal')
+    @include('backend.inc.post_links')
 
     <div class="modal fade" id="addToCart">
         <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-zoom product-modal" id="modal-size" role="document">

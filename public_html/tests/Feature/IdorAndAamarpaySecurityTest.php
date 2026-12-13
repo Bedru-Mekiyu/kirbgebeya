@@ -91,8 +91,8 @@ class IdorAndAamarpaySecurityTest extends TestCase
         // Cross-user web IDOR attempts
         $this->actingAs($customer)->get(route('addresses.edit', $adminAddress->id))->assertStatus(403);
         $this->actingAs($customer)->post(route('addresses.update', $adminAddress->id), ['address' => 'Hacked'])->assertStatus(403);
-        $this->actingAs($customer)->get(route('addresses.destroy', $adminAddress->id))->assertStatus(403);
-        $this->actingAs($customer)->get(route('addresses.set_default', $adminAddress->id))->assertStatus(403);
+        $this->actingAs($customer)->post(route('addresses.destroy', $adminAddress->id))->assertStatus(403);
+        $this->actingAs($customer)->post(route('addresses.set_default', $adminAddress->id))->assertStatus(403);
 
         // Cross-user seller IDOR attempt
         $seller = User::where('email', 'seller@example.com')->firstOrFail();
