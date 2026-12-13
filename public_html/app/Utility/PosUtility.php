@@ -231,7 +231,7 @@ class PosUtility
                 $order->payment_type    = $data['payment_type'];
                 $order->delivery_viewed = '0';
                 $order->payment_status_viewed = '0';
-                $order->code            = date('Ymd-His') . rand(10, 99);
+                $order->code            = (new \App\Services\CheckoutService)->generateOrderCode();
                 $order->date            = strtotime('now');
                 $order->payment_status  = $data['payment_type'] != 'cash_on_delivery' ? 'paid' : 'unpaid';
                 $order->payment_details = $data['payment_type'];

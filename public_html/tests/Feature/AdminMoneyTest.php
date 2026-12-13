@@ -80,6 +80,8 @@ class AdminMoneyTest extends TestCase
             $visitor = $this->cart(null, 'audit-web-visitor-' . uniqid(), $other, 1);
 
             $this->assertSame(1, $this->sell($userId, $guest)['success']);
+            // Same-second sales must not collide on the unique order code.
+            $this->assertMatchesRegularExpression('/^\d{8}-\d{6}-[0-9A-F]{8}$/', \App\Models\Order::latest('id')->value('code'));
 
             $this->assertDatabaseMissing('carts', ['id' => $sold]);
             $this->assertDatabaseHas('carts', ['id' => $loggedIn]);

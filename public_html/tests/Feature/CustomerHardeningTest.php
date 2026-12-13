@@ -82,4 +82,22 @@ class CustomerHardeningTest extends TestCase
         $this->actingAs(User::where('user_type', 'admin')->firstOrFail())->post(route('conversations.destroy', encrypt($id)));
         $this->assertDatabaseMissing('conversations', ['id' => $id]);
     }
+
+    public function test_the_app_cannot_reorder_another_persons_order(): void
+    {
+        config(['app.system_key' => 'audit-system-key']);
+        $owner = $this->customer();
+        $order = new \App\Models\Order();
+        $order->forceFill(['user_id' => $owner->id, 'code' => 'AUDIT-' . uniqid(), 'grand_total' => 10, 'date' => time()])->save();
+        $stranger = $this->customer();
+        \Laravel\Sanctum\Sanctum::actingAs($stranger);
+        DB::table('order_details')->insert(['order_id' => $order->id, 'product_id' => DB::table('products')->where('published', 1)->where('approved', 1)->where('digital', 0)->value('id'),
+            'quantity' => 1, 'price' => 10, 'created_at' => now(), 'updated_at' => now()]);
+
+        $this->getJson('/api/v2/re-order/' . $order->id, ['System-Key' => 'audit-system-key'])->assertNotFound();
+        $this->assertDatabaseMissing('carts', ['user_id' => $stranger->id]);
+
+        \Laravel\Sanctum\Sanctum::actingAs($owner);
+        $this->getJson('/api/v2/re-order/' . $order->id, ['System-Key' => 'audit-system-key'])->assertOk()->assertJsonStructure(['success_msgs', 'failed_msgs']);
+    }
 }
