@@ -51,6 +51,8 @@ class BrandController extends Controller
      */
     public function store(Request $request)
     {
+        $request->validate(['name' => 'required|string|max:255']);
+
         $brand = new Brand;
         $brand->name = $request->name;
         $brand->meta_title = $request->meta_title;
@@ -110,6 +112,7 @@ class BrandController extends Controller
         if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
             abort(403, 'Unauthorized action.');
         }
+        $request->validate(['name' => 'required|string|max:255']);
         $brand = Brand::findOrFail($id);
         if($request->lang == config('app.default_language')){
             $brand->name = $request->name;

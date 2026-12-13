@@ -111,4 +111,24 @@ class AdminSettingsSwitchesTest extends TestCase
         $this->patch(route('sms-templates.update', $id), ['body' => 'Audit body', 'template_id' => 't1', 'status' => 1])->assertRedirect();
         $this->assertDatabaseHas('sms_templates', ['id' => $id, 'sms_body' => 'Audit body', 'status' => 1]);
     }
+
+    /** The value of this picker is filled in by script just before the form is sent. */
+    public function test_custom_alert_position_saves(): void
+    {
+        $this->post(route('business_settings.update'), ['types' => ['custom_alert_location'], 'custom_alert_location' => 'top-right'])
+            ->assertRedirect();
+        $this->assertDatabaseHas('business_settings', ['type' => 'custom_alert_location', 'value' => 'top-right']);
+    }
+
+    public function test_app_translations_save_and_show(): void
+    {
+        $language = DB::table('languages')->where('code', config('app.default_language'))->first()
+            ?? DB::table('languages')->first();
+        DB::table('app_translations')->insert(['lang' => 'en', 'lang_key' => 'audit_key', 'lang_value' => 'Audit source']);
+
+        $this->post(route('app-translations.store'), ['id' => $language->id, 'values' => ['audit_key' => 'Audit translated']])
+            ->assertRedirect();
+        $this->assertDatabaseHas('app_translations', ['lang' => $language->app_lang_code, 'lang_key' => 'audit_key', 'lang_value' => 'Audit translated']);
+        $this->get(route('app-translations.show', $language->id))->assertOk()->assertSee('Audit translated');
+    }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use App\Models\Wallet;
 use Auth;
@@ -88,20 +90,19 @@ class WalletController extends Controller
 
     public function updateApproved(Request $request)
     {
-        $wallet = Wallet::findOrFail($request->id);
-        $wallet->approval = $request->status;
-        if ($request->status == 1) {
-            $user = $wallet->user;
-            $user->balance = $user->balance + $wallet->amount;
+        // Lock the request so the same approval cannot move the balance twice.
+        return DB::transaction(function () use ($request) {
+            $wallet = Wallet::whereKey($request->id)->lockForUpdate()->firstOrFail();
+            $status = (int) $request->status === 1 ? 1 : 0;
+            if ((int) $wallet->approval === $status) {
+                return 1;
+            }
+            $wallet->approval = $status;
+            $user = User::whereKey($wallet->user_id)->lockForUpdate()->firstOrFail();
+            $user->balance += $status ? $wallet->amount : -$wallet->amount;
             $user->save();
-        } else {
-            $user = $wallet->user;
-            $user->balance = $user->balance - $wallet->amount;
-            $user->save();
-        }
-        if ($wallet->save()) {
-            return 1;
-        }
-        return 0;
+
+            return $wallet->save() ? 1 : 0;
+        });
     }
 }

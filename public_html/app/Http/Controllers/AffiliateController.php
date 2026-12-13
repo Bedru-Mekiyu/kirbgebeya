@@ -272,18 +272,30 @@ class AffiliateController extends Controller
     }
 
     public function payment_store(Request $request){
-        $affiliate_payment = new AffiliatePayment;
-        $affiliate_payment->affiliate_user_id = $request->affiliate_user_id;
-        $affiliate_payment->amount = $request->amount;
-        $affiliate_payment->payment_method = $request->payment_method;
-        $affiliate_payment->save();
+        if (!is_numeric($request->amount) || (float) $request->amount <= 0 || !$request->payment_method) {
+            flash(translate('Enter an amount greater than zero.'))->error();
+            return back();
+        }
 
-        $affiliate_user = AffiliateUser::findOrFail($request->affiliate_user_id);
-        $affiliate_user->balance -= $request->amount;
-        $affiliate_user->save();
+        return DB::transaction(function () use ($request) {
+            $affiliate_user = AffiliateUser::whereKey($request->affiliate_user_id)->lockForUpdate()->firstOrFail();
+            if ((float) $request->amount > (float) $affiliate_user->balance) {
+                flash(translate('The amount is more than this affiliate is owed.'))->error();
+                return back();
+            }
 
-        flash(translate('Payment completed'))->success();
-        return back();
+            $affiliate_payment = new AffiliatePayment;
+            $affiliate_payment->affiliate_user_id = $affiliate_user->id;
+            $affiliate_payment->amount = $request->amount;
+            $affiliate_payment->payment_method = $request->payment_method;
+            $affiliate_payment->save();
+
+            $affiliate_user->balance -= $request->amount;
+            $affiliate_user->save();
+
+            flash(translate('Payment completed'))->success();
+            return back();
+        });
     }
 
     public function payment_history($id){
@@ -512,7 +524,8 @@ class AffiliateController extends Controller
     public function withdraw_request_store(Request $request)
     {
         $minimum_affiliate_withdraw_info = \App\Models\AffiliateConfig::where('type', 'minimum_affiliate_withdraw_amount')->first();
-        if(($minimum_affiliate_withdraw_info !=null  && ($request->amount < $minimum_affiliate_withdraw_info->value)) || ($request->amount > Auth::user()->affiliate_user->balance)){
+        // A negative amount would add to the balance.
+        if(!is_numeric($request->amount) || $request->amount <= 0 || ($minimum_affiliate_withdraw_info !=null  && ($request->amount < $minimum_affiliate_withdraw_info->value)) || ($request->amount > Auth::user()->affiliate_user->balance)){
             flash(translate('Invalid withdraw Amount!'))->error();
             return redirect()->route('affiliate.user.withdraw_request_history');
         }
@@ -551,20 +564,31 @@ class AffiliateController extends Controller
     }
 
     public function withdraw_request_payment_store(Request $request){
-        $affiliate_payment = new AffiliatePayment;
-        $affiliate_payment->affiliate_user_id = $request->affiliate_user_id;
-        $affiliate_payment->amount = $request->amount;
-        $affiliate_payment->payment_method = $request->payment_method;
-        $affiliate_payment->save();
-
-        if ($request->has('affiliate_withdraw_request_id')) {
-            $affiliate_withdraw_request = AffiliateWithdrawRequest::findOrFail($request->affiliate_withdraw_request_id);
-            $affiliate_withdraw_request->status = 1;
-            $affiliate_withdraw_request->save();
+        if (!$request->payment_method) {
+            flash(translate('Choose a payment method.'))->error();
+            return back();
         }
 
-        flash(translate('Payment completed'))->success();
-        return back();
+        return DB::transaction(function () use ($request) {
+            $withdraw_request = AffiliateWithdrawRequest::whereKey($request->affiliate_withdraw_request_id)->lockForUpdate()->firstOrFail();
+            if ((int) $withdraw_request->status !== 0) {
+                flash(translate('This withdraw request has already been handled.'))->warning();
+                return back();
+            }
+
+            // Who is paid, and how much, come from the request itself, not from the form.
+            $affiliate_payment = new AffiliatePayment;
+            $affiliate_payment->affiliate_user_id = AffiliateUser::where('user_id', $withdraw_request->user_id)->firstOrFail()->id;
+            $affiliate_payment->amount = $withdraw_request->amount;
+            $affiliate_payment->payment_method = $request->payment_method;
+            $affiliate_payment->save();
+
+            $withdraw_request->status = 1;
+            $withdraw_request->save();
+
+            flash(translate('Payment completed'))->success();
+            return back();
+        });
     }
 
     public function reject_withdraw_request($id)

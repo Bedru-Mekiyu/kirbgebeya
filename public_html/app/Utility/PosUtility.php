@@ -2,6 +2,7 @@
 
 namespace App\Utility;
 
+use Illuminate\Support\Facades\DB;
 use App\Models\ProductStock;
 use App\Models\Address;
 use App\Models\Cart;
@@ -193,6 +194,20 @@ class PosUtility
 
     public static function orderStore($data)
     {
+        // A crash part way must not leave a transaction open or half a sale saved.
+        $level = DB::transactionLevel();
+        try {
+            return self::saveOrder($data);
+        } catch (\Throwable $e) {
+            while (DB::transactionLevel() > $level) {
+                DB::rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    private static function saveOrder($data)
+    {
         $shippingInfo = $data['shippingInfo'];
         if ($shippingInfo == null || $shippingInfo['name'] == null || $shippingInfo['phone'] == null || $shippingInfo['address'] == null) {
             return array('success' => 0, 'message' => translate("Please Add Shipping Information."));
@@ -229,11 +244,14 @@ class PosUtility
                     $order->manual_payment = 1;
                 }
 
+                // A sale that runs out of stock part way must leave stock and orders untouched.
+                DB::beginTransaction();
                 if ($order->save()) {
                     $subtotal = 0;
                     $tax = 0;
                     foreach ($carts as $key => $cartItem) {
                         $product_stock      = $cartItem->product->stocks->where('variant', $cartItem['variation'])->first();
+                        $product_stock      = ProductStock::whereKey($product_stock->id)->lockForUpdate()->first();
                         $product            = $product_stock->product;
                         $product_variation  = $product_stock->variant;
 
@@ -242,7 +260,7 @@ class PosUtility
 
                         if ($product->digital == 0) {
                             if ($cartItem['quantity'] > $product_stock->qty) {
-                                $order->delete();
+                                DB::rollBack();
                                 return array('success' => 0, 'message' => $product->name . ' (' . $product_variation . ') ' . translate(" just stock outs."));
                             } else {
                                 $product_stock->qty -= $cartItem['quantity'];
@@ -282,6 +300,7 @@ class PosUtility
 
                     $order->seller_id = $product->user_id;
                     $order->save();
+                    DB::commit();
 
                     $array['view']      = 'emails.invoice';
                     $array['subject']   = 'Your order has been placed - ' . $order->code;
@@ -324,10 +343,12 @@ class PosUtility
                         calculateCommissionAffilationClubPoint($order);
                     }
 
-                    Cart::where('user_id', $order->user_id)->orWhere('temp_user_id', $order->guest_id)->delete();
+                    // Matching on user or guest id would hit every cart where that column is empty.
+                    Cart::whereIn('id', $carts->pluck('id'))->delete();
 
                     return array('success' => 1, 'message' => translate('Order Completed Successfully.'));
                 } else {
+                    DB::rollBack();
                     return array('success' => 0, 'message' => translate('Please input customer information.'));
                 }
             }

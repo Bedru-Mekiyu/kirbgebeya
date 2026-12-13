@@ -30,6 +30,23 @@ class CommissionController extends Controller
                 flash(translate('This withdraw request has already been paid.'))->warning();
                 return redirect()->route('withdraw_requests_all');
             }
+            if ($withdraw_request->user_id != optional(Shop::find($request->shop_id))->user_id) {
+                flash(translate('This withdraw request belongs to another seller.'))->error();
+                return back();
+            }
+        }
+
+        // While the seller is owed money a method is required, or the payment is booked as the seller paying.
+        if (!in_array($request->payment_option, ['cash', 'bank_payment']) && optional(Shop::find($request->shop_id))->admin_to_pay > 0) {
+            flash(translate('Select Payment Method'))->error();
+            return back();
+        }
+
+        // Cash and bank transfers pay the seller, so they cannot exceed what is owed.
+        if (in_array($request->payment_option, ['cash', 'bank_payment'])
+            && round((float) $request->amount, 2) > round((float) optional(Shop::find($request->shop_id))->admin_to_pay, 2)) {
+            flash(translate('The amount is more than this seller is owed.'))->error();
+            return back();
         }
 
         $data['shop_id'] = $request->shop_id;
