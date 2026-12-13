@@ -123,7 +123,11 @@ class SellerFileUploadController extends Controller
                         }
                     }
 
-                    $path = $request->file('aiz_file')->store('uploads/all', 'local');
+                    // Saved under the extension checked above: store() would pick one from the content, such as .html.
+                    if ($type[$extension] == 'image' && $extension != 'svg' && !@getimagesize($request->file('aiz_file')->getRealPath())) {
+                        return response()->json(['result' => false, 'message' => translate('Only image can be uploaded')], 400);
+                    }
+                    $path = $request->file('aiz_file')->storeAs('uploads/all', \Illuminate\Support\Str::random(40) . '.' . $extension, 'local');
                     $size = $request->file('aiz_file')->getSize();
 
                     // Return MIME type ala mimetype extension

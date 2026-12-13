@@ -1,0 +1,14 @@
+# Uploads are data. Nothing in here may run on the server or open as a page in a visitor's browser.
+<FilesMatch "(?i)\.(php[0-9]?|phtml|phps|phar|pl|py|cgi|sh|s?html?|xhtml|js|mjs)$">
+    Require all denied
+</FilesMatch>
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+Options -ExecCGI
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    <FilesMatch "(?i)\.(svg|xml)$">
+        Header set Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox"
+    </FilesMatch>
+</IfModule>

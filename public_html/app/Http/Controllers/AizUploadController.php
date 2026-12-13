@@ -140,7 +140,11 @@ class AizUploadController extends Controller
                     file_put_contents($request->file('aiz_file'), $cleanSVG);
                 }
 
-                $path = $request->file('aiz_file')->store('uploads/all', 'local');
+                // Saved under the extension checked above: store() would pick one from the content, such as .html.
+                if ($type[$extension] == 'image' && $extension != 'svg' && !@getimagesize($request->file('aiz_file')->getRealPath())) {
+                    return '{}';
+                }
+                $path = $request->file('aiz_file')->storeAs('uploads/all', \Illuminate\Support\Str::random(40) . '.' . $extension, 'local');
                 $size = $request->file('aiz_file')->getSize();
 
                 // Return MIME type ala mimetype extension
