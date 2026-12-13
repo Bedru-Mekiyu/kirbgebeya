@@ -56,6 +56,27 @@
     <meta property="product:price:currency"
         content="{{ get_system_default_currency()->code }}" />
     <meta property="fb:app_id" content="{{ config('services.facebook_pixel.id') }}">
+    @php
+        // Product data for search engines. JSON_HEX_TAG keeps seller text from closing the script tag.
+        $structured_data = [
+            '@context' => 'https://schema.org',
+            '@type' => 'Product',
+            'name' => $detailedProduct->getTranslation('name'),
+            'image' => uploaded_asset($detailedProduct->thumbnail_img),
+            'description' => \Illuminate\Support\Str::limit(trim(strip_tags((string) $detailedProduct->getTranslation('description'))), 500),
+            'offers' => [
+                '@type' => 'Offer',
+                'url' => route('product', $detailedProduct->slug),
+                'price' => number_format((float) home_discounted_base_price($detailedProduct, false), 2, '.', ''),
+                'priceCurrency' => get_system_default_currency()->code,
+                'availability' => $availability === 'out of stock' ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+            ],
+        ];
+        if ($detailedProduct->brand) {
+            $structured_data['brand'] = ['@type' => 'Brand', 'name' => $detailedProduct->brand->name];
+        }
+    @endphp
+    <script type="application/ld+json">{!! json_encode($structured_data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 @endsection
 
 @section('content')

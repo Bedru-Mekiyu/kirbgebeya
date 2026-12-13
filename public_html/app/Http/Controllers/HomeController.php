@@ -81,7 +81,7 @@ class HomeController extends Controller
 
     /**
      * Give each product to one home page section only: featured, then the category rows, Best
-     * Selling, New Products, and "Recommended For You" last, because it is only filler.
+     * Selling, New Products, and "Recommended For You" last.
      */
     private function withoutRepeatedProducts($newest, $recommended)
     {
@@ -106,6 +106,18 @@ class HomeController extends Controller
             : collect();
         $newest_products = $claim($newest, 12);
         $recommended_products = $claim($recommended, 12);
+
+        // If the rows above used up the products, "Recommended For You" takes a few back from the
+        // end of the longer rows, so their first (best selling, newest) products stay put.
+        while ($recommended->count() >= 6 && $recommended_products->count() < 6) {
+            if ($newest_products->count() > 6 && $newest_products->count() >= $best_selling_products->count()) {
+                $recommended_products->push($newest_products->pop());
+            } elseif ($best_selling_products->count() > 6) {
+                $recommended_products->push($best_selling_products->pop());
+            } else {
+                break;
+            }
+        }
 
         return compact('best_selling_products', 'newest_products', 'category_products', 'recommended_products');
     }

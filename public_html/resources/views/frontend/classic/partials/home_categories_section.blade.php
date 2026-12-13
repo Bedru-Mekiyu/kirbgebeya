@@ -9,6 +9,10 @@
             $products = isset($category_products) ? ($category_products[$category->id] ?? collect()) : get_cached_products($category->id);
         @endphp
         @continue(count($products) == 0)
+        @include('frontend.classic.partials.home_banner_row', [
+            'banner_items' => $category_banners[$category->id] ?? [],
+            'banner_label' => $category_name,
+        ])
         <section class="@if ($category_key != 0) mt-4 @endif" style="">
             <div class="container">
                 <div class="row gutters-16">
@@ -44,5 +48,8 @@
                 </div>
             </div>
         </section>
+        @foreach ($banners_after['category:' . $category->id] ?? [] as $banner_row)
+            @include('frontend.classic.partials.home_banner_row', ['banner_items' => $banner_row['items'], 'banner_label' => $banner_row['label']])
+        @endforeach
     @endforeach
 @endif

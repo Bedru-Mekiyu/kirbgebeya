@@ -20,6 +20,7 @@
 
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="canonical" href="{{ url()->current() }}{{ (int) request()->query('page') > 1 ? '?page=' . (int) request()->query('page') : '' }}">
     <meta name="robots" content="index, follow">
     <meta name="description" content="@yield('meta_description', get_setting('meta_description'))" />
     <meta name="keywords" content="@yield('meta_keywords', get_setting('meta_keywords'))">
@@ -233,9 +234,16 @@
             // }
         @endphp
         <!-- Header -->
+        <a href="#main-content" class="kg-skip-link">{{ translate('Skip to content') }}</a>
+        <style>
+            .kg-skip-link { position: absolute; left: 8px; top: -100px; z-index: 2000; padding: 10px 16px; background: #fff; color: var(--primary); border: 2px solid var(--primary); border-radius: 6px; font-weight: 700; }
+            .kg-skip-link:focus { top: 8px; }
+        </style>
         @include('frontend.inc.nav')
 
-        @yield('content')
+        <main id="main-content" tabindex="-1">
+            @yield('content')
+        </main>
         
         <!-- footer -->
         @include('frontend.inc.footer')

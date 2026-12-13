@@ -17,6 +17,18 @@
     @endphp
 @endif
 
+@php
+    // Categories and brands often have no SEO title filled in; never ship an empty browser tab.
+    if (isset($query) && trim((string) $query) !== '') {
+        $meta_title = translate('Search results for') . ' "' . $query . '" | ' . get_setting('website_name');
+    } elseif (!$meta_title) {
+        $listing_name = isset($category_id) ? $category->getTranslation('name')
+            : (isset($brand_id) ? get_single_brand($brand_id)->getTranslation('name') : translate('All Products'));
+        $meta_title = $listing_name . ' | ' . get_setting('website_name');
+    }
+    $meta_description = $meta_description ?: get_setting('meta_description');
+@endphp
+
 @section('meta_title'){{ $meta_title }}@stop
 @section('meta_description'){{ $meta_description }}@stop
 
@@ -240,7 +252,7 @@
                                         @if(isset($category_id))
                                             {{ $category->getTranslation('name') }}
                                         @elseif(isset($query))
-                                            {{ translate('Search result for ') }}"{{ $query }}"
+                                            {{ translate('Search result for ') }} "{{ $query }}"
                                         @else
                                             {{ translate('All Products') }}
                                         @endif
@@ -284,6 +296,10 @@
                                     </a>
                                 @endforeach
                             </div>
+                        @endif
+
+                        @if ($products->total() == 0)
+                            @include('frontend.inc.no_results')
                         @endif
 
                         <!-- Products -->

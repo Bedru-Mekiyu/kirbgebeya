@@ -82,6 +82,7 @@
                                         <input type="text"
                                             class="form-control fs-14 header-search-input live-search-input"
                                             id="search" name="keyword"
+                                            aria-label="{{ translate('Search products') }}"
                                             @isset($query)
                                             value="{{ $query }}"
                                         @endisset

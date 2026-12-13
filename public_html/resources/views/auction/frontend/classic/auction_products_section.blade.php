@@ -1,3 +1,7 @@
+@php
+    $products = get_auction_products(6, null);
+@endphp
+@if (count($products) > 0)
 <section class="mb-2 mb-md-3 mt-2 mt-md-3">
     <div class="container">
         <!-- Top Section -->
@@ -24,9 +28,6 @@
                     </a>
                 </div>
             </div>
-            @php
-                $products = get_auction_products(6, null);
-            @endphp
             <div class="col-xl-8 col-lg-6">
                 <div class="aiz-carousel arrow-x-0 border-right arrow-inactive-none" data-items="2" data-xxl-items="2" data-xl-items="2" data-lg-items="1" data-md-items="2" data-sm-items="1" data-xs-items="1"  data-arrows="true" data-dots="false">
                     @php
@@ -78,3 +79,4 @@
         </div>
     </div>
 </section>
+@endif

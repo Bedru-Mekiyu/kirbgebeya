@@ -66,7 +66,7 @@ Route::group(['middleware' => ['auth']], function() {
 
 Route::post('/home/section/auction_products', [HomeController::class, 'load_auction_products_section'])->name('home.section.auction_products');
 
-Route::controller(AuctionProductController::class)->group(function () {
+Route::controller(AuctionProductController::class)->middleware('addon:auction')->group(function () {
     Route::get('/auction-product/{slug}', 'auction_product_details')->name('auction-product');
     Route::get('/auction-products', 'all_auction_products')->name('auction_products.all');
 });

@@ -132,7 +132,7 @@
                         @csrf
                         <div class="row gutters-10">
                             <div class="col-8">
-                                <input type="email" class="form-control border-secondary rounded-0 text-white w-100 bg-transparent" placeholder="{{ translate('Your Email Address') }}" name="email" required>
+                                <input type="email" class="form-control border-secondary rounded-0 text-white w-100 bg-transparent" placeholder="{{ translate('Your Email Address') }}" name="email" aria-label="{{ translate('Your Email Address') }}" required>
                             </div>
                             <div class="col-4">
                                 <button type="submit" class="btn btn-primary rounded-0 w-100">{{ translate('Subscribe') }}</button>
@@ -212,6 +212,7 @@
     <!-- footer widgets ========== [Accordion Fotter widgets are bellow from this]-->
     <div class="container d-none d-lg-block">
         <div class="row">
+            @if (get_setting('widget_one_labels',null,App::getLocale()) != null)
             <!-- Quick links -->
             <div class="{{ $col_values }}">
                 <div class="text-center text-sm-left mt-4">
@@ -237,6 +238,7 @@
                     </ul>
                 </div>
             </div>
+            @endif
 
             <!-- Contacts -->
             <div class="{{ $col_values }}">
@@ -363,6 +365,7 @@
 
     <!-- Accordion Fotter widgets -->
     <div class="d-lg-none bg-transparent">
+        @if (get_setting('widget_one_labels',null,App::getLocale()) != null)
         <!-- Quick links -->
         <div class="aiz-accordion-wrap bg-black">
             <div class="aiz-accordion-heading container bg-black">
@@ -390,7 +393,8 @@
                 </div>
             </div>
         </div>
-        
+        @endif
+
         <!-- Contacts -->
         <div class="aiz-accordion-wrap bg-black">
             <div class="aiz-accordion-heading container bg-black">

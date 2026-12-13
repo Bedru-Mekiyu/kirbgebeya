@@ -14,9 +14,9 @@
     @endif
 
     <!-- Product Name -->
-    <h2 class="mb-4 fs-16 fw-700 text-dark">
+    <h1 class="mb-4 fs-16 fw-700 text-dark">
         {{ $detailedProduct->getTranslation('name') }}
-    </h2>
+    </h1>
 
     <div class="row align-items-center mb-3">
         <!-- Review -->

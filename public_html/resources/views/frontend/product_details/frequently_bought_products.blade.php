@@ -1,14 +1,29 @@
-<div class="bg-white border">
+@php
+    $related_products = get_related_products($detailedProduct);
+    $related_heading = translate('Frequently Bought Products');
+    // Sellers rarely pick these by hand, so fall back to the same category.
+    if (count($related_products) == 0) {
+        $related_heading = translate('Related Products');
+        $version = (int) Cache::get('products_cache_ver', 1);
+        $related_products = Cache::remember("related_fallback_v{$version}_{$detailedProduct->id}", 300, function () use ($detailedProduct) {
+            return filter_products(\App\Models\Product::with(['thumbnail', 'taxes', 'stocks', 'product_translations'])
+                ->where('category_id', $detailedProduct->category_id)->where('id', '!=', $detailedProduct->id))
+                ->orderBy('num_of_sale', 'desc')->orderBy('id', 'desc')->limit(10)->get();
+        });
+    }
+@endphp
+@if (count($related_products) > 0)
+<div id="kg-related" class="bg-white border mb-4">
     <div class="p-3 p-sm-4">
-        <h3 class="fs-16 fw-700 mb-0">
-            <span class="mr-4">{{ translate('Frequently Bought Products') }}</span>
-        </h3>
+        <h2 class="fs-16 fw-700 mb-0">
+            <span class="mr-4">{{ $related_heading }}</span>
+        </h2>
     </div>
     <div class="px-4">
         <div class="aiz-carousel gutters-5 half-outside-arrow" data-items="5" data-xl-items="3"
             data-lg-items="4" data-md-items="3" data-sm-items="2" data-xs-items="2"
             data-arrows='true' data-infinite='true'>
-            @foreach (get_related_products($detailedProduct) as $key => $related_product)
+            @foreach ($related_products as $key => $related_product)
                 <div class="carousel-box">
                     <div class="aiz-card-box hov-shadow-md my-2 has-transition hov-scale-img">
                         <div class="">
@@ -40,3 +55,4 @@
         </div>
     </div>
 </div>
+@endif
