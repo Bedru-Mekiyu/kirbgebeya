@@ -124,9 +124,8 @@ class OrderStatusRepeatTest extends TestCase
         $this->post(route('orders.update_delivery_status'), $payload)->assertOk();
         $this->post(route('orders.update_delivery_status'), $payload)->assertOk();
 
-        $this->assertEquals(100, $buyer->fresh()->balance);
-        // the admin path only deducts the shop when the buyer is a seller
-        $this->assertEquals(500, $shop->fresh()->admin_to_pay);
+        // The buyer is refunded, so the seller's earning comes back too, once.
+        $this->assertRefundedOnce($buyer, $shop);
     }
 
     public function test_seller_cancelling_twice_pays_out_once(): void

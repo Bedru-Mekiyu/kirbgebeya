@@ -261,4 +261,65 @@ class SellerHardeningTest extends TestCase
         $this->post(route('product_bids_destroy.seller', $bid))->assertStatus(403);
         $this->assertDatabaseHas('auction_product_bids', ['id' => $bid]);
     }
+
+    private function chargeTenPercent(): void
+    {
+        foreach (['vendor_commission_activation' => '1', 'vendor_commission' => '10', 'category_wise_commission' => '0', 'product_manage_by_admin' => '0'] as $type => $value) {
+            DB::table('business_settings')->updateOrInsert(['type' => $type], ['value' => $value]);
+        }
+        \Illuminate\Support\Facades\Cache::forget('business_settings');
+    }
+
+    /** A sale whose commission has been applied, as when it is paid. */
+    private function settledSale(User $seller, string $payment): \App\Models\Order
+    {
+        $order = \App\Models\Order::findOrFail($this->sale($seller, $payment));
+        calculateCommissionAffilationClubPoint($order);
+        DB::table('orders')->where('id', $order->id)->update(['payment_status' => 'paid']);
+
+        return $order;
+    }
+
+    public function test_cancelling_a_paid_order_returns_the_balance_to_where_it_was(): void
+    {
+        $this->chargeTenPercent();
+        $admin = User::where('user_type', 'admin')->firstOrFail();
+
+        foreach (['cash_on_delivery' => -10.0, 'chapa' => 90.0] as $payment => $applied) {
+            foreach (['seller screen', 'admin screen', 'seller app'] as $from) {
+                [$me, $shop] = $this->seller();
+                $order = $this->settledSale($me, $payment);
+                $balance = fn () => (float) DB::table('shops')->where('id', $shop)->value('admin_to_pay');
+                $this->assertSame($applied, $balance(), "$payment applied");
+                $data = ['order_id' => $order->id, 'status' => 'cancelled'];
+
+                if ($from === 'seller screen') {
+                    $this->actingAs($me)->post(route('seller.orders.update_delivery_status'), $data);
+                } elseif ($from === 'admin screen') {
+                    $this->actingAs($admin)->post(route('orders.update_delivery_status'), $data);
+                } else {
+                    config(['app.system_key' => 'test-system-key']);
+                    \Laravel\Sanctum\Sanctum::actingAs($me);
+                    $this->withHeaders(['System-Key' => 'test-system-key'])->postJson('/api/v2/seller/orders/update-delivery-status', $data);
+                }
+                $this->assertSame('cancelled', DB::table('orders')->where('id', $order->id)->value('delivery_status'), "$payment $from");
+                $this->assertSame(0.0, $balance(), "$payment cancelled from the $from");
+                $this->app['auth']->forgetGuards();
+            }
+        }
+    }
+
+    public function test_pos_search_by_barcode_stays_within_the_sellers_products(): void
+    {
+        [$me] = $this->seller();
+        [$other] = $this->seller();
+        $theirs = $this->product($other);
+        DB::table('products')->where('id', $theirs)->update(['barcode' => 'AUDIT-BARCODE', 'published' => 1, 'approved' => 1]);
+        DB::table('product_stocks')->insert(['product_id' => $theirs, 'variant' => '', 'price' => 1, 'qty' => 1]);
+        $this->actingAs($me);
+
+        $found = \App\Utility\PosUtility::product_search(['category' => null, 'brand' => null, 'keyword' => 'AUDIT-BARCODE']);
+
+        $this->assertCount(0, $found->items());
+    }
 }

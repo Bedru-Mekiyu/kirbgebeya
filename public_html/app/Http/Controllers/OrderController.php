@@ -442,9 +442,8 @@ class OrderController extends Controller
             User::where('id', $order->user_id)->increment('balance', (float) $order->grand_total);
         }
 
-        // If the order is cancelled and the seller commission is calculated, deduct seller earning
-        if ($request->status == 'cancelled' && $order->user && $order->user->user_type == 'seller' && $order->payment_status == 'paid' && $order->commission_calculated == 1 && $order->commissionHistory && $order->shop) {
-            \App\Models\Shop::where('id', $order->shop->id)->decrement('admin_to_pay', (float) $order->commissionHistory->seller_earning);
+        if ($request->status == 'cancelled') {
+            (new CommissionController)->reverseCommission($order);
         }
 
         $referrersByCode = [];

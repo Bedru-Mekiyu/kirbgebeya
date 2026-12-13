@@ -94,11 +94,8 @@ class OrderController extends Controller
         }
 
         // If the order is cancelled and the seller commission is calculated, deduct seller earning
-        if($request->status == 'cancelled' && $order->payment_status == 'paid' && $order->commission_calculated == 1){
-            $sellerEarning = $order->commissionHistory->seller_earning;
-            $shop = $order->shop;
-            $shop->admin_to_pay -= $sellerEarning;
-            $shop->save();
+        if ($request->status == 'cancelled') {
+            (new \App\Http\Controllers\CommissionController)->reverseCommission($order);
         }
 
         foreach ($order->orderDetails->where('seller_id', $authUser->id) as $key => $orderDetail) {

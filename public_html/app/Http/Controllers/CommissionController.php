@@ -179,12 +179,42 @@ class CommissionController extends Controller
     }
 
     //calculate seller commission after payment
+    /**
+     * Cash on delivery and counter sales: the seller has the money and owes the platform its commission.
+     * The admin point of sale only sells in-house products, so a counter sale of a seller's goods is theirs.
+     */
+    private function sellerCollected($order): bool
+    {
+        return $order->payment_type == 'cash_on_delivery' || $order->order_from == 'pos';
+    }
+
+    /** Takes back exactly what calculateCommission put on the shops' balances. */
+    public function reverseCommission($order): void
+    {
+        if ($order->commission_calculated != 1) {
+            return;
+        }
+        $collected = $this->sellerCollected($order);
+        $manageByAdmin = (int) get_setting('product_manage_by_admin') === 1;
+        $deltas = [];
+
+        foreach (CommissionHistory::where('order_id', $order->id)->get() as $row) {
+            $delta = $collected && !$manageByAdmin ? -$row->admin_commission : $row->seller_earning;
+            $deltas[$row->seller_id] = ($deltas[$row->seller_id] ?? 0) + $delta;
+        }
+
+        foreach ($deltas as $sellerId => $delta) {
+            if (!$collected && (int) $order->seller_id === (int) $sellerId) {
+                $delta -= (float) $order->coupon_discount;
+            }
+            Shop::where('user_id', $sellerId)->decrement('admin_to_pay', (float) $delta);
+        }
+    }
+
     public function calculateCommission($order)
     {
         $order->loadMissing(['orderDetails.product.main_category', 'orderDetails.product.user.shop', 'shop']);
-        // A seller ringing up a sale takes the money themselves, like cash on delivery.
-        $isCod = $order->payment_type == 'cash_on_delivery'
-            || ($order->order_from == 'pos' && optional(auth()->user())->user_type == 'seller');
+        $isCod = $this->sellerCollected($order);
         $vendorCommissionActive = (bool) get_setting('vendor_commission_activation');
         $categoryWiseCommission = (bool) get_setting('category_wise_commission');
         $defaultVendorCommission = (float) get_setting('vendor_commission');

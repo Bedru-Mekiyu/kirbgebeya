@@ -50,7 +50,9 @@ class PosUtility
         }
 
         if (($request_data['keyword'] ?? null) != null) {
-            $products = $products->where('products.name', 'like', '%' . $request_data['keyword'] . '%')->orWhere('products.barcode', $request_data['keyword']);
+            // Grouped, so the barcode alternative cannot escape the owner and visibility filters above.
+            $products = $products->where(fn ($query) => $query->where('products.name', 'like', '%' . $request_data['keyword'] . '%')
+                ->orWhere('products.barcode', $request_data['keyword']));
         }
 
         return $products->paginate(16);

@@ -336,6 +336,10 @@ class DeliveryBoyController extends Controller
         $order->delivery_status = $request->status;
         $order->save();
 
+        if ($request->status == 'cancelled') {
+            (new \App\Http\Controllers\CommissionController)->reverseCommission($order);
+        }
+
         $delivery_history = new DeliveryHistory;
 
         $delivery_history->order_id         = $order->id;
