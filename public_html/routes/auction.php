@@ -28,14 +28,14 @@ Route::group(['prefix' =>'admin', 'middleware' => ['auth', 'admin']], function()
         Route::post('/auction-product/store', 'product_store_admin')->name('auction_product_store.admin');
         Route::get('/auction_products/edit/{id}', 'product_edit_admin')->name('auction_product_edit.admin');
         Route::post('/auction_products/update/{id}', 'product_update_admin')->name('auction_product_update.admin');
-        Route::get('/auction_products/destroy/{id}', 'product_destroy_admin')->name('auction_product_destroy.admin');
+        Route::post('/auction_products/destroy/{id}', 'product_destroy_admin')->name('auction_product_destroy.admin');
 
         // Sales
         Route::get('/auction_products-orders', 'admin_auction_product_orders')->name('auction_products_orders');
     });
     Route::controller(AuctionProductBidController::class)->group(function () {
         Route::get('/product-bids/{id}', 'product_bids_admin')->name('product_bids.admin');
-        Route::get('/product-bids/destroy/{id}', 'bid_destroy_admin')->name('product_bids_destroy.admin');
+        Route::post('/product-bids/destroy/{id}', 'bid_destroy_admin')->name('product_bids_destroy.admin');
     });
 });
 

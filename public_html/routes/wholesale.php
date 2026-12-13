@@ -25,7 +25,7 @@ Route::group(['prefix' =>'admin', 'middleware' => ['auth', 'admin']], function()
         Route::post('/wholesale-product/store', 'product_store_admin')->name('wholesale_product_store.admin');
         Route::get('/wholesale-product/{id}/edit', 'product_edit_admin')->name('wholesale_product_edit.admin');
         Route::post('/wholesale-product/update/{id}', 'product_update_admin')->name('wholesale_product_update.admin');
-        Route::get('/wholesale-product/destroy/{id}', 'product_destroy_admin')->name('wholesale_product_destroy.admin');
+        Route::post('/wholesale-product/destroy/{id}', 'product_destroy_admin')->name('wholesale_product_destroy.admin');
     });
 });
 

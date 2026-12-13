@@ -28,6 +28,12 @@ class UpdateController extends Controller
         $this->middleware(['auth', 'admin']);
     }
 
+    /** The steps that run the upgrade refuse links the app did not sign itself. */
+    private function signedStep(string $name): string
+    {
+        return \Illuminate\Support\Facades\URL::temporarySignedRoute($name, now()->addHour(), [], false);
+    }
+
     private function authorizeAdmin(): void
     {
         if (!auth()->check() || !in_array(auth()->user()->user_type, ['admin', 'staff'], true)) {
@@ -63,7 +69,7 @@ class UpdateController extends Controller
                     return back();
                 }
                 if ($_SERVER['SERVER_NAME'] == 'localhost' || $_SERVER['SERVER_NAME'] == '127.0.0.1') {
-                    return redirect()->route('update.step2');
+                    return redirect($this->signedStep('update.step2'));
                 }
                 return redirect()->route('update.step1');
             } else {
@@ -105,7 +111,7 @@ class UpdateController extends Controller
 
         $this->writeEnvironmentFile('SYSTEM_KEY', $request->system_key);
 
-        return redirect()->route('update.step2');
+        return redirect($this->signedStep('update.step2'));
     }
 
     public function step2()
@@ -115,7 +121,7 @@ class UpdateController extends Controller
             $sql_path = base_path('sqlupdates/v880.sql');
             DB::unprepared(file_get_contents($sql_path));
 
-            return redirect()->route('update.step3');
+            return redirect($this->signedStep('update.step3'));
         } else if (get_setting('current_version') == '8.6') {
             $sql_path = base_path('sqlupdates/v870.sql');
             DB::unprepared(file_get_contents($sql_path));
@@ -123,7 +129,7 @@ class UpdateController extends Controller
             $sql_path = base_path('sqlupdates/v880.sql');
             DB::unprepared(file_get_contents($sql_path));
 
-            return redirect()->route('update.step3');
+            return redirect($this->signedStep('update.step3'));
         } else if (get_setting('current_version') == '8.5') {
             $sql_path = base_path('sqlupdates/v860.sql');
             DB::unprepared(file_get_contents($sql_path));
@@ -134,7 +140,7 @@ class UpdateController extends Controller
             $sql_path = base_path('sqlupdates/v880.sql');
             DB::unprepared(file_get_contents($sql_path));
 
-            return redirect()->route('update.step3');
+            return redirect($this->signedStep('update.step3'));
         } else if (get_setting('current_version') == '8.4') {
             $sql_path = base_path('sqlupdates/v850.sql');
             DB::unprepared(file_get_contents($sql_path));
@@ -148,7 +154,7 @@ class UpdateController extends Controller
             $sql_path = base_path('sqlupdates/v880.sql');
             DB::unprepared(file_get_contents($sql_path));
 
-            return redirect()->route('update.step3');
+            return redirect($this->signedStep('update.step3'));
         } else if (get_setting('current_version') == '8.3') {
             $sql_path = base_path('sqlupdates/v840.sql');
             DB::unprepared(file_get_contents($sql_path));
@@ -165,7 +171,7 @@ class UpdateController extends Controller
             $sql_path = base_path('sqlupdates/v880.sql');
             DB::unprepared(file_get_contents($sql_path));
 
-            return redirect()->route('update.step3');
+            return redirect($this->signedStep('update.step3'));
         } else if (get_setting('current_version') == '8.2') {
             $sql_path = base_path('sqlupdates/v830.sql');
             DB::unprepared(file_get_contents($sql_path));
@@ -185,7 +191,7 @@ class UpdateController extends Controller
             $sql_path = base_path('sqlupdates/v880.sql');
             DB::unprepared(file_get_contents($sql_path));
 
-            return redirect()->route('update.step3');
+            return redirect($this->signedStep('update.step3'));
         } else if (get_setting('current_version') == '8.1') {
             $sql_path = base_path('sqlupdates/v820.sql');
             DB::unprepared(file_get_contents($sql_path));
@@ -208,7 +214,7 @@ class UpdateController extends Controller
             $sql_path = base_path('sqlupdates/v880.sql');
             DB::unprepared(file_get_contents($sql_path));
 
-            return redirect()->route('update.step3');
+            return redirect($this->signedStep('update.step3'));
         }else if (get_setting('current_version') == '8') {
             $sql_path = base_path('sqlupdates/v810.sql');
             DB::unprepared(file_get_contents($sql_path));
@@ -234,7 +240,7 @@ class UpdateController extends Controller
             $sql_path = base_path('sqlupdates/v880.sql');
             DB::unprepared(file_get_contents($sql_path));
 
-            return redirect()->route('update.step3');
+            return redirect($this->signedStep('update.step3'));
         } else if (get_setting('current_version') == '7.9.3') {
             $sql_path = base_path('sqlupdates/v800.sql');
             DB::unprepared(file_get_contents($sql_path));
@@ -263,7 +269,7 @@ class UpdateController extends Controller
             $sql_path = base_path('sqlupdates/v880.sql');
             DB::unprepared(file_get_contents($sql_path));
 
-            return redirect()->route('update.step3');
+            return redirect($this->signedStep('update.step3'));
         } else if (get_setting('current_version') == '7.9.2') {
             $sql_path = base_path('sqlupdates/v793.sql');
             DB::unprepared(file_get_contents($sql_path));
@@ -295,7 +301,7 @@ class UpdateController extends Controller
             $sql_path = base_path('sqlupdates/v880.sql');
             DB::unprepared(file_get_contents($sql_path));
 
-            return redirect()->route('update.step3');
+            return redirect($this->signedStep('update.step3'));
         } else if (get_setting('current_version') == '7.9.1') {
             $sql_path = base_path('sqlupdates/v792.sql');
             DB::unprepared(file_get_contents($sql_path));
@@ -330,7 +336,7 @@ class UpdateController extends Controller
             $sql_path = base_path('sqlupdates/v880.sql');
             DB::unprepared(file_get_contents($sql_path));
 
-            return redirect()->route('update.step3');
+            return redirect($this->signedStep('update.step3'));
         } else if (get_setting('current_version') == '7.9.0') {
             $sql_path = base_path('sqlupdates/v790.sql');
             DB::unprepared(file_get_contents($sql_path));
@@ -371,7 +377,7 @@ class UpdateController extends Controller
             $sql_path = base_path('sqlupdates/v880.sql');
             DB::unprepared(file_get_contents($sql_path));
 
-            return redirect()->route('update.step3');
+            return redirect($this->signedStep('update.step3'));
         } else if (get_setting('current_version') == '7.8.0') {
             $sql_path = base_path('sqlupdates/v790.sql');
             DB::unprepared(file_get_contents($sql_path));
@@ -412,7 +418,7 @@ class UpdateController extends Controller
             $sql_path = base_path('sqlupdates/v880.sql');
             DB::unprepared(file_get_contents($sql_path));
 
-            return redirect()->route('update.step3');
+            return redirect($this->signedStep('update.step3'));
         } else if (get_setting('current_version') == '7.7.0') {
             $sql_path = base_path('sqlupdates/v780.sql');
             DB::unprepared(file_get_contents($sql_path));
@@ -456,7 +462,7 @@ class UpdateController extends Controller
             $sql_path = base_path('sqlupdates/v880.sql');
             DB::unprepared(file_get_contents($sql_path));
 
-            return redirect()->route('update.step3');
+            return redirect($this->signedStep('update.step3'));
         } elseif (get_setting('current_version') == '7.6.0') {
             $sql_path = base_path('sqlupdates/v770.sql');
             DB::unprepared(file_get_contents($sql_path));
@@ -503,7 +509,7 @@ class UpdateController extends Controller
             $sql_path = base_path('sqlupdates/v880.sql');
             DB::unprepared(file_get_contents($sql_path));
 
-            return redirect()->route('update.step3');
+            return redirect($this->signedStep('update.step3'));
         } elseif (get_setting('current_version') == '7.5.0') {
             $sql_path = base_path('sqlupdates/v760.sql');
             DB::unprepared(file_get_contents($sql_path));
@@ -553,7 +559,7 @@ class UpdateController extends Controller
             $sql_path = base_path('sqlupdates/v880.sql');
             DB::unprepared(file_get_contents($sql_path));
 
-            return redirect()->route('update.step3');
+            return redirect($this->signedStep('update.step3'));
         } elseif (get_setting('current_version') == '7.4.0') {
             $sql_path = base_path('sqlupdates/v750.sql');
             DB::unprepared(file_get_contents($sql_path));
@@ -606,7 +612,7 @@ class UpdateController extends Controller
             $sql_path = base_path('sqlupdates/v880.sql');
             DB::unprepared(file_get_contents($sql_path));
 
-            return redirect()->route('update.step3');
+            return redirect($this->signedStep('update.step3'));
         } elseif (get_setting('current_version') == '7.3.0') {
             $sql_path = base_path('sqlupdates/v740.sql');
             DB::unprepared(file_get_contents($sql_path));
@@ -662,7 +668,7 @@ class UpdateController extends Controller
             $sql_path = base_path('sqlupdates/v880.sql');
             DB::unprepared(file_get_contents($sql_path));
 
-            return redirect()->route('update.step3');
+            return redirect($this->signedStep('update.step3'));
         } elseif (get_setting('current_version') == '7.2.0') {
             $sql_path = base_path('sqlupdates/v730.sql');
             DB::unprepared(file_get_contents($sql_path));
@@ -721,7 +727,7 @@ class UpdateController extends Controller
             $sql_path = base_path('sqlupdates/v880.sql');
             DB::unprepared(file_get_contents($sql_path));
 
-            return redirect()->route('update.step3');
+            return redirect($this->signedStep('update.step3'));
         } elseif (get_setting('current_version') == '7.1.0') {
             $sql_path = base_path('sqlupdates/v720.sql');
             DB::unprepared(file_get_contents($sql_path));
@@ -783,7 +789,7 @@ class UpdateController extends Controller
             $sql_path = base_path('sqlupdates/v880.sql');
             DB::unprepared(file_get_contents($sql_path));
 
-            return redirect()->route('update.step3');
+            return redirect($this->signedStep('update.step3'));
         } elseif (get_setting('current_version') == '7.0.0') {
             $sql_path = base_path('sqlupdates/v710.sql');
             DB::unprepared(file_get_contents($sql_path));
@@ -848,7 +854,7 @@ class UpdateController extends Controller
             $sql_path = base_path('sqlupdates/v880.sql');
             DB::unprepared(file_get_contents($sql_path));
 
-            return redirect()->route('update.step3');
+            return redirect($this->signedStep('update.step3'));
         } else {
             Artisan::call('view:clear');
             Artisan::call('cache:clear');

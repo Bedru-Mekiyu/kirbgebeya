@@ -22,7 +22,7 @@ Route::group(['prefix' =>'admin', 'middleware' => ['auth', 'admin', 'prevent-bac
     Route::resource('delivery-boys', DeliveryBoyController::class);
     
     Route::controller(DeliveryBoyController::class)->group(function () {
-        Route::get('/delivery-boy/ban/{id}', 'ban')->name('delivery-boy.ban');
+        Route::post('/delivery-boy/ban/{id}', 'ban')->name('delivery-boy.ban');
         Route::get('/delivery-boy-configuration', 'delivery_boy_configure')->name('delivery-boy-configuration');
         Route::post('/delivery-boy/order-collection', 'order_collection_form')->name('delivery-boy.order-collection');
         Route::post('/collection-from-delivery-boy', 'collection_from_delivery_boy')->name('collection-from-delivery-boy');

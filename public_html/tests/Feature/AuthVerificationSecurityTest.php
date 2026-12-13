@@ -193,11 +193,11 @@ class AuthVerificationSecurityTest extends TestCase
 
     public function test_demo_routes_require_authenticated_admin()
     {
-        $this->get('/convert_assets')->assertRedirect(route('login'));
-        $this->get('/insert_product_variant_forcefully')->assertRedirect(route('login'));
+        $this->post('/convert_assets')->assertRedirect(route('login'));
+        $this->post('/insert_product_variant_forcefully')->assertRedirect(route('login'));
 
         $customer = User::where('email', 'customer@example.com')->firstOrFail();
-        $this->actingAs($customer)->get('/convert_assets')->assertStatus(404);
+        $this->actingAs($customer)->post('/convert_assets')->assertStatus(404);
     }
 
     public function test_aiz_uploader_routes_require_authentication_and_scope_preview()
