@@ -351,7 +351,7 @@ class AffiliateController extends Controller
         }
 
         $options = get_affiliate_options_map();
-        $order->loadMissing(['user', 'orderDetails.product.category']);
+        $order->loadMissing(['user', 'orderDetails.product']);
 
         $affiliateDeltas = [];
         $logRows = [];
@@ -441,7 +441,7 @@ class AffiliateController extends Controller
                 }
 
                 $amount = 0;
-                $catId = optional(optional($orderDetail->product)->category)->id;
+                $catId = optional($orderDetail->product)->category_id;
                 if ($catId !== null && isset($categoryRates[$catId])) {
                     $rate = $categoryRates[$catId];
                     $amount = ($rate->commission_type ?? null) == 'amount'

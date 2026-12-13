@@ -11,7 +11,7 @@
                     <div class="clearfix">
                         <img class="float-left" src="{{ static_asset('assets/img/cards/paytm.jpg') }}" height="30">
                         <label class="aiz-switch aiz-switch-success mb-0 float-right">
-                            <input type="checkbox" onchange="updateSettings(this, 'paytm_payment')" <?php if (\App\Models\BusinessSetting::where('type', 'paytm_payment')->first()->value == 1) {
+                            <input type="checkbox" onchange="updateSettings(this, 'paytm_payment')" <?php if (get_setting('paytm_payment') == 1) {
                                 echo 'checked';
                             } ?>>
                             <span class="slider round"></span>
@@ -29,7 +29,7 @@
                     <div class="clearfix">
                         <img class="float-left" src="{{ static_asset('assets/img/cards/toyyibpay.png') }}" height="30">
                         <label class="aiz-switch aiz-switch-success mb-0 float-right">
-                            <input type="checkbox" onchange="updateSettings(this, 'toyyibpay_payment')" <?php if (\App\Models\BusinessSetting::where('type', 'toyyibpay_payment')->first()->value == 1) {
+                            <input type="checkbox" onchange="updateSettings(this, 'toyyibpay_payment')" <?php if (get_setting('toyyibpay_payment') == 1) {
                                 echo 'checked';
                             } ?>>
                             <span class="slider round"></span>

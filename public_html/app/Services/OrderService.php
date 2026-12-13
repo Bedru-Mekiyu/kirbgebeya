@@ -1,6 +1,8 @@
 <?php
 namespace App\Services;
 
+use App\Http\Controllers\AffiliateController;
+use App\Http\Controllers\DeliveryBoyController;
 use Illuminate\Http\Request;
 
 use App\Models\Order;
@@ -86,7 +88,7 @@ class OrderService{
                 }
             }
         }
-        if (addon_is_activated('otp_system') && SmsTemplate::where('identifier', 'delivery_status_change')->first()->status == 1) {
+        if (addon_is_activated('otp_system') && optional(SmsTemplate::where('identifier', 'delivery_status_change')->first())->status == 1) {
             try {
                 SmsUtility::delivery_status_change(json_decode($order->shipping_address)->phone, $order);
             } catch (\Exception $e) {
@@ -167,7 +169,7 @@ class OrderService{
         }
 
 
-        if (addon_is_activated('otp_system') && SmsTemplate::where('identifier', 'payment_status_change')->first()->status == 1) {
+        if (addon_is_activated('otp_system') && optional(SmsTemplate::where('identifier', 'payment_status_change')->first())->status == 1) {
             try {
                 SmsUtility::payment_status_change(json_decode($order->shipping_address)->phone, $order);
             } catch (\Exception $e) {

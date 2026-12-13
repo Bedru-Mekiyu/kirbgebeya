@@ -113,7 +113,7 @@ class LanguageController extends Controller
     public function key_value_store(Request $request)
     {
         $language = Language::findOrFail($request->id);
-        foreach ($request->values as $key => $value) {
+        foreach ($request->values ?? [] as $key => $value) {
             $translation_def = Translation::where('lang_key', $key)->where('lang', $language->code)->latest()->first();
             if($translation_def == null){
                 $translation_def = new Translation;
@@ -216,7 +216,7 @@ class LanguageController extends Controller
 
     public function storeAppTranlsation(Request $request){
         $language = Language::findOrFail($request->id);
-        foreach ($request->values as $key => $value) {
+        foreach ($request->values ?? [] as $key => $value) {
             AppTranslation::updateOrCreate(
                 ['lang' => $language->app_lang_code, 'lang_key' => $key],
                 ['lang_value' => $value]

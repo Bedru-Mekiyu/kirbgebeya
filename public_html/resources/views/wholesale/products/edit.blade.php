@@ -338,38 +338,38 @@
                         <div class="d-flex my-3"> 
                             <div class="radio mar-btm mr-5 ml-4 d-flex align-items-center">
                                 <input
-                                    id="fq_brought_select_products"
+                                    id="fq_bought_select_products"
                                     type="radio"
-                                    name="frequently_brought_selection_type" 
+                                    name="frequently_bought_selection_type" 
                                     value="product" 
-                                    onchange="fq_brought_product_selection_type()"
-                                    @if($product->frequently_brought_selection_type == 'product') checked @endif
+                                    onchange="fq_bought_product_selection_type()"
+                                    @if($product->frequently_bought_selection_type == 'product') checked @endif
                                 >
-                                <label for="fq_brought_select_products" class="fs-14 fw-500 mb-0 ml-2">{{translate('Select Product')}}</label>
+                                <label for="fq_bought_select_products" class="fs-14 fw-500 mb-0 ml-2">{{translate('Select Product')}}</label>
                             </div>
                             <div class="radio mar-btm mr-3 d-flex align-items-center">
                                 <input
-                                    id="fq_brought_select_category"
+                                    id="fq_bought_select_category"
                                     type="radio"
-                                    name="frequently_brought_selection_type"
+                                    name="frequently_bought_selection_type"
                                     value="category"
-                                    onchange="fq_brought_product_selection_type()"
-                                    @if($product->frequently_brought_selection_type == 'category') checked @endif
+                                    onchange="fq_bought_product_selection_type()"
+                                    @if($product->frequently_bought_selection_type == 'category') checked @endif
                                 >
-                                <label for="fq_brought_select_category" class="fs-14 fw-500 mb-0 ml-2">{{translate('Select Category')}}</label>
+                                <label for="fq_bought_select_category" class="fs-14 fw-500 mb-0 ml-2">{{translate('Select Category')}}</label>
                             </div>
                         </div>
                         
                         <div class="px-3 px-md-4">
                             <div class="card">
                                 <div class="card-body">
-                                    <div class="fq_brought_select_product_div d-none">
+                                    <div class="fq_bought_select_product_div d-none">
                                         @php 
-                                            $fq_brought_products = $product->frequently_brought_products()->where('category_id', null)->get();
+                                            $fq_bought_products = $product->frequently_bought_products()->where('category_id', null)->get();
                                         @endphp
         
                                         <div id="selected-fq-brought-products">
-                                            @if(count($fq_brought_products) > 0)
+                                            @if(count($fq_bought_products) > 0)
                                                 <div class="table-responsive mb-4">
                                                     <table class="table aiz-table mb-0">
                                                         <thead>
@@ -381,21 +381,21 @@
                                                             </tr>
                                                         </thead>
                                                         <tbody>
-                                                            @foreach($fq_brought_products as $fQBproduct)
+                                                            @foreach($fq_bought_products as $fQBproduct)
                                                                 <tr class="remove-parent">
-                                                                    <input type="hidden" name="fq_brought_product_ids[]" value="{{ $fQBproduct->frequently_brought_product->id }}">
+                                                                    <input type="hidden" name="fq_bought_product_ids[]" value="{{ $fQBproduct->frequently_bought_product->id }}">
                                                                     <td class="w-150px pl-0" style="vertical-align: middle;">
                                                                         <p class="d-block size-48px">
-                                                                            <img src="{{ uploaded_asset($fQBproduct->frequently_brought_product->thumbnail_img) }}" alt="{{ translate('Image')}}" 
+                                                                            <img src="{{ uploaded_asset($fQBproduct->frequently_bought_product->thumbnail_img) }}" alt="{{ translate('Image')}}" 
                                                                                 class="h-100 img-fit lazyload" onerror="this.onerror=null;this.src='{{ static_asset('assets/img/placeholder.jpg') }}';">
                                                                         </p>
                                                                     </td>
                                                                     <td style="vertical-align: middle;">
                                                                         <p class="d-block fs-13 fw-700 hov-text-primary mb-1 text-dark" title="{{ translate('Product Name') }}">
-                                                                            {{ $fQBproduct->frequently_brought_product->getTranslation('name') }}
+                                                                            {{ $fQBproduct->frequently_bought_product->getTranslation('name') }}
                                                                         </p>
                                                                     </td>
-                                                                    <td style="vertical-align: middle;">{{ $fQBproduct->frequently_brought_product->main_category->name ?? translate('Category Not Found') }}</td>
+                                                                    <td style="vertical-align: middle;">{{ $fQBproduct->frequently_bought_product->main_category->name ?? translate('Category Not Found') }}</td>
                                                                     <td class="text-right pr-0" style="vertical-align: middle;">
                                                                         <button type="button" class="mt-1 btn btn-icon btn-circle btn-sm btn-soft-danger" data-toggle="remove-parent" data-parent=".remove-parent">
                                                                             <i class="las la-trash"></i>
@@ -419,10 +419,10 @@
                                     </div>
         
                                     {{-- Select Category for Frequently Brought Product --}}
-                                    <div class="fq_brought_select_category_div d-none">
+                                    <div class="fq_bought_select_category_div d-none">
                                         @php 
-                                            $fq_brought_product_category_id = $product->frequently_brought_products()->where('category_id','!=', null)->first(); 
-                                            $fqCategory = $fq_brought_product_category_id != null ? $fq_brought_product_category_id->category_id : null;
+                                            $fq_bought_product_category_id = $product->frequently_bought_products()->where('category_id','!=', null)->first(); 
+                                            $fqCategory = $fq_bought_product_category_id != null ? $fq_bought_product_category_id->category_id : null;
                                             
                                         @endphp
                                         <div class="form-group row">
@@ -431,7 +431,7 @@
                                                 <select
                                                     class="form-control aiz-selectpicker"
                                                     data-placeholder="{{ translate('Select a Category')}}"
-                                                    name="fq_brought_product_category_id"
+                                                    name="fq_bought_product_category_id"
                                                     data-live-search="true"
                                                     data-selected="{{ $fqCategory }}"
                                                 >
@@ -814,7 +814,7 @@
             }
         }
         $('#treeview input:radio[value='+main_id+']').prop('checked',true);
-        fq_brought_product_selection_type();
+        fq_bought_product_selection_type();
     });
 
     $("[name=shipping_type]").on("change", function (){
@@ -831,15 +831,15 @@
         }
     }
 
-    function fq_brought_product_selection_type(){
-        var productSelectionType = $("input[name='frequently_brought_selection_type']:checked").val();
+    function fq_bought_product_selection_type(){
+        var productSelectionType = $("input[name='frequently_bought_selection_type']:checked").val();
         if(productSelectionType == 'product'){
-            $('.fq_brought_select_product_div').removeClass('d-none');
-            $('.fq_brought_select_category_div').addClass('d-none');
+            $('.fq_bought_select_product_div').removeClass('d-none');
+            $('.fq_bought_select_category_div').addClass('d-none');
         }
         else if(productSelectionType == 'category'){
-            $('.fq_brought_select_category_div').removeClass('d-none');
-            $('.fq_brought_select_product_div').addClass('d-none');
+            $('.fq_bought_select_category_div').removeClass('d-none');
+            $('.fq_bought_select_product_div').addClass('d-none');
         }
     }
 
@@ -859,12 +859,12 @@
 
     function addFqBroughtProduct() {
         var selectedProducts = [];
-        $("input:checkbox[name=fq_brought_product_id]:checked").each(function() {
+        $("input:checkbox[name=fq_bought_product_id]:checked").each(function() {
             selectedProducts.push($(this).val());
         });
 
         var fqBroughtProductIds = [];
-        $("input[name='fq_brought_product_ids[]']").each(function() {
+        $("input[name='fq_bought_product_ids[]']").each(function() {
             fqBroughtProductIds.push($(this).val());
         });
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V2;
 
+use App\Http\Controllers\AffiliateController;
 use App\Http\Resources\V2\PurchaseHistoryMiniCollection;
 use App\Http\Resources\V2\DeliveryBoyPurchaseHistoryMiniCollection;
 use Illuminate\Http\Request;
@@ -388,7 +389,7 @@ class DeliveryBoyController extends Controller
         $order->save();
         $delivery_history->save();
 
-        if (addon_is_activated('otp_system') && SmsTemplate::where('identifier','delivery_status_change')->first()->status == 1){
+        if (addon_is_activated('otp_system') && optional(SmsTemplate::where('identifier','delivery_status_change')->first())->status == 1){
             try {
                 SmsUtility::delivery_status_change($order->user->phone, $order);
             } catch (\Exception $e) {

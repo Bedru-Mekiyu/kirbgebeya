@@ -498,7 +498,7 @@ class OrderController extends Controller
                 }
             }
         }
-        if (addon_is_activated('otp_system') && SmsTemplate::where('identifier', 'delivery_status_change')->first()->status == 1) {
+        if (addon_is_activated('otp_system') && optional(SmsTemplate::where('identifier', 'delivery_status_change')->first())->status == 1) {
             try {
                 SmsUtility::delivery_status_change(json_decode($order->shipping_address)->phone, $order);
             } catch (\Exception $e) {
@@ -595,7 +595,7 @@ class OrderController extends Controller
         }
 
 
-        if (addon_is_activated('otp_system') && SmsTemplate::where('identifier', 'payment_status_change')->first()->status == 1) {
+        if (addon_is_activated('otp_system') && optional(SmsTemplate::where('identifier', 'payment_status_change')->first())->status == 1) {
             try {
                 SmsUtility::payment_status_change(json_decode($order->shipping_address)->phone, $order);
             } catch (\Exception $e) {
@@ -640,7 +640,7 @@ class OrderController extends Controller
                 }
             }
 
-            if (addon_is_activated('otp_system') && SmsTemplate::where('identifier', 'assign_delivery_boy')->first()->status == 1) {
+            if (addon_is_activated('otp_system') && optional(SmsTemplate::where('identifier', 'assign_delivery_boy')->first())->status == 1) {
                 try {
                     SmsUtility::assign_delivery_boy($order->delivery_boy->phone, $order->code);
                 } catch (\Exception $e) {

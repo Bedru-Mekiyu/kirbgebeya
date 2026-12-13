@@ -196,7 +196,7 @@ class WholesaleService
         $product_stock->qty         = $request->current_stock;
         $product_stock->save();
 
-        $product->frequently_brought_selection_type = $request->frequently_brought_selection_type;
+        $product->frequently_bought_selection_type = $request->frequently_bought_selection_type;
 
         $product->save();
 
@@ -237,9 +237,9 @@ class WholesaleService
         }
         
         // Frequently Bought Products
-        $product->frequently_brought_products()->delete();
-        (new FrequentlyBroughtProductService)->store($request->only([
-            'product_id', 'frequently_brought_selection_type', 'fq_brought_product_ids', 'fq_brought_product_category_id'
+        $product->frequently_bought_products()->delete();
+        (new FrequentlyBoughtProductService)->store($request->only([
+            'product_id', 'frequently_bought_selection_type', 'fq_bought_product_ids', 'fq_bought_product_category_id'
         ]));
 
         // Product Translations
@@ -259,7 +259,7 @@ class WholesaleService
         $product->categories()->detach();
         $product->stocks()->delete();
         $product->taxes()->delete();
-        $product->frequently_brought_products()->delete();
+        $product->frequently_bought_products()->delete();
         Product::destroy($id);
         Cart::where('product_id', $id)->delete();
         Wishlist::where('product_id', $id)->delete();

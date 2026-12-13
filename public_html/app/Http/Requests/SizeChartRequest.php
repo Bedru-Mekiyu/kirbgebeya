@@ -60,8 +60,9 @@ class SizeChartRequest extends FormRequest
 
     protected function prepareForValidation()
     {
-        $measurement_points = json_encode($this->measurement_points);
-        $size_options = json_encode($this->size_options);
+        // Leave a missing selection empty, so "required" rejects it instead of accepting the text "null".
+        $measurement_points = isset($this->measurement_points) ? json_encode($this->measurement_points) : null;
+        $size_options = isset($this->size_options) ? json_encode($this->size_options) : null;
         $measurement_option = isset($this->measurement_option) ? json_encode($this->measurement_option) :  null;
 
         $this->merge([

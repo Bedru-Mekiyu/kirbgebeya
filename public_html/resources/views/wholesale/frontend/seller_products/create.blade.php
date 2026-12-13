@@ -332,19 +332,19 @@
                     <div class="w-100">
                         <div class="d-flex my-3"> 
                             <div class="align-items-center d-flex mar-btm ml-4 mr-5 radio">
-                                <input id="fq_brought_select_products" type="radio" name="frequently_brought_selection_type" value="product" onchange="fq_brought_product_selection_type()" checked >
-                                <label for="fq_brought_select_products" class="fs-14 fw-500 mb-0 ml-2">{{translate('Select Product')}}</label>
+                                <input id="fq_bought_select_products" type="radio" name="frequently_bought_selection_type" value="product" onchange="fq_bought_product_selection_type()" checked >
+                                <label for="fq_bought_select_products" class="fs-14 fw-500 mb-0 ml-2">{{translate('Select Product')}}</label>
                             </div>
                             <div class="radio mar-btm mr-3 d-flex align-items-center">
-                                <input id="fq_brought_select_category" type="radio" name="frequently_brought_selection_type" value="category" onchange="fq_brought_product_selection_type()">
-                                <label for="fq_brought_select_category" class="fs-14 fw-500 mb-0 ml-2">{{translate('Select Category')}}</label>
+                                <input id="fq_bought_select_category" type="radio" name="frequently_bought_selection_type" value="category" onchange="fq_bought_product_selection_type()">
+                                <label for="fq_bought_select_category" class="fs-14 fw-500 mb-0 ml-2">{{translate('Select Category')}}</label>
                             </div>
                         </div>
 
                         <div class="px-3 px-md-4">
                             <div class="card">
                                 <div class="card-body">
-                                    <div class="fq_brought_select_product_div">
+                                    <div class="fq_bought_select_product_div">
     
                                         <div id="selected-fq-brought-products">
     
@@ -360,11 +360,11 @@
                                     </div>
     
                                     {{-- Select Category for Frequently Brought Product --}}
-                                    <div class="fq_brought_select_category_div d-none">
+                                    <div class="fq_bought_select_category_div d-none">
                                         <div class="form-group row">
                                             <label class="col-md-2 col-from-label">{{translate('Category')}}</label>
                                             <div class="col-md-10">
-                                                <select class="form-control aiz-selectpicker" data-placeholder="{{ translate('Select a Category')}}" name="fq_brought_product_category_id" data-live-search="true">
+                                                <select class="form-control aiz-selectpicker" data-placeholder="{{ translate('Select a Category')}}" name="fq_bought_product_category_id" data-live-search="true">
                                                     @foreach ($categories as $category)
                                                         <option value="{{ $category->id }}">{{ $category->getTranslation('name') }}</option>
                                                         @foreach ($category->childrenCategories as $childCategory)
@@ -727,15 +727,15 @@
     });
 
      
-    function fq_brought_product_selection_type(){
-        var productSelectionType = $("input[name='frequently_brought_selection_type']:checked").val();
+    function fq_bought_product_selection_type(){
+        var productSelectionType = $("input[name='frequently_bought_selection_type']:checked").val();
         if(productSelectionType == 'product'){
-            $('.fq_brought_select_product_div').removeClass('d-none');
-            $('.fq_brought_select_category_div').addClass('d-none');
+            $('.fq_bought_select_product_div').removeClass('d-none');
+            $('.fq_bought_select_category_div').addClass('d-none');
         }
         else if(productSelectionType == 'category'){
-            $('.fq_brought_select_category_div').removeClass('d-none');
-            $('.fq_brought_select_product_div').addClass('d-none');
+            $('.fq_bought_select_category_div').removeClass('d-none');
+            $('.fq_bought_select_product_div').addClass('d-none');
         }
     }
 
@@ -754,12 +754,12 @@
 
     function addFqBroughtProduct() {
         var selectedProducts = [];
-        $("input:checkbox[name=fq_brought_product_id]:checked").each(function() {
+        $("input:checkbox[name=fq_bought_product_id]:checked").each(function() {
             selectedProducts.push($(this).val());
         });
 
         var fqBroughtProductIds = [];
-        $("input[name='fq_brought_product_ids[]']").each(function() {
+        $("input[name='fq_bought_product_ids[]']").each(function() {
             fqBroughtProductIds.push($(this).val());
         });
 

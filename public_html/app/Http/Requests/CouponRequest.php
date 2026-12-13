@@ -86,7 +86,7 @@ class CouponRequest extends FormRequest
         $start_date = '';
         $end_date = '';
 
-        if($date_range[0]) {
+        if(count($date_range) === 2) { // anything else leaves the dates empty, so "required" rejects it
             $start_date = strtotime($date_range[0]);
             $end_date = strtotime($date_range[1]);
         }

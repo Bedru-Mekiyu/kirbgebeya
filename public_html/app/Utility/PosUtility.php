@@ -35,7 +35,7 @@ class PosUtility
             ->orderBy('products.created_at', 'desc');
 
 
-        if ($request_data['category'] != null) {
+        if (($request_data['category'] ?? null) != null) {
             $arr = explode('-', $request_data['category']);
             if ($arr[0] == 'category') {
                 $category_ids = CategoryUtility::children_ids($arr[1]);
@@ -44,11 +44,11 @@ class PosUtility
             }
         }
 
-        if ($request_data['brand'] != null) {
+        if (($request_data['brand'] ?? null) != null) {
             $products = $products->where('products.brand_id', $request_data['brand']);
         }
 
-        if ($request_data['keyword'] != null) {
+        if (($request_data['keyword'] ?? null) != null) {
             $products = $products->where('products.name', 'like', '%' . $request_data['keyword'] . '%')->orWhere('products.barcode', $request_data['keyword']);
         }
 

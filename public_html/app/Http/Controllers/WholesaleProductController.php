@@ -10,7 +10,7 @@ use App\Models\ProductTranslation;
 use App\Services\WholesaleService;
 use App\Services\ProductTaxService;
 use App\Services\ProductFlashDealService;
-use App\Services\FrequentlyBroughtProductService;
+use App\Services\FrequentlyBoughtProductService;
 use App\Http\Requests\WholesaleProductRequest;
 use Auth;
 use Artisan;
@@ -213,8 +213,8 @@ class WholesaleProductController extends Controller
         ]), $product);
 
         // Frequently Bought Products
-        (new FrequentlyBroughtProductService)->store($request->only([
-            'product_id', 'frequently_brought_selection_type', 'fq_brought_product_ids', 'fq_brought_product_category_id'
+        (new FrequentlyBoughtProductService)->store($request->only([
+            'product_id', 'frequently_bought_selection_type', 'fq_bought_product_ids', 'fq_bought_product_category_id'
         ]));
 
         // Product Translations
@@ -251,8 +251,8 @@ class WholesaleProductController extends Controller
         //Product categories
         $product->categories()->attach($request->category_ids);
         
-        (new FrequentlyBroughtProductService)->store($request->only([
-            'product_id', 'frequently_brought_selection_type', 'fq_brought_product_ids', 'fq_brought_product_category_id'
+        (new FrequentlyBoughtProductService)->store($request->only([
+            'product_id', 'frequently_bought_selection_type', 'fq_bought_product_ids', 'fq_bought_product_category_id'
         ]));
         
         //VAT & Tax

@@ -46,6 +46,8 @@ class AddressController extends Controller
 
     public function store(Request $request)
     {
+        $request->validate(['country_id' => 'required', 'state_id' => 'required']);
+
         $address = new Address;
         $user = Auth::user();
         if ($request->filled('customer_id') && in_array($user->user_type, ['admin', 'staff', 'seller'], true)) {

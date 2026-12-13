@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Auth;
 use App\Http\Requests\CouponRequest;
 use Illuminate\Http\Request;
 use App\Models\Coupon;

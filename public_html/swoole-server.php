@@ -139,6 +139,8 @@ $server->on('Request', function (SwooleRequest $swReq, SwooleResponse $swRes) us
     $serverVars['SCRIPT_FILENAME'] = $publicDir . '/index.php';
     $serverVars['SCRIPT_NAME'] = '/index.php';
     $serverVars['PHP_SELF'] = '/index.php';
+    // Web servers set this from the Host header; vendor code reads it directly.
+    $serverVars['SERVER_NAME'] = preg_replace('/:\d+$/', '', $headers['host'] ?? 'localhost');
     if (!isset($serverVars['REMOTE_ADDR']) && isset($swReq->server['remote_addr'])) {
         $serverVars['REMOTE_ADDR'] = $swReq->server['remote_addr'];
     }

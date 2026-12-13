@@ -145,7 +145,7 @@ class PosController extends Controller
         $order = Order::findOrFail($id);
 
         $print_width = get_setting('print_width');
-        if ($print_width == null) {
+        if (!is_numeric($print_width) || $print_width <= 0) {
             flash(translate('Thermal printer size is not given in POS configuration'))->warning();
             return back();
         }

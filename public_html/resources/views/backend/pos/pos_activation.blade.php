@@ -28,7 +28,7 @@
                     <div class="form-group row">
                         <input type="hidden" name="types[]" value="print_width">
                         <div class="input-group mb-3">
-                            <input type="text" class="form-control" name="print_width" placeholder="{{ translate('Print width in mm') }}" 
+                            <input type="number" min="20" max="500" class="form-control" name="print_width" placeholder="{{ translate('Print width in mm') }}" 
                             value="{{ get_setting('print_width') }}">
                             <div class="input-group-append">
                                 <span class="input-group-text" id="basic-addon2">{{ translate('mm') }}</span>
