@@ -182,7 +182,9 @@ class CommissionController extends Controller
     public function calculateCommission($order)
     {
         $order->loadMissing(['orderDetails.product.main_category', 'orderDetails.product.user.shop', 'shop']);
-        $isCod = $order->payment_type == 'cash_on_delivery';
+        // A seller ringing up a sale takes the money themselves, like cash on delivery.
+        $isCod = $order->payment_type == 'cash_on_delivery'
+            || ($order->order_from == 'pos' && optional(auth()->user())->user_type == 'seller');
         $vendorCommissionActive = (bool) get_setting('vendor_commission_activation');
         $categoryWiseCommission = (bool) get_setting('category_wise_commission');
         $defaultVendorCommission = (float) get_setting('vendor_commission');

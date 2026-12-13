@@ -317,6 +317,8 @@ class RefundRequestController extends Controller
     public function reason_view($id)
     {
         $refund = RefundRequest::findOrFail($id);
+        abort_unless(in_array(Auth::user()->user_type, ['admin', 'staff'])
+            || in_array((int) Auth::id(), [(int) $refund->seller_id, (int) $refund->user_id], true), 403);
         if (Auth::user()->user_type == 'admin' || Auth::user()->user_type == 'staff') {
             if ($refund->orderDetail != null) {
                 $refund->admin_seen = 1;
@@ -332,6 +334,8 @@ class RefundRequestController extends Controller
     public function reject_reason_view($id)
     {
         $refund = RefundRequest::findOrFail($id);
+        abort_unless(in_array(Auth::user()->user_type, ['admin', 'staff'])
+            || in_array((int) Auth::id(), [(int) $refund->seller_id, (int) $refund->user_id], true), 403);
         return $refund->reject_reason;
     }
 

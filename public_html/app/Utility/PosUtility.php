@@ -130,7 +130,10 @@ class PosUtility
         $product = Product::find($cart->product_id);
         $product_stock = $product->stocks->where('variant', $cart->variation)->first();
 
-        if ($product_stock->qty < $data['quantity']) {
+        if (!is_numeric($data['quantity']) || $data['quantity'] < 1) {
+            $response['success'] = 0;
+            $response['message'] = translate('Quantity must be at least 1.');
+        } elseif ($product_stock->qty < $data['quantity']) {
             $response['success'] = 0;
             $response['message'] = translate("This product doesn't have more stock.");
         } else {

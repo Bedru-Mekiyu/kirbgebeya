@@ -164,4 +164,101 @@ class SellerHardeningTest extends TestCase
             ->assertStatus(422);
         $this->assertSame('pending', DB::table('orders')->where('id', $order)->value('delivery_status'));
     }
+
+    private function requiresPos(): void
+    {
+        if (!addon_is_activated('pos_system')) {
+            $this->markTestSkipped('The point of sale add-on is not installed in this database.');
+        }
+    }
+
+    private function posLine(User $owner, ?string $guest, int $product): int
+    {
+        return DB::table('carts')->insertGetId(['owner_id' => $owner->id, 'temp_user_id' => $guest, 'product_id' => $product,
+            'variation' => '', 'price' => 100, 'tax' => 0, 'shipping_cost' => 0, 'quantity' => 1, 'created_at' => now(), 'updated_at' => now()]);
+    }
+
+    private function stocked(User $seller): array
+    {
+        $product = $this->product($seller);
+        DB::table('products')->where('id', $product)->update(['min_qty' => 1]);
+        $stock = DB::table('product_stocks')->insertGetId(['product_id' => $product, 'variant' => '', 'price' => 100, 'qty' => 5,
+            'created_at' => now(), 'updated_at' => now()]);
+
+        return [$product, $stock];
+    }
+
+    public function test_a_pos_cannot_touch_another_persons_cart(): void
+    {
+        $this->requiresPos();
+        [$me] = $this->seller();
+        [$product] = $this->stocked($me);
+        $mine = $this->posLine($me, 'audit-pos', $product);
+        $shopper = $this->posLine($me, 'audit-shopper', $product);
+        $this->actingAs($me)->withSession(['pos.temp_user_id' => 'audit-pos']);
+
+        $this->post(route('seller.pos.removeFromCart'), ['id' => $shopper]);
+        $this->post(route('seller.pos.updateQuantity'), ['cartId' => $shopper, 'quantity' => 4]);
+        $this->assertSame(1, (int) DB::table('carts')->where('id', $shopper)->value('quantity'));
+        $this->post(route('seller.pos.updateQuantity'), ['cartId' => $mine, 'quantity' => -3]);
+        $this->assertSame(1, (int) DB::table('carts')->where('id', $mine)->value('quantity'), 'negative quantity');
+
+        $this->post(route('seller.pos.removeFromCart'), ['id' => $mine]);
+        $this->assertDatabaseMissing('carts', ['id' => $mine]);
+    }
+
+    public function test_a_pos_only_sells_the_sellers_own_products(): void
+    {
+        $this->requiresPos();
+        [$me] = $this->seller();
+        [$other] = $this->seller();
+        [$theirs, $stock] = $this->stocked($other);
+
+        $this->actingAs($me)->post(route('seller.pos.addToCart'), ['stock_id' => $stock]);
+
+        $this->assertDatabaseMissing('carts', ['product_id' => $theirs]);
+
+        [$mine, $myStock] = $this->stocked($me);
+        $this->post(route('seller.pos.addToCart'), ['stock_id' => $myStock])->assertOk();
+        $this->assertDatabaseHas('carts', ['product_id' => $mine]);
+    }
+
+    public function test_cash_taken_at_the_sellers_counter_is_not_owed_to_them_again(): void
+    {
+        $this->requiresPos();
+        [$me, $shop] = $this->seller();
+        [$product] = $this->stocked($me);
+        DB::table('business_settings')->updateOrInsert(['type' => 'vendor_commission_activation'], ['value' => '1']);
+        DB::table('business_settings')->updateOrInsert(['type' => 'vendor_commission'], ['value' => '10']);
+        DB::table('business_settings')->updateOrInsert(['type' => 'category_wise_commission'], ['value' => '0']);
+        DB::table('business_settings')->updateOrInsert(['type' => 'product_manage_by_admin'], ['value' => '0']);
+        \Illuminate\Support\Facades\Cache::forget('business_settings');
+        [$buyer] = $this->seller();
+        DB::table('carts')->where('id', $this->posLine($me, null, $product))->update(['user_id' => $buyer->id]);
+        \Illuminate\Support\Facades\Mail::fake();
+
+        $this->actingAs($me)->withSession(['pos.user_id' => $buyer->id,
+            'pos.shipping_info' => ['name' => 'Walk in', 'phone' => '0911000000', 'address' => 'Shop', 'email' => 'walkin@localhost.test']])
+            ->post(route('seller.pos.order_place'), ['user_id' => $buyer->id, 'payment_type' => 'cash'])
+            ->assertJsonPath('success', 1);
+
+        $this->assertSame(-10.0, (float) DB::table('shops')->where('id', $shop)->value('admin_to_pay'));
+    }
+
+    public function test_a_seller_cannot_see_or_delete_bids_on_another_sellers_auction(): void
+    {
+        if (!\Illuminate\Support\Facades\Schema::hasTable('auction_product_bids')) {
+            $this->markTestSkipped('The auction add-on is not installed in this database.');
+        }
+        [$me] = $this->seller();
+        [$other] = $this->seller();
+        $theirs = $this->product($other);
+        $bid = DB::table('auction_product_bids')->insertGetId(['user_id' => $me->id, 'product_id' => $theirs, 'amount' => 5,
+            'created_at' => now(), 'updated_at' => now()]);
+        $this->actingAs($me);
+
+        $this->get(route('product_bids.seller', $theirs))->assertStatus(403);
+        $this->post(route('product_bids_destroy.seller', $bid))->assertStatus(403);
+        $this->assertDatabaseHas('auction_product_bids', ['id' => $bid]);
+    }
 }

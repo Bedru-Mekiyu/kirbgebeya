@@ -97,6 +97,8 @@ class AuctionProductBidController extends Controller
 
     public function product_bids_seller($id)
     {
+        abort_unless(Product::whereKey($id)->where('user_id', auth()->id())->exists(), 403);
+
         $product = Product::where('id', $id)->first();
         $bids = AuctionProductBid::latest()->where('product_id', $id)->paginate(15);
         return view('auction.frontend.seller.auction_products_bids', compact('bids', 'product'));
@@ -140,6 +142,9 @@ class AuctionProductBidController extends Controller
 
     public function bid_destroy_seller($id)
     {
+        $bid = AuctionProductBid::findOrFail($id);
+        abort_unless(Product::whereKey($bid->product_id)->where('user_id', auth()->id())->exists(), 403);
+
         AuctionProductBid::destroy($id);
         flash(translate('Bid deleted successfully'))->success();
         return back();

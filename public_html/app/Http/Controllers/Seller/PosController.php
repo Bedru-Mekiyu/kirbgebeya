@@ -38,6 +38,9 @@ class PosController extends Controller
     // Add product To cart
     public function addToCart(Request $request)
     {   
+        abort_unless(\App\Models\ProductStock::whereKey($request->stock_id)
+            ->whereHas('product', fn ($query) => $query->where('user_id', auth()->id()))->exists(), 403);
+
         $stockId    = $request->stock_id;
         $userID     = Session::get('pos.user_id');
         $temUserId  = Session::get('pos.temp_user_id');
@@ -57,6 +60,9 @@ class PosController extends Controller
     //updated the quantity for a cart item
     public function updateQuantity(Request $request)
     {
+        // Only lines of the sale being rung up; a cart id alone could name any shopper's line.
+        abort_unless(get_pos_user_cart()->contains('id', $request->cartId), 403);
+
         $cart = Cart::find($request->cartId);
         $response = PosUtility::updateCartItemQuantity($cart, $request->only(['cartId', 'quantity']));
 
@@ -66,6 +72,8 @@ class PosController extends Controller
     //removes from Cart
     public function removeFromCart(Request $request)
     {
+        abort_unless(get_pos_user_cart()->contains('id', $request->id), 403);
+
         Cart::where('id', $request->id)->delete();
         return view('backend.pos.cart');
     }
@@ -94,7 +102,7 @@ class PosController extends Controller
 
     //set Discount
     public function setDiscount(Request $request){
-        if($request->discount >= 0){
+        if(is_numeric($request->discount) && $request->discount >= 0){
             Session::put('pos.discount', $request->discount);
         }
         return view('backend.pos.cart');
@@ -102,7 +110,7 @@ class PosController extends Controller
 
     //set Shipping Cost
     public function setShipping(Request $request){
-        if($request->shipping != null){
+        if(is_numeric($request->shipping) && $request->shipping >= 0){
             Session::put('pos.shipping', $request->shipping);
         }
         return view('backend.pos.cart');
@@ -116,6 +124,8 @@ class PosController extends Controller
    //order place
    public function order_store(Request $request)
    {
+        $request->validate(['payment_type' => 'required|in:cash_on_delivery,cash,offline_payment']);
+
        $request->merge(['temp_usder_id' => Session::get('pos.temp_user_id'), 'shippingInfo' => Session::get('pos.shipping_info'), 'shippingCost' => Session::get('pos.shipping', 0), 'discount' => Session::get('pos.discount')]);
        $response = PosUtility::orderStore($request->except(['_token']));
 
