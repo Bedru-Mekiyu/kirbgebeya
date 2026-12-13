@@ -3082,6 +3082,17 @@ if (!function_exists('schema_has_table_cached')) {
     }
 }
 
+if (!function_exists('kirb_env_key_is_protected')) {
+    /** Keys that no settings form may change. The installer writes them directly. */
+    function kirb_env_key_is_protected(string $type): bool
+    {
+        // Same clean-up as kirb_overwrite_env_file, so a disguised name cannot slip through.
+        $key = preg_replace('/[^A-Z0-9_]/', '', strtoupper(trim($type)));
+
+        return (bool) preg_match('/^(APP_KEY|APP_ENV|APP_DEBUG|APP_URL|DEMO_MODE|DB_\w+)$/', $key);
+    }
+}
+
 if (!function_exists('kirb_overwrite_env_file')) {
     /**
      * Safely update or append an environment key in .env without relying on runtime env().

@@ -137,6 +137,12 @@ class BusinessSettingsController extends Controller
                 $business_settings->value = 0;
                 $business_settings->save();
             }
+        } elseif ($request->has($request->payment_method . '_sandbox')) {
+            // Some gateways ship without the row, which silently dropped the tick.
+            $business_settings = new BusinessSetting;
+            $business_settings->type = $request->payment_method . '_sandbox';
+            $business_settings->value = 1;
+            $business_settings->save();
         }
         
         //new update 
@@ -359,10 +365,20 @@ class BusinessSettingsController extends Controller
      * @param  String value
      * @return \Illuminate\Http\Response
      */
-    public function overWriteEnvFile($type, $val)
+    /** APP_URL is refused by overWriteEnvFile; here the server derives it, only the scheme changes. */
+    private function writeAppUrl(string $url): void
     {
         if (config('app.demo_mode') != 'On') {
-            kirb_overwrite_env_file((string) $type, $val);
+            kirb_overwrite_env_file('APP_URL', $url, app()->environmentFilePath());
+        }
+    }
+
+    public function overWriteEnvFile($type, $val)
+    {
+        abort_if(kirb_env_key_is_protected((string) $type), 403);
+
+        if (config('app.demo_mode') != 'On') {
+            kirb_overwrite_env_file((string) $type, $val, app()->environmentFilePath());
         }
     }
 
@@ -405,6 +421,8 @@ class BusinessSettingsController extends Controller
         if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
             abort(403, 'Unauthorized action.');
         }
+        // Receipt printing fails on anything that is not a paper width.
+        $request->validate(['print_width' => 'nullable|numeric|min:20|max:500']);
         foreach ($request->types as $key => $type) {
             if ($type == 'site_name') {
                 $this->overWriteEnvFile('APP_NAME', $request[$type]);
@@ -495,12 +513,12 @@ class BusinessSettingsController extends Controller
             $this->overWriteEnvFile($request->type, 'On');
 
             if (strpos($appUrl, 'http:') !== FALSE) {
-                $this->overWriteEnvFile('APP_URL', str_replace("http:", "https:", $appUrl));
+                $this->writeAppUrl(str_replace("http:", "https:", $appUrl));
             }
         } elseif ($request->type == 'FORCE_HTTPS' && $request->value == '0') {
             $this->overWriteEnvFile($request->type, 'Off');
             if (strpos($appUrl, 'https:') !== FALSE) {
-                $this->overWriteEnvFile('APP_URL', str_replace("https:", "http:", $appUrl));
+                $this->writeAppUrl(str_replace("https:", "http:", $appUrl));
             }
         } elseif ($request->type == 'FILESYSTEM_DRIVER') {
             $this->overWriteEnvFile($request->type, $request->value);

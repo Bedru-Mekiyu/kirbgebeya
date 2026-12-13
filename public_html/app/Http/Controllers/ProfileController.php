@@ -75,6 +75,10 @@ class ProfileController extends Controller
             return back();
         }
 
+        // Each admin and staff member edits only the own profile.
+        abort_unless((int) $id === (int) auth()->id(), 403);
+        $request->validate(['confirm_password' => 'same:new_password']);
+
         $user = User::findOrFail($id);
         $user->name = $request->name;
         $user->email = $request->email;

@@ -131,6 +131,8 @@ class PaytmController extends Controller
     */
     public function overWriteEnvFile($type, $val)
     {
-        kirb_overwrite_env_file((string) $type, $val);
+        abort_if(kirb_env_key_is_protected((string) $type), 403);
+
+        kirb_overwrite_env_file((string) $type, $val, app()->environmentFilePath());
     }
 }
