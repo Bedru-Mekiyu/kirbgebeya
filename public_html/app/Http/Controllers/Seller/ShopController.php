@@ -20,7 +20,8 @@ class ShopController extends Controller
 
     public function update(Request $request)
     {
-        $shop = Shop::find($request->shop_id);
+        // The seller's own shop: the form's shop_id could name anyone's.
+        $shop = Auth::user()->shop;
 
         if ($request->has('name') && $request->has('address')) {
             if ($request->has('shipping_cost')) {

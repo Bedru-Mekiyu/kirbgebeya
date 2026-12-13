@@ -387,7 +387,7 @@ class ProductController extends Controller
     }
 
     public function get_selected_products(Request $request){
-        $products = product::whereIn('id', $request->product_ids)->get();
+        $products = Product::where('user_id', Auth::id())->whereIn('id', (array) $request->product_ids)->get();
         return  view('partials.product.frequently_bought_selected_product', compact('products'));
     }
 
@@ -404,6 +404,8 @@ class ProductController extends Controller
     
     public function setProductDiscount(Request $request)
     {   
+        $request->validate(['discount' => 'required|numeric|min:0|max:100']);
+
         $response = $this->productService->setCategoryWiseDiscount($request->except(['_token']));
         return $response;
     }

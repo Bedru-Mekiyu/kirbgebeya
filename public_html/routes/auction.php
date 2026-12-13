@@ -47,13 +47,13 @@ Route::group(['prefix' => 'seller', 'middleware' => ['seller', 'verified', 'user
         Route::post('/auction-product/store', 'product_store_seller')->name('auction_product_store.seller');
         Route::get('/auction_products/edit/{id}', 'product_edit_seller')->name('auction_product_edit.seller');
         Route::post('/auction_products/update/{id}', 'product_update_seller')->name('auction_product_update.seller');
-        Route::get('/auction_products/destroy/{id}', 'product_destroy_seller')->name('auction_product_destroy.seller');
+        Route::post('/auction_products/destroy/{id}', 'product_destroy_seller')->name('auction_product_destroy.seller');
 
         Route::get('/auction_products-orders', 'seller_auction_product_orders')->name('auction_products_orders.seller');
     });
     Route::controller(AuctionProductBidController::class)->group(function () {
         Route::get('/product-bids/{id}', 'product_bids_seller')->name('product_bids.seller');
-        Route::get('/product-bids/destroy/{id}', 'bid_destroy_seller')->name('product_bids_destroy.seller');
+        Route::post('/product-bids/destroy/{id}', 'bid_destroy_seller')->name('product_bids_destroy.seller');
     });
 });
 

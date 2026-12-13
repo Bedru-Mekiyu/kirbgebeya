@@ -1,5 +1,5 @@
 {{--
-    These admin routes change data, so they only answer POST. Views keep linking to them as before;
+    These admin and seller routes change data, so they only answer POST. Views keep linking to them as before;
     a click on such a link is sent as a form carrying the CSRF token. A link on another site, or in a
     customer's message, can no longer trigger one.
 --}}
@@ -16,6 +16,10 @@
         'seller_packages.destroy', 'sellers.approve', 'sellers.ban', 'sellers.destroy', 'sellers.login',
         'sellers.reject', 'size-charts.destroy', 'staffs.destroy', 'subscriber.destroy', 'tax.destroy',
         'uploaded-files.destroy', 'wholesale_product_destroy.admin', 'zones.destroy',
+        'auction_product_destroy.seller', 'product_bids_destroy.seller', 'seller.addresses.destroy',
+        'seller.addresses.set_default', 'seller.coupon.destroy', 'seller.digitalproducts.destroy',
+        'seller.my_uploads.destroy', 'seller.products.destroy', 'seller.products.duplicate',
+        'wholesale_product_destroy.seller',
     ])
         // Routes of add-ons or features that are not registered are simply left out.
         ->map(fn ($name) => \Illuminate\Support\Facades\Route::getRoutes()->getByName($name))

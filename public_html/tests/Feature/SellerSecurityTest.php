@@ -102,7 +102,7 @@ class SellerSecurityTest extends TestCase
             ->assertStatus(403);
 
         $this->actingAs($seller)
-            ->get('/seller/coupon/destroy/' . $adminCoupon->id)
+            ->post('/seller/coupon/destroy/' . $adminCoupon->id)
             ->assertStatus(403);
 
         $foreignProduct->refresh();

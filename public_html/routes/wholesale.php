@@ -37,6 +37,6 @@ Route::group(['prefix' => 'seller', 'middleware' => ['seller', 'verified', 'user
         Route::post('/wholesale-product/store', 'product_store_seller')->name('wholesale_product_store.seller');
         Route::get('/wholesale-products/{id}/edit', 'product_edit_seller')->name('wholesale_product_edit.seller');
         Route::post('/wholesale-product/update/{id}', 'product_update_seller')->name('wholesale_product_update.seller');
-        Route::get('/wholesale-product/destroy/{id}', 'product_destroy_seller')->name('wholesale_product_destroy.seller');
+        Route::post('/wholesale-product/destroy/{id}', 'product_destroy_seller')->name('wholesale_product_destroy.seller');
     });
 });

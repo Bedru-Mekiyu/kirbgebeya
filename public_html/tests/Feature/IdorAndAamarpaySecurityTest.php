@@ -95,7 +95,7 @@ class IdorAndAamarpaySecurityTest extends TestCase
         // Cross-user seller IDOR attempt
         $seller = User::where('email', 'seller@example.com')->firstOrFail();
         $this->actingAs($seller)->get('/seller/addresses/' . $adminAddress->id . '/edit')->assertStatus(403);
-        $this->actingAs($seller)->get('/seller/addresses/destroy/' . $adminAddress->id)->assertStatus(403);
+        $this->actingAs($seller)->post('/seller/addresses/destroy/' . $adminAddress->id)->assertStatus(403);
 
         // Cross-user API IDOR attempts
         Sanctum::actingAs($customer);

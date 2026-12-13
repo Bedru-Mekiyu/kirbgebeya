@@ -198,7 +198,8 @@ class OrderController extends Controller
     public function orderBulkExport(Request $request)
     {
         if($request->id){
-          return Excel::download(new OrdersExport($request->id), 'orders.xlsx');
+          $own = Order::where('seller_id', Auth::id())->whereIn('id', (array) $request->id)->pluck('id')->all();
+          return Excel::download(new OrdersExport($own), 'orders.xlsx');
         }
         return back();
     }

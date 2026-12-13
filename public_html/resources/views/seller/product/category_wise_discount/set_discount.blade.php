@@ -151,6 +151,8 @@
                         AIZ.plugins.notify('danger', '{{ translate('Something went wrong') }}');
                     }
                     location.reload();
+                }).fail(function() {
+                    AIZ.plugins.notify('danger', '{{ translate('Enter a discount from 0 to 100') }}');
                 });
             }   
         }

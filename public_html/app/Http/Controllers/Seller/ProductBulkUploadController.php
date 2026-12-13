@@ -45,9 +45,18 @@ class ProductBulkUploadController extends Controller
 
     public function bulk_upload(Request $request)
     {
-        if($request->hasFile('bulk_file')){
-            $import = new ProductsImport;
-            Excel::import($import, request()->file('bulk_file'));
+        if ($request->hasFile('bulk_file')) {
+            // All rows or none, so a corrected file can simply be uploaded again.
+            try {
+                \Illuminate\Support\Facades\DB::transaction(function () {
+                    Excel::import(new ProductsImport, request()->file('bulk_file'));
+                });
+            } catch (\Exception $e) {
+                report($e);
+                flash(translate('Nothing was imported. Check the file for missing or invalid values.'))->error();
+            }
+        } else {
+            flash(translate('Choose a file to import.'))->error();
         }
         
         return back();

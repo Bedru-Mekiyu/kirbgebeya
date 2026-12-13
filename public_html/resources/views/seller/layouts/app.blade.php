@@ -139,6 +139,9 @@
     @yield('script')
 
     <script type="text/javascript">
+	    @foreach ($errors->all() as $error)
+	        AIZ.plugins.notify('danger', @json(e($error)));
+	    @endforeach
 	    @foreach (session('flash_notification', collect())->toArray() as $message)
 	        AIZ.plugins.notify('{{ $message['level'] }}', '{{ $message['message'] }}');
             @if ($message['message'] == translate('Product has been inserted successfully'))
@@ -194,5 +197,6 @@
         }
     </script>
 
+    @include('backend.inc.post_links')
 </body>
 </html>

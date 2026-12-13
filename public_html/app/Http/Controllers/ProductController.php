@@ -632,6 +632,8 @@ class ProductController extends Controller
 
     public function setProductDiscount(Request $request)
     {
+        $request->validate(['discount' => 'required|numeric|min:0|max:100']);
+
         return $this->productService->setCategoryWiseDiscount($request->except(['_token']));
     }
 }
