@@ -60,6 +60,7 @@ SYNC_FILES=(
   "composer.lock"
   "public/robots.txt"
   "public/assets/css/custom-style.css"
+  "public/uploads/.htaccess"
 )
 
 if [[ "$DRY_RUN" -eq 1 ]]; then
