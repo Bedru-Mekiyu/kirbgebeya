@@ -13,7 +13,14 @@ use Tests\TestCase;
 
 class PayfastSecurityTest extends TestCase
 {
+    use \Tests\Feature\Concerns\SwitchesOnPaymentGateways;
     use DatabaseTransactions;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->switchOnPaymentGateways();
+    }
 
     protected function tearDown(): void
     {

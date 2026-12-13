@@ -8,6 +8,7 @@ use Tests\TestCase;
 
 class PaymentBackdoorAndPhonepeSecurityTest extends TestCase
 {
+    use \Tests\Feature\Concerns\SwitchesOnPaymentGateways;
     use DatabaseTransactions;
 
     protected function setUp(): void
@@ -25,6 +26,7 @@ class PaymentBackdoorAndPhonepeSecurityTest extends TestCase
         $_ENV['PHONEPE_SALT_INDEX'] = '1';
         putenv('PHONEPE_MERCHANT_ID=TESTMERCHANT');
         $_ENV['PHONEPE_MERCHANT_ID'] = 'TESTMERCHANT';
+        $this->switchOnPaymentGateways();
     }
 
     public function test_planted_payment_backdoor_routes_are_removed()

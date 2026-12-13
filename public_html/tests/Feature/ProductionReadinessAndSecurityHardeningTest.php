@@ -16,12 +16,14 @@ use Tests\TestCase;
 
 class ProductionReadinessAndSecurityHardeningTest extends TestCase
 {
+    use \Tests\Feature\Concerns\SwitchesOnPaymentGateways;
     use DatabaseTransactions;
 
     protected function setUp(): void
     {
         parent::setUp();
         config(['app.system_key' => 'test-system-key']);
+        $this->switchOnPaymentGateways();
     }
 
     /** The add-on routes are closed unless it is installed; the transaction rolls this back. */

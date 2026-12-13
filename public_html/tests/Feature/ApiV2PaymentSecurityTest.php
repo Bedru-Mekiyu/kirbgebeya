@@ -13,12 +13,14 @@ use Tests\TestCase;
 
 class ApiV2PaymentSecurityTest extends TestCase
 {
+    use \Tests\Feature\Concerns\SwitchesOnPaymentGateways;
     use DatabaseTransactions;
 
     protected function setUp(): void
     {
         parent::setUp();
         config(['app.system_key' => 'test-system-key']);
+        $this->switchOnPaymentGateways();
     }
 
     protected function tearDown(): void

@@ -16,7 +16,14 @@ use Tests\TestCase;
 
 class WebPaymentAndNullSafetyTest extends TestCase
 {
+    use \Tests\Feature\Concerns\SwitchesOnPaymentGateways;
     use DatabaseTransactions;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->switchOnPaymentGateways();
+    }
 
     private function createUnpaidCombinedOrder(User $customer, float $amount = 500): array
     {

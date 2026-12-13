@@ -12,12 +12,14 @@ use Tests\TestCase;
 
 class IdorAndAamarpaySecurityTest extends TestCase
 {
+    use \Tests\Feature\Concerns\SwitchesOnPaymentGateways;
     use DatabaseTransactions;
 
     protected function setUp(): void
     {
         parent::setUp();
         config(['app.system_key' => 'test-system-key']);
+        $this->switchOnPaymentGateways();
     }
 
     public function test_customer_cannot_download_other_customers_invoice_or_view_order()
