@@ -28,6 +28,20 @@ class Order extends Model
         });
     }
 
+    public const DELIVERY_STATUSES = ['pending', 'confirmed', 'picked_up', 'on_the_way', 'delivered', 'cancelled'];
+
+    /**
+     * A seller collects the money only for cash and manual payments. Any other order is paid through
+     * the platform, so marking it paid by hand would credit the seller money nobody received.
+     */
+    public function sellerMayChangePayment(): bool
+    {
+        $collectedBySeller = $this->payment_type == 'cash_on_delivery'
+            || (addon_is_activated('offline_payment') && $this->manual_payment == 1);
+
+        return $collectedBySeller && $this->payment_status != 'paid';
+    }
+
     public function orderDetails()
     {
         return $this->hasMany(OrderDetail::class);

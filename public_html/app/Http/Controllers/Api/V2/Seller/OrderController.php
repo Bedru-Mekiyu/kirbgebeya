@@ -56,6 +56,7 @@ class OrderController extends Controller
         if ($denied = $this->authorizeSellerOwnership($order, 'seller_id', 'This order is not yours')) {
             return $denied;
         }
+        $request->validate(['status' => 'required|in:' . implode(',', Order::DELIVERY_STATUSES)]);
         $result = (new OrderService)->handle_delivery_status($request);
         if ($result instanceof \Illuminate\Http\JsonResponse) {
             return $result;
@@ -67,6 +68,10 @@ class OrderController extends Controller
         $order = Order::findOrFail($request->order_id);
         if ($denied = $this->authorizeSellerOwnership($order, 'seller_id', 'This order is not yours')) {
             return $denied;
+        }
+        $request->validate(['status' => 'required|in:paid,unpaid']);
+        if (!$order->sellerMayChangePayment()) {
+            return $this->failed(translate('The payment status of this order cannot be changed'));
         }
         (new OrderService)->handle_payment_status($request);
         return $this->success(translate('Payment status has been changed successfully'));

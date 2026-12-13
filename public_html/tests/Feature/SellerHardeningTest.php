@@ -110,4 +110,58 @@ class SellerHardeningTest extends TestCase
             $this->assertNotEmpty(array_filter($patterns, fn ($p) => preg_match('#' . $p . '#', $path)), $name);
         }
     }
+
+    private function sale(User $seller, string $payment): int
+    {
+        $order = DB::table('orders')->insertGetId(['seller_id' => $seller->id, 'user_id' => $seller->id, 'code' => 'AUDIT-' . uniqid(),
+            'grand_total' => 100, 'payment_type' => $payment, 'payment_status' => 'unpaid', 'delivery_status' => 'pending',
+            'shipping_address' => '{"phone":"0911000000"}', 'date' => time(), 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('order_details')->insert(['order_id' => $order, 'seller_id' => $seller->id, 'product_id' => $this->product($seller),
+            'price' => 100, 'quantity' => 1, 'payment_status' => 'unpaid', 'delivery_status' => 'pending', 'created_at' => now(), 'updated_at' => now()]);
+
+        return $order;
+    }
+
+    private function paymentStatus(int $order): string
+    {
+        return (string) DB::table('orders')->where('id', $order)->value('payment_status');
+    }
+
+    public function test_a_seller_cannot_mark_an_unpaid_online_order_paid(): void
+    {
+        [$me, $shop] = $this->seller();
+        $order = $this->sale($me, 'chapa');
+
+        $this->actingAs($me)->post(route('seller.orders.update_payment_status'), ['order_id' => $order, 'status' => 'paid']);
+        $this->assertSame('unpaid', $this->paymentStatus($order), 'website');
+
+        config(['app.system_key' => 'test-system-key']);
+        \Laravel\Sanctum\Sanctum::actingAs($me);
+        $this->withHeaders(['System-Key' => 'test-system-key'])
+            ->postJson('/api/v2/seller/orders/update-payment-status', ['order_id' => $order, 'status' => 'paid']);
+        $this->assertSame('unpaid', $this->paymentStatus($order), 'seller app');
+        $this->assertSame(0.0, (float) DB::table('shops')->where('id', $shop)->value('admin_to_pay'));
+    }
+
+    public function test_a_seller_can_still_mark_a_cash_order_paid_once(): void
+    {
+        [$me] = $this->seller();
+        $order = $this->sale($me, 'cash_on_delivery');
+        $set = fn ($status) => $this->actingAs($me)->post(route('seller.orders.update_payment_status'), ['order_id' => $order, 'status' => $status]);
+
+        $set('paid')->assertOk();
+        $this->assertSame('paid', $this->paymentStatus($order));
+        $set('unpaid');
+        $this->assertSame('paid', $this->paymentStatus($order), 'a paid order was switched back');
+    }
+
+    public function test_a_seller_cannot_invent_a_delivery_status(): void
+    {
+        [$me] = $this->seller();
+        $order = $this->sale($me, 'cash_on_delivery');
+
+        $this->actingAs($me)->postJson(route('seller.orders.update_delivery_status'), ['order_id' => $order, 'status' => 'teleported'])
+            ->assertStatus(422);
+        $this->assertSame('pending', DB::table('orders')->where('id', $order)->value('delivery_status'));
+    }
 }

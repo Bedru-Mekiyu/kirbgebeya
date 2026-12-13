@@ -74,6 +74,8 @@ class OrderController extends Controller
     // Update Delivery Status
     public function update_delivery_status(Request $request)
     {   
+        $request->validate(['status' => 'required|in:' . implode(',', Order::DELIVERY_STATUSES)]);
+
         $authUser = Auth::user();
         $order = Order::findOrFail($request->order_id);
         $this->authorizeSellerOwner($order, 'seller_id');
@@ -145,8 +147,10 @@ class OrderController extends Controller
     // Update Payment Status
     public function update_payment_status(Request $request)
     {
+        $request->validate(['status' => 'required|in:paid,unpaid']);
         $order = Order::findOrFail($request->order_id);
         $this->authorizeSellerOwner($order, 'seller_id');
+        abort_unless($order->sellerMayChangePayment(), 403);
         $order->payment_status_viewed = '0';
         $order->save();
 
