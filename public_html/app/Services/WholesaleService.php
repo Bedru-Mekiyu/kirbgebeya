@@ -21,6 +21,10 @@ class WholesaleService
     public function store(array $data)
     {
         $collection = collect($data);
+        if (auth()->user()->user_type == 'seller') {
+            // The request has already set the owner and approval; these stay the admin's to give.
+            $collection = $collection->except(['featured', 'todays_deal', 'num_of_sale', 'rating', 'earn_point', 'auction_product']);
+        }
         
         $tags = array();
         if ($collection['tags'][0] != null) {
@@ -78,8 +82,10 @@ class WholesaleService
         $product->brand_id          = $request->brand_id;
         $product->barcode           = $request->barcode;
         $product->cash_on_delivery = 0;
-        $product->featured = 0;
-        $product->todays_deal = 0;
+        if (Auth::user()->user_type != 'seller') {
+            $product->featured = 0;
+            $product->todays_deal = 0;
+        }
         $product->is_quantity_multiplied = 0;
 
         if (addon_is_activated('refund_request')) {
@@ -158,11 +164,11 @@ class WholesaleService
             $product->cash_on_delivery = 1;
         }
 
-        if ($request->has('featured')) {
+        if (Auth::user()->user_type != 'seller' && $request->has('featured')) {
             $product->featured = 1;
         }
 
-        if ($request->has('todays_deal')) {
+        if (Auth::user()->user_type != 'seller' && $request->has('todays_deal')) {
             $product->todays_deal = 1;
         }
 
