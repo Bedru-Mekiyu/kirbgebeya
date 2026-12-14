@@ -277,4 +277,17 @@ class DeliveryStaffTest extends TestCase
 
         $this->assertNull($order->fresh()->assign_delivery_boy);
     }
+
+    public function test_a_driver_never_reaches_a_broken_account_page(): void
+    {
+        $driver = $this->driver();
+        foreach (['dashboard', 'profile'] as $page) {
+            $this->actingAs($driver)->get(route($page))->assertRedirect(route('delivery.index'));
+        }
+
+        $this->setting('delivery_staff_enabled', 0);
+        foreach (['dashboard', 'profile'] as $page) {
+            $this->actingAs($driver)->get(route($page))->assertRedirect(route('home'));
+        }
+    }
 }

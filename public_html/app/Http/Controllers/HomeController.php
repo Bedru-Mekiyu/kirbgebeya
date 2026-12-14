@@ -248,6 +248,17 @@ class HomeController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
+    /** Drivers have their own page; the account pages here are for customers and sellers. */
+    private function driverHome()
+    {
+        if (delivery_staff_enabled()) {
+            return redirect()->route('delivery.index');
+        }
+        flash(translate('Delivery is switched off at the moment'))->warning();
+
+        return redirect()->route('home');
+    }
+
     public function dashboard()
     {
         if (Auth::user()->user_type == 'seller') {
@@ -259,7 +270,7 @@ class HomeController extends Controller
             }
             return view('frontend.user.customer.dashboard');
         } elseif (Auth::user()->user_type == 'delivery_boy') {
-            return view('delivery_boys.dashboard');
+            return $this->driverHome();
         } else {
             abort(404);
         }
@@ -270,7 +281,7 @@ class HomeController extends Controller
         if (Auth::user()->user_type == 'seller') {
             return redirect()->route('seller.profile.index');
         } elseif (Auth::user()->user_type == 'delivery_boy') {
-            return view('delivery_boys.profile');
+            return $this->driverHome();
         } else {
             return view('frontend.user.profile');
         }
