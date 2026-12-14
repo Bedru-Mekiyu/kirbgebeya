@@ -185,6 +185,11 @@ class CartController extends Controller
             ], 200);
         }
 
+        if ($product->auction_product == 1
+            && ($refusal = \App\Models\AuctionProductBid::purchaseRefusal($product, $user_id === null ? null : (int) $user_id, $request->quantity))) {
+            return response()->json(['result' => false, 'temp_user_id' => $temp_user_id, 'message' => $refusal], 200);
+        }
+
         if ($product->min_qty > $request->quantity) {
             return response()->json([
                 'result' => false,
@@ -321,6 +326,10 @@ class CartController extends Controller
                 }
                 $product = $cart_item->product;
                 $requestedQty = (int) ($cart_quantities[$i] ?? 0);
+
+                if ($product->auction_product == 1 && $requestedQty !== 1) {
+                    return response()->json(['result' => false, 'message' => translate('An auction item can only be bought once.')], 200);
+                }
 
                 if ($product->min_qty > $requestedQty) {
                     return response()->json(['result' => false, 'message' => translate("Minimum") . " {$product->min_qty} " . translate("item(s) should be ordered for") . " {$product->name}"], 200);

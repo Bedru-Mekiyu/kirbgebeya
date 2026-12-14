@@ -84,6 +84,16 @@ class CartController extends Controller
         
         $quantity = $request['quantity'];
 
+        if ($product->auction_product == 1
+            && ($refusal = \App\Models\AuctionProductBid::purchaseRefusal($product, optional($authUser)->id, $quantity))) {
+            return array(
+                'status' => 0,
+                'cart_count' => count($carts),
+                'modal_view' => '<div class="modal-body p-4 text-center"><h6 class="fw-600">' . e($refusal) . '</h6></div>',
+                'nav_cart_view' => view('frontend.'.get_setting('homepage_select').'.partials.cart')->render(),
+            );
+        }
+
         if ($quantity < $product->min_qty) {
             return array(
                 'status' => 0,
@@ -200,7 +210,8 @@ class CartController extends Controller
         if ($cartItem['id'] == $request->id) {
             $product = Product::with(kirb_product_cart_relations('', false))->find($cartItem['product_id']);
             $product_stock = $product ? $product->stocks->where('variant', $cartItem['variation'])->first() : null;
-            if ($product && $product_stock) {
+            // an auction item stays at one piece and at the winning price
+            if ($product && $product_stock && $product->auction_product != 1) {
                 $quantity = $product_stock->qty;
                 $price = $product_stock->price;
 

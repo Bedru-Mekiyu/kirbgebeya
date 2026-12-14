@@ -7,6 +7,25 @@ use Illuminate\Database\Eloquent\Model;
 class AuctionProductBid extends Model
 {
     /** Why this bid cannot be taken, or null when it can. */
+    /** Why this person may not buy this auction item, or null when they won it and have not bought it yet. */
+    public static function purchaseRefusal(Product $product, ?int $userId, $quantity = 1): ?string
+    {
+        if (!$product->published || !$product->auction_end_date || strtotime('now') <= $product->auction_end_date) {
+            return translate('Bidding is still open. Only the winner can buy this after the auction closes.');
+        }
+        $winner = self::where('product_id', $product->id)->orderByDesc('amount')->orderBy('id')->value('user_id');
+        if ($userId === null || (int) $winner !== $userId) {
+            return translate('Only the winner of this auction can buy it.');
+        }
+        if ((int) $quantity !== 1) {
+            return translate('An auction item can only be bought once.');
+        }
+        $bought = OrderDetail::where('product_id', $product->id)->where('delivery_status', '!=', 'cancelled')
+            ->whereHas('order', fn ($order) => $order->where('user_id', $userId))->exists();
+
+        return $bought ? translate('You have already bought this auction item.') : null;
+    }
+
     public static function refusal($productId, $amount): ?string
     {
         $product = is_numeric($productId) ? Product::find($productId) : null;
