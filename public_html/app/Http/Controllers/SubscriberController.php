@@ -43,6 +43,7 @@ class SubscriberController extends Controller
      */
     public function store(Request $request)
     {
+        $request->validate(['email' => 'required|string|email|max:255']);
         $subscriber = Subscriber::where('email', $request->email)->first();
         if ($subscriber == null) {
             $subscriber = new Subscriber;

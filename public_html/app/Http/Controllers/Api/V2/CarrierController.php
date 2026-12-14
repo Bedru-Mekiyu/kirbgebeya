@@ -18,11 +18,18 @@ class CarrierController extends Controller
         $tempUserId    = $actor['temp_user_id'];
         $carts = ($userId != null) ? Cart::where('user_id', $userId)->get() : Cart::where('temp_user_id', $tempUserId)->get();
 
+        if ($carts->isEmpty()) {
+            return response()->json(['data' => [], 'success' => true, 'status' => 200]);
+        }
+
+        $shipping_info = ['country_id' => null, 'city_id' => null];
+        $seller_wise_carrier_list = [];
+
         // Logged In User shipping info
         if($userId != null){
             $address = Address::where('id', $carts[0]['address_id'])->first();
-            $shipping_info['country_id'] = $address->country_id;
-            $shipping_info['city_id'] = $address->city_id;
+            $shipping_info['country_id'] = optional($address)->country_id;
+            $shipping_info['city_id'] = optional($address)->city_id;
         }
         
         // Guest User Shipping info 

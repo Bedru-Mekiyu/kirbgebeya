@@ -63,6 +63,7 @@ class WalletController extends Controller
 
     public function offline_recharge(Request $request)
     {
+        $request->validate(['amount' => 'required|numeric|min:1|max:10000000', 'payment_option' => 'required|string|max:255']);
         $wallet = new Wallet;
         $wallet->user_id = Auth::user()->id;
         $wallet->amount = $request->amount;

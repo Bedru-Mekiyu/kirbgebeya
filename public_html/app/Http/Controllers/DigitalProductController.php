@@ -224,6 +224,7 @@ class DigitalProductController extends Controller
 
     public function download(Request $request)
     {
+        abort_unless(is_string($request->id), 404);
         $product = Product::findOrFail(decrypt($request->id));
 
         $upload = Upload::findOrFail($product->file_name);

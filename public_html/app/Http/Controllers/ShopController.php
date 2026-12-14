@@ -28,6 +28,9 @@ class ShopController extends Controller
     public function index()
     {
         $shop = Auth::user()->shop;
+        if (!$shop) {
+            return redirect()->route('shops.create');
+        }
         return view('seller.shop', compact('shop'));
     }
 

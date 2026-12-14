@@ -220,14 +220,12 @@ Route::group(['prefix' => 'v2', 'middleware' => ['app_language']], function () {
 
         Route::apiResource('colors', 'App\Http\Controllers\Api\V2\ColorController')->only('index');
         Route::apiResource('currencies', 'App\Http\Controllers\Api\V2\CurrencyController')->only('index');
-        Route::apiResource('general-settings', 'App\Http\Controllers\Api\V2\GeneralSettingController')->only('index');
-        Route::apiResource('home-categories', 'App\Http\Controllers\Api\V2\HomeCategoryController')->only('index');
 
         Route::get('filter/categories', 'App\Http\Controllers\Api\V2\FilterController@categories');
         Route::get('filter/brands', 'App\Http\Controllers\Api\V2\FilterController@brands');
     });
 
-    Route::apiResource('customers', 'App\Http\Controllers\Api\V2\CustomerController')->only('show')->names('api.customers');
+    Route::apiResource('customers', 'App\Http\Controllers\Api\V2\CustomerController')->only('show')->names('api.customers')->middleware('auth:sanctum');
 
     Route::middleware('stateless_api_cache:120')->group(function () {
         Route::get('products/inhouse', 'App\Http\Controllers\Api\V2\ProductController@inhouse');
@@ -241,7 +239,6 @@ Route::group(['prefix' => 'v2', 'middleware' => ['app_language']], function () {
         Route::get('products/best-seller', 'App\Http\Controllers\Api\V2\ProductController@bestSeller');
         Route::get('products/top-from-seller/{slug}', 'App\Http\Controllers\Api\V2\ProductController@topFromSeller')->name('products.topFromSeller');
         Route::get('products/related/{slug}', 'App\Http\Controllers\Api\V2\ProductController@related')->name('products.related');
-        Route::get('products/featured-from-seller/{id}', 'App\Http\Controllers\Api\V2\ProductController@newFromSeller')->name('products.featuredromSeller');
         Route::get('products/search', 'App\Http\Controllers\Api\V2\ProductController@search');
         Route::get('products/digital', 'App\Http\Controllers\Api\V2\ProductController@digital')->name('products.digital');
         Route::apiResource('products', 'App\Http\Controllers\Api\V2\ProductController')->except(['store', 'update', 'destroy']);

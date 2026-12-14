@@ -59,6 +59,7 @@ class SupportTicketController extends Controller
      */
     public function store(Request $request)
     {
+        $request->validate(['subject' => 'required|string|max:255', 'details' => 'required|string']);
         //dd();
         $ticket = new Ticket;
         $ticket->code = strtotime(date('Y-m-d H:i:s')) . Auth::user()->id;

@@ -55,6 +55,10 @@ class AuctionProductBidController extends Controller
     // INSERT THIS NEW FUNCTION IN ITS PLACE
     public function store(Request $request)
     {
+        if ($refusal = AuctionProductBid::refusal($request->product_id, $request->amount)) {
+            flash($refusal)->warning();
+            return back();
+        }
         $bid = AuctionProductBid::where('product_id', $request->product_id)->where('user_id', Auth::user()->id)->first();
         if ($bid == null) {
             $bid =  new AuctionProductBid;

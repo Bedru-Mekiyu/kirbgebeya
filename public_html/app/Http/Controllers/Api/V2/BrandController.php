@@ -12,6 +12,7 @@ class BrandController extends Controller
 {
     public function index(Request $request)
     {
+        $request->validate(['name' => 'nullable|string']);
         $brand_query = Brand::query();
         if($request->name != "" || $request->name != null){
             $brand_query->where('name', 'like', '%'.$request->name.'%');

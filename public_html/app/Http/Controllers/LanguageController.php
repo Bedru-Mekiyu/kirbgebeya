@@ -21,6 +21,7 @@ class LanguageController extends Controller
 
     public function changeLanguage(Request $request)
     {
+        abort_unless(Language::where('code', $request->locale)->exists(), 404);
     	$request->session()->put('locale', $request->locale);
         $language = Language::where('code', $request->locale)->first();
         $request->session()->put('langcode', $language->app_lang_code);

@@ -26,7 +26,7 @@ class CustomerProductController extends Controller
 
     public function relatedProducts($slug)
     {
-        $product =   CustomerProduct::where('slug', $slug)->first();
+        $product =   CustomerProduct::where('slug', $slug)->firstOrFail();
         $products =   CustomerProduct::where('category_id', $product->category_id)->where('id', '!=', $product->id)->where('status', '1')->where('published', '1')->paginate(10);
         return new ClassifiedProductMiniCollection($products);
     }

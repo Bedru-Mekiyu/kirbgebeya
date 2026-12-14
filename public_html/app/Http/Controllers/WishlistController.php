@@ -59,6 +59,7 @@ class WishlistController extends Controller
      */
     public function store(Request $request)
     {
+        $request->validate(['id' => 'required|integer|exists:products,id']);
         if(Auth::check()){
             $wishlist = Wishlist::where('user_id', Auth::user()->id)->where('product_id', $request->id)->first();
             if($wishlist == null){

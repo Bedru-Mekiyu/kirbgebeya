@@ -20,6 +20,7 @@ class ShippingController extends Controller
 
     public function shipping_cost(Request $request)
     {
+        $request->validate(['seller_list' => 'required|array', 'seller_list.*.seller_id' => 'required', 'seller_list.*.shipping_type' => 'required|string']);
         $actor         = $this->resolveCartActor($request);
         $userId        = $actor['user_id'];
         $tempUserId    = $actor['temp_user_id'];

@@ -49,6 +49,7 @@ class LoginController extends Controller
      */
     public function redirectToProvider($provider)
     {
+        abort_unless(in_array($provider, ['google', 'facebook', 'twitter', 'apple'], true), 404);
         if (request()->get('query') == 'mobile_app') {
             request()->session()->put('login_from', 'mobile_app');
         }

@@ -145,6 +145,7 @@ class ConversationController extends Controller
      */
     public function refresh(Request $request)
     {
+        abort_unless(is_string($request->id), 404);
         $conversation = Conversation::findOrFail(decrypt($request->id));
         $this->authorizeParticipant($conversation);
         if ($conversation->sender_id == Auth::user()->id) {

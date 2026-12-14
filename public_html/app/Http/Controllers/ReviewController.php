@@ -162,7 +162,7 @@ class ReviewController extends Controller
 
     public function product_review_modal(Request $request)
     {
-        $product = Product::where('id', $request->product_id)->first();
+        $product = Product::findOrFail($request->product_id);
         $review = Review::where('user_id', Auth::user()->id)->where('product_id', $product->id)->first();
         return view('frontend.user.product_review_modal', compact('product', 'review'));
     }

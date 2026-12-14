@@ -113,6 +113,9 @@ class CheckoutController extends Controller
     {
         $success = 1;
         $guest_shipping_info = Session::get('guest_shipping_info');
+        if (empty($guest_shipping_info['name']) || empty($guest_shipping_info['email'])) {
+            return 0;
+        }
         $password = Str::random(12);
         $isEmailVerificationEnabled = get_setting('email_verification');
 

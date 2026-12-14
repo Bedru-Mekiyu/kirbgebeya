@@ -31,7 +31,7 @@ class FlashDealController extends Controller
 
     public function products($id)
     {
-        $flash_deal = FlashDeal::where("slug", $id)->first();
+        $flash_deal = FlashDeal::where("slug", $id)->firstOrFail();
         $products = collect();
         foreach ($flash_deal->flash_deal_products as $key => $flash_deal_product) {
             if (Product::find($flash_deal_product->product_id) != null) {

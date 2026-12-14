@@ -27,6 +27,7 @@ class FollowSellerController extends Controller
      */
     public function store(Request $request)
     {
+        $request->validate(['id' => 'required|integer|exists:shops,id']);
         if(isCustomer()){
             $followed_seller = FollowSeller::where('user_id', Auth::user()->id)->where('shop_id', $request->id)->first();
             if($followed_seller == null){

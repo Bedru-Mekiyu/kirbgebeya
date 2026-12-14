@@ -23,6 +23,7 @@ class WishlistController extends Controller
 
     public function store(Request $request)
     {
+        $request->validate(['product_id' => 'required|integer|exists:products,id']);
         Wishlist::updateOrCreate(
             ['user_id' => auth()->id(), 'product_id' => $request->product_id]
         );
@@ -42,6 +43,7 @@ class WishlistController extends Controller
 
     public function add(Request $request)
     {
+        $request->validate(['product_id' => 'required|integer|exists:products,id']);
         $product = Wishlist::where(['product_id' => $request->product_id, 'user_id' => auth()->user()->id])->count();
         if ($product > 0) {
             return response()->json([

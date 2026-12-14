@@ -20,6 +20,7 @@ class SearchController extends Controller
 {
     public function index(Request $request, $category_id = null, $brand_id = null)
     {
+        $request->validate(['keyword' => 'nullable|string', 'sort_by' => 'nullable|string', 'brand' => 'nullable|string', 'color' => 'nullable|string', 'min_price' => 'nullable|string', 'max_price' => 'nullable|string']);
         $query = $request->keyword;
         $sort_by = $request->sort_by;
         $min_price = $request->min_price;

@@ -325,6 +325,7 @@ class AuthController extends Controller
     // Guest user Account Create 
     public function guestUserAccountCreate(Request $request)
     {
+        $request->validate(['name' => 'required|string|max:255', 'email' => 'required|string|email|max:255|unique:users,email']);
         $success = 1;
         $password = substr(hash('sha512', rand()), 0, 8);
         $isEmailVerificationEnabled = get_setting('email_verification');

@@ -72,6 +72,7 @@ class CustomerProductController extends Controller
      */
     public function store(Request $request)
     {
+        $request->validate(['name' => 'required|string|max:255', 'category_id' => 'required|integer', 'unit_price' => 'required|numeric|min:0']);
         $customer_product                       = new CustomerProduct;
         $customer_product->name                 = $request->name;
         $customer_product->added_by             = $request->added_by;
@@ -85,8 +86,8 @@ class CustomerProductController extends Controller
         $customer_product->unit                 = $request->unit;
 
         $tags = array();
-        if($request->tags[0] != null){
-            foreach (json_decode($request->tags[0]) as $key => $tag) {
+        if(!empty($request->tags[0])){
+            foreach ((array) json_decode($request->tags[0]) as $key => $tag) {
                 array_push($tags, $tag->value);
             }
         }

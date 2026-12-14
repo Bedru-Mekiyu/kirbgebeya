@@ -16,6 +16,7 @@ class ShopController extends Controller
 {
     public function index(Request $request)
     {
+        $request->validate(['name' => 'nullable|string']);
         $shop_query = Shop::query();
 
         if ($request->name != null && $request->name != "") {
@@ -31,7 +32,7 @@ class ShopController extends Controller
 
     public function info($id)
     {
-        return new ShopDetailsCollection(Shop::where('slug', $id)->first());
+        return new ShopDetailsCollection(Shop::where('slug', $id)->firstOrFail());
     }
 
     public function shopOfUser($id)

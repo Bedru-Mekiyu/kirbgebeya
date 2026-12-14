@@ -149,6 +149,9 @@ class AffiliateController extends Controller
     }
 
     public function store_affiliate_user(Request $request){
+        if (!Auth::check()) {
+            $request->validate(['name' => 'required|string|max:255', 'email' => 'required|string|email|max:255', 'password' => 'required|string|min:6']);
+        }
         if(!Auth::check()){
             if(User::where('email', $request->email)->first() != null){
                 flash(translate('Email already exists!'))->error();

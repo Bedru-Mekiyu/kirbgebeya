@@ -42,18 +42,19 @@ class CartController extends Controller
 
     public function showCartModal(Request $request)
     {
-        $product = Product::with(kirb_product_cart_relations())->find($request->id);
+        $product = Product::with(kirb_product_cart_relations())->findOrFail($request->id);
         return view('frontend.'.get_setting('homepage_select').'.partials.addToCart', compact('product'));
     }
 
     public function showCartModalAuction(Request $request)
     {
-        $product = Product::find($request->id);
+        $product = Product::findOrFail($request->id);
         return view('auction.frontend.addToCartAuction', compact('product'));
     }
 
     public function addToCart(Request $request)
     {
+        $request->validate(['id' => 'nullable|integer', 'quantity' => 'nullable|integer']);
         $authUser = auth()->user();
         if ($authUser == null && !$request->session()->get('temp_user_id')) {
             $request->session()->put('temp_user_id', bin2hex(random_bytes(10)));

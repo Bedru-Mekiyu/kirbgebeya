@@ -89,7 +89,7 @@ class CouponController extends Controller
 
     public function getCouponProducts($id)
     {
-        $coupon = Coupon::where('id', $id)->first();
+        $coupon = Coupon::findOrFail($id);
         if($coupon->type == 'product_base'){
             $products = json_decode($coupon->details); 
             $coupon_products = [];

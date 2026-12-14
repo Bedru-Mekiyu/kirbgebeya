@@ -53,6 +53,7 @@ class PurchaseHistoryController extends Controller
 
     public function download(Request $request)
     {
+        abort_unless(is_string($request->id), 404);
         $product = Product::findOrFail(decrypt($request->id));
         $downloadable = false;
         foreach (Auth::user()->orders as $key => $order) {

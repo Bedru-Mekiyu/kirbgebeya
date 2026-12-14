@@ -205,7 +205,7 @@
                 <div class="mt-3">
                     <form class="" id="apply-coupon-form" enctype="multipart/form-data">
                         @csrf
-                        <input type="hidden" name="owner_id" value="{{ $carts[0]['owner_id'] }}">
+                        <input type="hidden" name="owner_id" value="{{ data_get($carts, '0.owner_id') }}">
                         <div class="input-group">
                             <input type="text" class="form-control rounded-0" name="code"
                                 onkeydown="return event.key != 'Enter';"

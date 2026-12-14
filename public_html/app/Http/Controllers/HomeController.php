@@ -794,6 +794,7 @@ class HomeController extends Controller
     // Ajax call
     public function new_verify(Request $request)
     {
+        $request->validate(['email' => 'required|string|email|max:255']);
         $email = $request->email;
         if (isUnique($email) == '0') {
             $response['status'] = 2;
@@ -809,6 +810,7 @@ class HomeController extends Controller
     // Form request
     public function update_email(Request $request)
     {
+        $request->validate(['email' => 'required|string|email|max:255']);
         $email = $request->email;
         if (isUnique($email)) {
             $this->send_email_change_verification_mail($request, $email);
@@ -854,6 +856,7 @@ class HomeController extends Controller
 
     public function email_change_callback(Request $request)
     {
+        $request->validate(['new_email_verificiation_code' => 'nullable|string', 'email' => 'nullable|string']);
         $code = trim((string) $request->input('new_email_verificiation_code'));
         $newEmail = trim((string) $request->input('email'));
 
@@ -884,6 +887,7 @@ class HomeController extends Controller
 
     public function reset_password_with_code(Request $request)
     {
+        $request->validate(['email' => 'nullable|string', 'code' => 'nullable|string', 'password' => 'nullable|string']);
         $email = trim((string) $request->email);
         $code = trim((string) $request->code);
         $password = (string) $request->password;

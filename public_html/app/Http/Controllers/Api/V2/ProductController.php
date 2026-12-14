@@ -322,6 +322,7 @@ class ProductController extends Controller
 
     public function search(Request $request)
     {
+        $request->validate(['name' => 'nullable|string', 'categories' => 'nullable|string', 'brands' => 'nullable|string', 'sort_key' => 'nullable|string', 'min' => 'nullable|string', 'max' => 'nullable|string']);
         $category_ids = [];
         $brand_ids = [];
 

@@ -22,6 +22,7 @@ class AddressController extends Controller
 
     public function createShippingAddress(Request $request)
     {
+        $request->validate(['address' => 'required|string', 'country_id' => 'required|integer', 'state_id' => 'required|integer']);
         $address = new Address;
         $address->user_id = auth()->user()->id;
         $address->address = $request->address;
@@ -189,8 +190,7 @@ class AddressController extends Controller
     public function getShippingInCart(Request $request)
     {
         $cart= Cart::where('user_id', auth()->user()->id)->first();
-        $address = $cart->address;
-        return new AddressCollection(Address::where('id', $address->id)->get());
+        return new AddressCollection(Address::where('id', optional(optional($cart)->address)->id)->get());
     }
 
     public function updateShippingTypeInCart(Request $request)
@@ -280,6 +280,7 @@ class AddressController extends Controller
 
     public function getCountries(Request $request)
     {
+        $request->validate(['name' => 'nullable|string']);
         $country_query = Country::where('status', 1);
         if ($request->name != "" || $request->name != null) {
             $country_query->where('name', 'like', '%' . $request->name . '%');
@@ -291,6 +292,7 @@ class AddressController extends Controller
 
     public function getCitiesByState($state_id,Request $request)
     {
+        $request->validate(['name' => 'nullable|string']);
         $city_query = City::where('status', 1)->where('state_id',$state_id);
         if ($request->name != "" || $request->name != null) {
             $city_query->where('name', 'like', '%' . $request->name . '%');
@@ -301,6 +303,7 @@ class AddressController extends Controller
 
     public function getStatesByCountry($country_id,Request $request)
     {
+        $request->validate(['name' => 'nullable|string']);
         $state_query = State::where('status', 1)->where('country_id',$country_id);
         if ($request->name != "" || $request->name != null) {
             $state_query->where('name', 'like', '%' . $request->name . '%');

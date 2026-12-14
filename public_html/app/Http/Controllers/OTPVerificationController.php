@@ -57,6 +57,9 @@ class OTPVerificationController extends Controller
      */
 
     public function resend_verificcation_code(Request $request){
+        if (!Auth::check()) {
+            return redirect()->route('user.login');
+        }
         $user = Auth::user();
         $user->verification_code = rand(100000,999999);
         $user->save();
@@ -74,6 +77,7 @@ class OTPVerificationController extends Controller
 
     public function reset_password_with_code(Request $request)
     {
+        $request->validate(['country_code' => 'nullable|string', 'phone' => 'nullable|string', 'code' => 'nullable|string', 'password' => 'nullable|string']);
         $phone = "+{$request['country_code']}{$request['phone']}";
         $code = trim((string) $request->code);
         $password = (string) $request->password;

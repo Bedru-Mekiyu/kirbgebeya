@@ -23,7 +23,6 @@ Route::controller(OTPVerificationController::class)->group(function () {
     Route::get('/verification/phone/code/resend', 'resend_verificcation_code')->name('verification.phone.resend')->middleware('throttle:6,1');
     
     //Forgot password phone
-    Route::get('/password/phone/reset', 'show_reset_password_form')->name('password.phone.form');
     Route::post('/password/reset/submit', 'reset_password_with_code')->name('password.update.phone')->middleware('throttle:10,1');
 });
 
