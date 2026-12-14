@@ -2,6 +2,7 @@
 	<div class="col-xl-6">
 		@php
 	        $subtotal = 0;
+	        $total = 0;
 	        $tax = 0;
 			$carts = get_pos_user_cart();
 	    @endphp

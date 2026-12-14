@@ -292,7 +292,7 @@ class AizUploadController extends Controller
     public function bulk_uploaded_files_delete(Request $request)
     {
         if ($request->id) {
-            foreach ($request->id as $file_id) {
+            foreach ((array) $request->id as $file_id) {
                 $this->destroy($file_id);
             }
             return 1;

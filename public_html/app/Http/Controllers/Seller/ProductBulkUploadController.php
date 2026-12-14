@@ -45,6 +45,10 @@ class ProductBulkUploadController extends Controller
 
     public function bulk_upload(Request $request)
     {
+        if (!Auth::user()->shop->verification_status) {
+            flash(translate('Verify your shop to upload products in bulk.'))->warning();
+            return redirect()->route('seller.shop.verify');
+        }
         if ($request->hasFile('bulk_file')) {
             // All rows or none, so a corrected file can simply be uploaded again.
             try {

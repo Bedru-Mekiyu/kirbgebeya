@@ -234,6 +234,7 @@ class SellerHardeningTest extends TestCase
         DB::table('business_settings')->updateOrInsert(['type' => 'product_manage_by_admin'], ['value' => '0']);
         \Illuminate\Support\Facades\Cache::forget('business_settings');
         [$buyer] = $this->seller();
+        DB::table('users')->where('id', $buyer->id)->update(['user_type' => 'customer']); // the counter only sells to customers
         DB::table('carts')->where('id', $this->posLine($me, null, $product))->update(['user_id' => $buyer->id]);
         \Illuminate\Support\Facades\Mail::fake();
 

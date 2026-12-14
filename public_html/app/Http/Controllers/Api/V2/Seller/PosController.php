@@ -32,8 +32,20 @@ class PosController extends Controller
         return new CustomerCollection($customers);
     }
 
+    private function ownStock($stockId): bool
+    {
+        return \App\Models\ProductStock::whereKey($stockId)
+            ->whereHas('product', fn ($query) => $query->where('user_id', auth()->id()))->exists();
+    }
+
+    private function ownCartLine($cartId): Cart
+    {
+        return Cart::where('owner_id', auth()->id())->findOrFail($cartId);
+    }
+
     public function updateSessionUser(Request $request)
     {
+        PosUtility::requireCustomer($request->userId);
         $userID             = $request->userId;
         $sessionUserId      = $request->sessionUserId;
         $sessionTemUserId   = $request->sessionTemUserId;
@@ -64,7 +76,7 @@ class PosController extends Controller
 
     public function getShippingAddress($id)
     {
-        $user = user::where('id', $id)->first();
+        $user = User::where('user_type', 'customer')->findOrFail($id);
         $shippingAddresses = $user->addresses;
         return new AddressCollection($shippingAddresses);
     }
@@ -87,6 +99,16 @@ class PosController extends Controller
 
     public function createShippingAddress(Request $request)
     {
+        $request->validate([
+            'user_id' => 'required|integer',
+            'address' => 'required|string|max:500',
+            'country_id' => 'required|exists:countries,id',
+            'state_id' => 'required|exists:states,id',
+            'city_id' => 'required|exists:cities,id',
+            'phone' => 'required|string|max:30',
+        ]);
+        PosUtility::requireCustomer($request->user_id);
+
         $address = new Address;
         $address->user_id = $request->user_id;
         $address->address = $request->address;
@@ -107,6 +129,8 @@ class PosController extends Controller
     public function addToCart(Request $request)
     {
         $stockId    = $request->stock_id;
+        abort_unless($this->ownStock($stockId), 403);
+        PosUtility::requireCustomer($request->userID);
         $userID     = $request->userID;
         $temUserId  = $request->temUserId;
         if (!$temUserId && !$userID) {
@@ -153,7 +177,7 @@ class PosController extends Controller
     //updated the quantity for a cart item
     public function updateQuantity(Request $request)
     {
-        $cart = Cart::find($request->cart_id);
+        $cart = $this->ownCartLine($request->cart_id);
         $response = PosUtility::updateCartItemQuantity($cart, $request->only(['cart_id', 'quantity']));
 
         return response()->json(['result' => (bool)$response['success']??true, 'message' => $response['message']]);
@@ -161,15 +185,27 @@ class PosController extends Controller
 
     public function removeFromCart(Request $request)
     {
-        Cart::where('id', $request->id)->delete();
+        $this->ownCartLine($request->id)->delete();
         return $this->success( translate('Cart has been deleted successfully'));
     }
 
     //order place
     public function orderStore(Request $request)
     {
-        $response = PosUtility::orderStore($request->except(['_token']));
-        return $response['success'] ? $this->success($response['message']) : $this->success($response['message']);
+        if (get_setting('pos_activation_for_seller') != 1) {
+            return $this->failed(translate('POS is disable for Sellers!!!'));
+        }
+        $request->validate([
+            'payment_type' => 'required|in:cash_on_delivery,cash,offline_payment',
+            'discount' => 'nullable|numeric|min:0',
+            'shippingCost' => 'nullable|numeric|min:0',
+        ]);
+        PosUtility::requireCustomer($request->user_id);
+        $response = PosUtility::orderStore($request->except(['_token']) + [
+            'user_id' => null, 'temp_usder_id' => null, 'shippingInfo' => null, 'shippingCost' => 0, 'discount' => 0,
+        ]);
+
+        return $response['success'] ? $this->success($response['message']) : $this->failed($response['message']);
     }
 
 }

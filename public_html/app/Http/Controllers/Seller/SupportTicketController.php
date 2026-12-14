@@ -31,6 +31,8 @@ class SupportTicketController extends Controller
      */
     public function store(Request $request)
     {
+        $request->validate(['subject' => 'required|string|max:191', 'details' => 'required|string']);
+
         $ticket = new Ticket;
         $ticket->code = max(100000, (Ticket::latest()->first() != null ? Ticket::latest()->first()->code + 1 : 0)).date('s');
         $ticket->user_id = Auth::user()->id;
@@ -84,6 +86,7 @@ class SupportTicketController extends Controller
     {
         $ticket = Ticket::findOrFail($request->ticket_id);
         $this->authorizeSellerOwner($ticket);
+        $request->validate(['reply' => 'required|string']);
         $ticket_reply = new TicketReply;
         $ticket_reply->ticket_id = $ticket->id;
         $ticket_reply->user_id = Auth::id();

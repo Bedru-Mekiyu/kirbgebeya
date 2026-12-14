@@ -16,7 +16,7 @@ class AuctionService
     public function store(Request $request){
         $product                  = new Product;
         $product->name            = $request->name;
-        $product->added_by        = $request->added_by;
+        $product->added_by        = Auth::user()->user_type == 'seller' ? 'seller' : 'admin';
 
         if(Auth::user()->user_type == 'seller'){
             $product->user_id = Auth::user()->id;
@@ -120,7 +120,7 @@ class AuctionService
         if ($request->has('cash_on_delivery')) {
             $product->cash_on_delivery = 1;
         }
-        if ($request->has('todays_deal')) {
+        if (Auth::user()->user_type != 'seller' && $request->has('todays_deal')) {
             $product->todays_deal = 1;
         }
         $product->cash_on_delivery = 0;

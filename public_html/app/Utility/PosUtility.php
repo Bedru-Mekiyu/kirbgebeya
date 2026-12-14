@@ -19,6 +19,14 @@ use App\Models\User;
 
 class PosUtility
 {
+    /** A counter sale is for a walk-in or a customer account, never for staff or another shop. */
+    public static function requireCustomer($userId): void
+    {
+        if ($userId) {
+            \App\Models\User::where('user_type', 'customer')->findOrFail($userId);
+        }
+    }
+
     public static function product_search($request_data): object
     {
         $product_query = ProductStock::query()->join('products', 'product_stocks.product_id', '=', 'products.id');
@@ -150,7 +158,7 @@ class PosUtility
 
     public static function updateCartOnUserChange($data)
     {
-        $userID             = $data['userId'];
+        $userID             = $data['userId'] ?? null;
         $sessionUserId      = Session::has('pos.user_id') ? Session::get('pos.user_id') : null;
         $sessionTemUserId   = Session::has('pos.temp_user_id') ? Session::get('pos.temp_user_id') : null;
         $carts              = get_pos_user_cart();
@@ -186,8 +194,12 @@ class PosUtility
             $userCartItem = Cart::where('user_id', $userID)->where('temp_user_id', $tempUsderID)->where('product_id', $cartItem->product_id)->where('variation', $cartItem->variation)->first();
             if ($userCartItem) {
                 $quantity = $userCartItem->quantity + $cartItem->quantity;
-                $product_qty = $cartItem->product->stocks()->where('variant', $cartItem->$cartItem)->first();
-                $quantity = $product_qty > $quantity ? $product_qty : $quantity;
+                if ($cartItem->product->digital == 0) {
+                    $stock = $cartItem->product->stocks()->where('variant', (string) $cartItem->variation)->value('qty');
+                    $quantity = $stock === null ? $quantity : min($quantity, $stock);
+                } else {
+                    $quantity = 1;
+                }
 
                 $userCartItem->update(['quantity' => $quantity]);
                 $cartItem->delete();
@@ -297,6 +309,11 @@ class PosUtility
                     }
 
                     $order->grand_total = $subtotal + $tax + $data['shippingCost'];
+
+                    if ($data['discount'] > $order->grand_total) {
+                        DB::rollBack();
+                        return array('success' => 0, 'message' => translate('The discount cannot be more than the sale total.'));
+                    }
 
                     if ($data['discount']) {
                         $order->grand_total -= $data['discount'];

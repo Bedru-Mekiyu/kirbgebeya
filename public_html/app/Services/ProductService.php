@@ -15,9 +15,16 @@ use Illuminate\Support\Str;
 
 class ProductService
 {
+    /** Set by the shop's administrators or by the system, never by what a seller submits. */
+    private const ADMIN_ONLY = ['user_id', 'added_by', 'approved', 'featured', 'todays_deal', 'num_of_sale', 'rating',
+        'earn_point', 'auction_product', 'wholesale_product'];
+
     public function store(array $data)
     {
         $collection = collect($data);
+        if (auth()->user()->user_type == 'seller') {
+            $collection = $collection->except(self::ADMIN_ONLY)->put('added_by', 'seller');
+        }
 
         $approved = 1;
         if (auth()->user()->user_type == 'seller') {
@@ -290,6 +297,11 @@ class ProductService
             'attributes',
         ))->toArray();
         
+        if (auth()->user()->user_type == 'seller') {
+            // Drop rather than reset: an edit must leave the admin's featuring and approval as they were.
+            $data = collect($data)->except(array_merge(self::ADMIN_ONLY, ['published', 'seller_featured', 'digital']))->all();
+        }
+
         $product->update($data);
 
         return $product;
@@ -323,11 +335,11 @@ class ProductService
     {   
         $collection     = collect($data);
         $auth_user      = auth()->user();
-        $productType    = $collection['product_type'];
+        $productType    = $collection->get('product_type');
         $products       = Product::query();
     
-        if($collection['category'] != null ) {
-            $category = Category::with('childrenCategories')->find($collection['category']);
+        if($collection->get('category') != null ) {
+            $category = Category::with('childrenCategories')->find($collection->get('category'));
             $products = $category->products();
         }
         
@@ -344,12 +356,12 @@ class ProductService
             $products->where('wholesale_product', 1);
         }
 
-        if($collection['product_id'] != null){
-            $products->where('id', '!=' , $collection['product_id']);
+        if($collection->get('product_id') != null){
+            $products->where('id', '!=' , $collection->get('product_id'));
         }
         
-        if ($collection['search_key'] != null) {
-            $products->where('name','like', '%' . $collection['search_key'] . '%');
+        if ($collection->get('search_key') != null) {
+            $products->where('name','like', '%' . $collection->get('search_key') . '%');
         }    
 
         return $products->limit(20)->get();

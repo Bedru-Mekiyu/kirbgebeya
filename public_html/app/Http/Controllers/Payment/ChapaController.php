@@ -34,6 +34,13 @@ class ChapaController extends Controller
 
     public function pay(Request $request)
     {
+        // Only checkout is wired to Chapa. Without this, buying a package or topping up the wallet
+        // would charge whatever checkout order is still remembered in the session.
+        if (Session::get('payment_type', 'cart_payment') !== 'cart_payment') {
+            flash(translate('Chapa cannot be used for this payment yet. Please choose another payment method.'))->error();
+            return back();
+        }
+
         try {
             $combined_order_id = Session::get('combined_order_id');
             if (!$combined_order_id) {

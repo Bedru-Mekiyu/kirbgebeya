@@ -19,12 +19,9 @@ class SellerAuctionProductController extends Controller
 {
     public function index()
     {
-        $products = [];
+        $products = Product::where('auction_product', 1)->where('user_id', Auth::user()->id)->orderBy('created_at', 'desc');
         if (get_setting('seller_auction_product') == 0) {
-            $products =    [];
-        } else {
-
-            $products = Product::where('auction_product', 1)->where('user_id', Auth::user()->id)->orderBy('created_at', 'desc');
+            $products->whereRaw('1 = 0');
         }
         return new AuctionProductCollection($products->paginate(10));
     }

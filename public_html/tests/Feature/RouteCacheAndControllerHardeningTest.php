@@ -242,6 +242,9 @@ class RouteCacheAndControllerHardeningTest extends TestCase
     public function test_clubpoint_api_guards_missing_table_or_unauthorized_conversion()
     {
         $customer = User::where('email', 'customer@example.com')->firstOrFail();
+        // With no rate set the request is refused before the point record is ever looked up.
+        \Illuminate\Support\Facades\DB::table('business_settings')->updateOrInsert(['type' => 'club_point_convert_rate'], ['value' => '10']);
+        \Illuminate\Support\Facades\Cache::forget('business_settings');
 
         $this->actingAs($customer, 'sanctum')
             ->withHeaders(['System-Key' => 'test-system-key'])

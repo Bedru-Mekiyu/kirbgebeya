@@ -51,7 +51,10 @@ class AddressController extends Controller
         $address = new Address;
         $user = Auth::user();
         if ($request->filled('customer_id') && in_array($user->user_type, ['admin', 'staff', 'seller'], true)) {
-            $address->user_id   = (int) $request->customer_id;
+            // A seller takes addresses for customers at the counter, never for staff or other shops.
+            $address->user_id   = $user->user_type == 'seller'
+                ? \App\Models\User::where('user_type', 'customer')->findOrFail($request->customer_id)->id
+                : (int) $request->customer_id;
         } else {
             $address->user_id   = $user->id;
         }

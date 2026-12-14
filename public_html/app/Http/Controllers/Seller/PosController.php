@@ -83,11 +83,25 @@ class PosController extends Controller
     {   
         Session::forget('pos.shipping_info');
         $user_id = $request->id;
+        PosUtility::requireCustomer($user_id);
         return ($user_id == '') ? view('seller.pos.guest_shipping_address') : view('seller.pos.shipping_address', compact('user_id'));
     }
 
     public function set_shipping_address(Request $request)
     {
+        if ($request->address_id != null) {
+            // Only an address of the customer this sale is for.
+            \App\Models\Address::whereKey($request->address_id)->where('user_id', Session::get('pos.user_id'))->firstOrFail();
+        } else {
+            $request->validate([
+                'name' => 'required|string|max:191',
+                'phone' => 'required|string|max:30',
+                'address' => 'required|string|max:500',
+                'country_id' => 'required|exists:countries,id',
+                'state_id' => 'required|exists:states,id',
+                'city_id' => 'required|exists:cities,id',
+            ]);
+        }
         $data = PosUtility::get_shipping_address($request);
 
         $shipping_info = $data;
@@ -96,6 +110,7 @@ class PosController extends Controller
 
     // Update user Cart data when user is changed 
     public function updateSessionUserCartData(Request $request){
+        PosUtility::requireCustomer($request->userId);
         PosUtility::updateCartOnUserChange($request->only(['userId']));
         return view('backend.pos.cart');
     }
@@ -124,8 +139,12 @@ class PosController extends Controller
    //order place
    public function order_store(Request $request)
    {
+        if (get_setting('pos_activation_for_seller') != 1) {
+            return ['success' => 0, 'message' => translate('POS is disable for Sellers!!!')];
+        }
         $request->validate(['payment_type' => 'required|in:cash_on_delivery,cash,offline_payment']);
 
+       PosUtility::requireCustomer($request->user_id);
        $request->merge(['temp_usder_id' => Session::get('pos.temp_user_id'), 'shippingInfo' => Session::get('pos.shipping_info'), 'shippingCost' => Session::get('pos.shipping', 0), 'discount' => Session::get('pos.discount')]);
        $response = PosUtility::orderStore($request->except(['_token']));
 

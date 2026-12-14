@@ -21,21 +21,15 @@ class SellerPackageController extends Controller
 
     public function purchase_free_package(Request $request)
     {
-        $data['seller_package_id'] = $request->package_id;
-        $data['payment_method'] = $request->payment_option;
+        // The package that is checked for being free must be the one that is granted.
+        $seller_package = SellerPackage::findOrFail($request->package_id ?? $request->seller_package_id);
 
-
-        $seller_package = SellerPackage::findOrFail($request->seller_package_id);
-
-        if ($seller_package->amount == 0) {
-            seller_purchase_payment_done(auth()->user()->id, $request->package_id, $request->amount, 'Free Package', null);
-            return $this->success(translate('Package purchasing successful'));
-        } elseif (
-            auth()->user()->shop->seller_package != null &&
-            $seller_package->product_upload_limit < auth()->user()->shop->seller_package->product_upload_limit
-        ) {
-            return $this->failed(translate('You have more uploaded products than this package limit. You need to remove excessive products to downgrade.'));
+        if ($seller_package->amount != 0) {
+            return $this->failed(translate('This package is not free.'));
         }
+        seller_purchase_payment_done(auth()->user()->id, $seller_package->id, 0, 'Free Package', null);
+
+        return $this->success(translate('Package purchasing successful'));
     }
 
     public function purchase_package_offline(Request $request)
@@ -43,23 +37,22 @@ class SellerPackageController extends Controller
         $seller_package = SellerPackage::findOrFail($request->package_id);
 
         if (
-           auth()->user()->shop->seller_package != null &&
+            auth()->user()->shop->seller_package != null &&
             $seller_package->product_upload_limit < auth()->user()->shop->seller_package->product_upload_limit
         ) {
             return $this->failed(translate('You have more uploaded products than this package limit. You need to remove excessive products to downgrade.'));
         }
 
-        $seller_package = new SellerPackagePayment;
-        $seller_package->user_id = auth()->user()->id;
-        $seller_package->seller_package_id = $request->package_id;
-        $seller_package->amount = $seller_package->amount;
-        $seller_package->payment_method = $request->payment_option;
-        $seller_package->payment_details = $request->trx_id;
-        $seller_package->approval = 0;
-        $seller_package->offline_payment = 1;
-        $seller_package->reciept = $request->photo;
-
-        $seller_package->save();
+        $payment = new SellerPackagePayment;
+        $payment->user_id = auth()->user()->id;
+        $payment->seller_package_id = $seller_package->id;
+        $payment->amount = $seller_package->amount;
+        $payment->payment_method = $request->payment_option;
+        $payment->payment_details = $request->trx_id;
+        $payment->approval = 0;
+        $payment->offline_payment = 1;
+        $payment->reciept = $request->photo;
+        $payment->save();
 
         return $this->success(translate('Offline payment has been done. Please wait for response.'));
     }

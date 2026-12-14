@@ -18,6 +18,8 @@ class AddressController extends Controller
      */
     public function store(Request $request)
     {
+        $this->validateAddress($request);
+
         $address = new Address;
         $address->user_id       = Auth::user()->id;
         $address->address       = $request->address;
@@ -40,6 +42,18 @@ class AddressController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
+    private function validateAddress(Request $request): void
+    {
+        $request->validate([
+            'address' => 'required|string|max:500',
+            'country_id' => 'required|exists:countries,id',
+            'state_id' => 'required|exists:states,id',
+            'city_id' => 'required|exists:cities,id',
+            'postal_code' => 'nullable|string|max:30',
+            'phone' => 'required|string|max:30',
+        ]);
+    }
+
     private function authorizeAddress(Address $address): void
     {
         if ((int) $address->user_id !== (int) Auth::id()) {
@@ -70,7 +84,7 @@ class AddressController extends Controller
     {
         $address = Address::findOrFail($id);
         $this->authorizeAddress($address);
-        
+        $this->validateAddress($request);        
         $address->address       = $request->address;
         $address->country_id    = $request->country_id;
         $address->state_id      = $request->state_id;
