@@ -148,6 +148,38 @@ class CustomerHardeningTest extends TestCase
         $list()->assertSee("refund_request_money('{$refund}', false)", false);
     }
 
+    public function test_offline_payment_details_cannot_reopen_a_paid_or_cancelled_order(): void
+    {
+        $this->skipUnlessOfflinePaymentIsInstalled();
+        $buyer = $this->customer();
+        $order = function (string $payment, string $delivery) use ($buyer) {
+            $order = new \App\Models\Order();
+            $order->forceFill(['user_id' => $buyer->id, 'code' => 'AUDIT-' . uniqid(), 'grand_total' => 10, 'date' => time(),
+                'payment_type' => 'chapa', 'payment_status' => $payment, 'delivery_status' => $delivery])->save();
+
+            return $order;
+        };
+        $send = fn ($o) => $this->actingAs($buyer)->post(route('purchase_history.make_payment'),
+            ['order_id' => $o->id, 'name' => 'A', 'amount' => 10, 'trx_id' => 'T1', 'payment_option' => 'Bank']);
+
+        foreach ([$order('paid', 'delivered'), $order('unpaid', 'cancelled')] as $closed) {
+            $send($closed)->assertForbidden();
+            $this->assertSame([$closed->payment_status, 'chapa'], [$closed->fresh()->payment_status, $closed->fresh()->payment_type]);
+        }
+
+        $open = $order('unpaid', 'pending');
+        $send($open);
+        $this->assertSame('Submitted', $open->fresh()->payment_status);
+    }
+
+    private function skipUnlessOfflinePaymentIsInstalled(): void
+    {
+        if (!\Illuminate\Support\Facades\Route::has('purchase_history.make_payment')
+            || !\Illuminate\Support\Facades\Schema::hasColumn('orders', 'manual_payment')) {
+            $this->markTestSkipped('The offline payment add-on is not installed in this database.');
+        }
+    }
+
     public function test_a_refund_can_be_asked_for_once_on_a_paid_delivered_item(): void
     {
         [$buyer, $item] = $this->boughtItem();

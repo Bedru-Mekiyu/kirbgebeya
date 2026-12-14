@@ -25,6 +25,13 @@ class OfflinePaymentController extends Controller
             ], 403);
         }
 
+        if (!$order->acceptsPaymentDetails()) {
+            return response()->json([
+                'result' => false,
+                'message' => translate('This order can no longer be paid')
+            ], 403);
+        }
+
         if($request->name != null && $request->amount != null && $request->trx_id != null){
             $data['name']   = $request->name;
             $data['amount'] = $request->amount;

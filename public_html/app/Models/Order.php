@@ -52,6 +52,13 @@ class Order extends Model
         return (int) get_setting('product_manage_by_admin') !== 1;
     }
 
+    /** A buyer may send proof of payment only while the order still waits for money. */
+    public function acceptsPaymentDetails(): bool
+    {
+        return in_array(strtolower((string) $this->payment_status), ['unpaid', 'submitted'], true)
+            && $this->delivery_status != 'cancelled';
+    }
+
     public function orderDetails()
     {
         return $this->hasMany(OrderDetail::class);

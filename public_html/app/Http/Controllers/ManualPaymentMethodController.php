@@ -188,6 +188,7 @@ class ManualPaymentMethodController extends Controller
         if ((int) $order->user_id !== (int) auth()->id()) {
             abort(403, 'Unauthorized action.');
         }
+        abort_unless($order->acceptsPaymentDetails(), 403);
 
         if($request->name != null && $request->amount != null && $request->trx_id != null){
             $data['name']   = $request->name;
