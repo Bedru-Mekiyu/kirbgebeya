@@ -360,3 +360,4 @@ class CartController extends Controller
             ]);
         }
     }
+}
