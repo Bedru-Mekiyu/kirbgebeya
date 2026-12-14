@@ -157,6 +157,9 @@ class OrderController extends Controller
                 $seller_products = [];
                 $physicalItems = [];
                 $digitalItems = [];
+                // the discount is what the cart earns now, however it was last edited
+                \App\Utility\CouponUtility::revalidate($carts);
+
                 foreach ($carts as $cartItem) {
                     $product = $cartItem->product;
                     if (!$product) {

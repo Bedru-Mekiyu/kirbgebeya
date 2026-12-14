@@ -62,6 +62,9 @@ class OrderController extends Controller
                     throw new \DomainException('CART_EMPTY');
                 }
 
+                // the discount is what the cart earns now, however it was last edited
+                \App\Utility\CouponUtility::revalidate($cartItems);
+
                 $seller_products = [];
                 $physicalItems = [];
                 $digitalItems = [];

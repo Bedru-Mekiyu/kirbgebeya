@@ -75,4 +75,31 @@ class CartCouponAndOrderDeleteTest extends TestCase
         $this->assertSame(0, (int) $row->coupon_applied);
         $this->assertEquals(0, $row->discount);
     }
+
+    public function test_an_order_from_the_app_cannot_keep_a_discount_the_cart_no_longer_earns(): void
+    {
+        [$seller] = $this->seller();
+        [$product] = $this->stocked($seller);
+        DB::table('products')->where('id', $product)->update(['published' => 1, 'approved' => 1]);
+        $buyer = User::create(['name' => 'Buyer', 'email' => 'buyer-' . uniqid() . '@localhost.test', 'password' => bcrypt('Secret12345!')]);
+        $buyer->forceFill(['user_type' => 'customer', 'email_verified_at' => now()])->save();
+        $code = 'MIN' . random_int(1000, 9999);
+        DB::table('coupons')->insert(['user_id' => $seller->id, 'type' => 'cart_base', 'code' => $code, 'discount' => 50,
+            'discount_type' => 'amount', 'details' => json_encode(['min_buy' => 250, 'max_discount' => 50]),
+            'start_date' => strtotime('-1 day'), 'end_date' => strtotime('+1 day')]);
+        // one piece left in the cart, still carrying the discount it got when there were three
+        DB::table('carts')->insert(['user_id' => $buyer->id, 'owner_id' => $seller->id, 'product_id' => $product, 'variation' => '',
+            'price' => 100, 'quantity' => 1, 'discount' => 50, 'coupon_code' => $code, 'coupon_applied' => 1,
+            'created_at' => now(), 'updated_at' => now()]);
+        config(['app.system_key' => 'test-system-key']);
+        \Laravel\Sanctum\Sanctum::actingAs($buyer);
+
+        $this->withHeaders(['System-Key' => 'test-system-key'])
+            ->postJson('/api/v2/order/store', ['payment_type' => 'cash_on_delivery'])
+            ->assertOk()->assertJson(['result' => true]);
+
+        $order = DB::table('orders')->where('user_id', $buyer->id)->first();
+        $this->assertEquals(0, $order->coupon_discount);
+        $this->assertEquals(100, $order->grand_total);
+    }
 }
