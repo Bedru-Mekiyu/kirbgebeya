@@ -53,6 +53,14 @@ class CartCouponAndOrderDeleteTest extends TestCase
         $this->assertNull(\App\Models\Category::find($category->id));
     }
 
+    public function test_the_admin_seller_products_page_opens_when_a_seller_has_no_shop(): void
+    {
+        $orphan = User::create(['name' => 'No Shop ' . uniqid(), 'email' => 'noshop-' . uniqid() . '@localhost.test', 'password' => bcrypt('Secret12345!')]);
+        $orphan->forceFill(['user_type' => 'seller', 'email_verified_at' => now()])->save();
+
+        $this->actingAs($this->admin())->get(route('products.seller', 'physical'))->assertOk()->assertSee($orphan->name);
+    }
+
     public function test_restocking_a_cancelled_line_returns_both_stock_figures(): void
     {
         [$seller] = $this->seller();
