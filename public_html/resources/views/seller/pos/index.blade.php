@@ -435,6 +435,9 @@
                 contentType: false,
                 processData: false,
                 success: function (data, textStatus, jqXHR) {
+                },
+                error: function () {
+                    AIZ.plugins.notify('danger', '{{ translate("Please fill in the shipping address.") }}');
                 }
             })
         });

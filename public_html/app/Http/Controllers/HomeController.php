@@ -479,7 +479,7 @@ class HomeController extends Controller
             return redirect()->route('home');
         }
         $shop  = Shop::where('slug', $slug)->first();
-        if ($shop != null && $type != null) {
+        if ($shop != null && in_array($type, ['all-products', 'top-selling', 'cupons'], true)) {
             if ($shop->user == null || $shop->user->banned == 1) {
                 abort(404);
             }

@@ -46,6 +46,11 @@ class ShopController extends Controller
         $failedMessage = 'Shop info updated failed';
 
         if ($request->has('name') && $request->has('address')) {
+            $request->validate([
+                'name' => 'required|string|max:191',
+                'address' => 'required|string|max:500',
+                'shipping_cost' => 'nullable|numeric|min:0',
+            ]);
             if ($request->has('shipping_cost')) {
                 $shop->shipping_cost = $request->shipping_cost;
             }
@@ -157,6 +162,18 @@ class ShopController extends Controller
         return new ProductCollection($products);
     }
 
+    public function app_dashboard_counters()
+    {
+        $seller = auth()->user();
+
+        return response()->json([
+            'products' => Product::where('user_id', $seller->id)->count(),
+            'rating' => (float) $seller->shop->rating,
+            'total_orders' => Order::where('seller_id', $seller->id)->where('delivery_status', 'delivered')->count(),
+            'total_sales' => (float) Order::where('seller_id', $seller->id)->where('delivery_status', 'delivered')->sum('grand_total'),
+        ]);
+    }
+
     public function info()
     {
         // dd(auth()->user()->shop);
@@ -170,8 +187,8 @@ class ShopController extends Controller
         return response()->json([
             'result' => true,
             'id' => $shop->id,
-            'package_name' => $shop->seller_package->name,
-            'package_img' => uploaded_asset($shop->seller_package->logo)
+            'package_name' => optional($shop->seller_package)->name,
+            'package_img' => uploaded_asset(optional($shop->seller_package)->logo)
 
         ]);
     }
@@ -254,30 +271,7 @@ class ShopController extends Controller
 
     public function store_verify_info(Request $request)
     {
-        $data = array();
-        $i = 0;
-        foreach (json_decode(BusinessSetting::where('type', 'verification_form')->first()->value) as $key => $element) {
-            $item = array();
-            if ($element->type == 'text') {
-                $item['type'] = 'text';
-                $item['label'] = $element->label;
-                $item['value'] = $request['element_' . $i];
-            } elseif ($element->type == 'select' || $element->type == 'radio') {
-                $item['type'] = 'select';
-                $item['label'] = $element->label;
-                $item['value'] = $request['element_' . $i];
-            } elseif ($element->type == 'multi_select') {
-                $item['type'] = 'multi_select';
-                $item['label'] = $element->label;
-                $item['value'] = json_encode($request['element_' . $i]);
-            } elseif ($element->type == 'file') {
-                $item['type'] = 'file';
-                $item['label'] = $element->label;
-                $item['value'] = $request['element_' . $i]->store('uploads/verification_form');
-            }
-            array_push($data, $item);
-            $i++;
-        }
+        $data = \App\Utility\SellerVerification::collect($request);
 
         $shop = auth()->user()->shop;
         $shop->verification_info = json_encode($data);
