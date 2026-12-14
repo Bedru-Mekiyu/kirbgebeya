@@ -64,6 +64,12 @@ class CategoryController extends Controller
         if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
             abort(403, 'Unauthorized action.');
         }
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'order_level' => 'nullable|integer|min:0',
+            'commision_rate' => 'nullable|numeric|min:0|max:100',
+            'digital' => 'nullable|in:0,1',
+        ]);
         $category = new Category;
         $category->name = $request->name;
         $category->order_level = 0;
@@ -149,6 +155,12 @@ class CategoryController extends Controller
         if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
             abort(403, 'Unauthorized action.');
         }
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'order_level' => 'nullable|integer|min:0',
+            'commision_rate' => 'nullable|numeric|min:0|max:100',
+            'digital' => 'nullable|in:0,1',
+        ]);
         $category = Category::findOrFail($id);
         if($request->lang == config('app.default_language')){
             $category->name = $request->name;
@@ -219,6 +231,12 @@ class CategoryController extends Controller
         if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
             abort(403, 'Unauthorized action.');
         }
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'order_level' => 'nullable|integer|min:0',
+            'commision_rate' => 'nullable|numeric|min:0|max:100',
+            'digital' => 'nullable|in:0,1',
+        ]);
         $category = Category::findOrFail($id);
         $category->attributes()->detach();
 
