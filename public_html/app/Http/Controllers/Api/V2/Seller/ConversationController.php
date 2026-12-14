@@ -37,6 +37,7 @@ class ConversationController extends Controller
             ->first();
 
         if($conversation){
+            $requrest->validate(['message' => 'required|string|max:5000']);
             $message = new Message();
             $message->conversation_id = $conversation->id;
             $message->user_id = auth()->user()->id;

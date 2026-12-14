@@ -23,16 +23,10 @@ class SellerProfileRequest extends FormRequest
      */
     public function rules()
     {
-        $newPasswordRule        = 'sometimes';
-        $confirmPasswordRule    = 'sometimes';
-        if ($this->request->get('new_password') != null && $this->request->get('confirm_password') != null) {
-            $newPasswordRule       = ['min:6'];
-            $newPasswordRule       = ['min:6'];
-        }
         return [
             'name'              => ['required', 'max:191'],
-            'new_password'      => $newPasswordRule,
-            'confirm_password'  => $confirmPasswordRule,
+            'new_password'      => 'nullable|min:6',
+            'confirm_password'  => 'nullable|required_with:new_password|same:new_password',
         ];
     }
 
@@ -46,7 +40,8 @@ class SellerProfileRequest extends FormRequest
         return [
             'name.required'         => translate('Name is required'),
             'new_password.min'      => translate('Minimum 6 characters'),
-            'confirm_password.min'  => translate('Minimum 6 characters'),
+            'confirm_password.same' => translate('The new passwords do not match'),
+            'confirm_password.required_with' => translate('Confirm the new password'),
         ];
     }
 }

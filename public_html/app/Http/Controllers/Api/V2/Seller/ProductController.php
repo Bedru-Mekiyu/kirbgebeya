@@ -141,7 +141,7 @@ class ProductController extends Controller
             return $this->failed(translate('Unauthenticated User.'));
         }
 
-        $product = Product::where('id', $id)->with('stocks')->first();
+        $product = Product::with('stocks')->findOrFail($id);
 
         if (auth()->user()->id != $product->user_id) {
             return $this->failed(translate('This product is not yours.'));
@@ -199,7 +199,8 @@ class ProductController extends Controller
 
     public function change_status(Request $request)
     {
-        if (addon_is_activated('seller_subscription')) {
+        // An expired package stops publishing, never taking a product down.
+        if (addon_is_activated('seller_subscription') && $request->status == 1) {
             if (!seller_package_validity_check()) {
                 return $this->failed(translate('Please upgrade your package'));
             }
@@ -283,6 +284,15 @@ class ProductController extends Controller
         }
     }
 
+    public function search(Request $request)
+    {
+        $products = Product::where('user_id', auth()->user()->id)->where('digital', 0)
+            ->where('auction_product', 0)->where('wholesale_product', 0)
+            ->where('name', 'like', '%' . $request->name . '%')->latest();
+
+        return new ProductCollection($products->paginate(10));
+    }
+
     public function product_reviews()
     {
         $reviews = Review::orderBy('id', 'desc')
@@ -291,7 +301,7 @@ class ProductController extends Controller
             ->where('products.user_id', auth()->user()->id)
             ->select('reviews.id', 'reviews.rating', 'reviews.comment', 'reviews.status', 'reviews.updated_at', 'products.name as product_name', 'users.id as user_id', 'users.name', 'users.avatar')
             ->distinct()
-            ->paginate(1);
+            ->paginate(10);
 
         return new ProductReviewCollection($reviews);
     }

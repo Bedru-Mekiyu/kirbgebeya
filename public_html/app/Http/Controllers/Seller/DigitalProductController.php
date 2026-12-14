@@ -217,6 +217,7 @@ class DigitalProductController  extends Controller
                 if (file_exists(base_path('public/' . $upload->file_name))) {
                     return response()->download(base_path('public/' . $upload->file_name));
                 }
+                abort(404);
             }
         } else {
             abort(404);

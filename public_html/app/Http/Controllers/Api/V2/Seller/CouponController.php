@@ -46,7 +46,7 @@ class CouponController extends Controller
      */
     public function edit($id)
     {
-        $coupon = Coupon::where('id', $id)->where('user_id', auth()->user()->id)->first();
+        $coupon = Coupon::where('id', $id)->where('user_id', auth()->user()->id)->firstOrFail();
         return new CouponResource($coupon);
     }
 

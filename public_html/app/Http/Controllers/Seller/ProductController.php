@@ -302,7 +302,7 @@ class ProductController extends Controller
 
     public function duplicate($id)
     {
-        $product = Product::find($id);
+        $product = Product::findOrFail($id);
 
         if (Auth::user()->id != $product->user_id) {
             flash(translate('This product is not yours.'))->warning();
@@ -372,7 +372,7 @@ class ProductController extends Controller
     public function bulk_product_delete(Request $request)
     {
         if ($request->id) {
-            foreach ($request->id as $product_id) {
+            foreach ((array) $request->id as $product_id) {
                 $this->destroy($product_id);
             }
         }

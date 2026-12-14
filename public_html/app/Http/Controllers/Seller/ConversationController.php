@@ -84,6 +84,8 @@ class ConversationController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
+        $request->validate(['message' => 'required|string|max:5000']);
+
         $message = new Message;
         $message->conversation_id = $conversation->id;
         $message->user_id = $authUser->id;
