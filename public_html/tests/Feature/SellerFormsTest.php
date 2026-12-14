@@ -80,6 +80,78 @@ class SellerFormsTest extends TestCase
         $this->assertSame([], array_values($failures), implode("\n", $failures));
     }
 
+    public function test_a_half_filled_variant_choice_is_explained_instead_of_crashing(): void
+    {
+        [$seller, $shop] = $this->seller();
+        // where packages are sold, the shop needs one before it may add products
+        DB::table('shops')->where('id', $shop)->update(array_filter([
+            'seller_package_id' => DB::getSchemaBuilder()->hasTable('seller_packages') ? DB::table('seller_packages')->insertGetId(
+                ['name' => 'Audit', 'amount' => 0, 'product_upload_limit' => 50, 'duration' => 30]) : null,
+            'product_upload_limit' => 50,
+            'package_invalid_at' => now()->addMonth()->toDateString(),
+        ]));
+        $this->actingAs($seller);
+        $form = ['name' => 'Half chosen', 'unit' => 'pc', 'min_qty' => 1, 'unit_price' => 10, 'current_stock' => 1, 'discount' => 0,
+            'discount_type' => 'amount', 'category_ids' => [1], 'category_id' => 1, 'tags' => [null], 'button' => 'publish'];
+
+        // an attribute picked, none of its values
+        $this->post(route('seller.products.store'), $form + ['choice_no' => [1]])->assertSessionHasErrors('choice_options_1');
+        $level = ob_get_level();
+        ob_start();
+        $this->post(route('seller.products.sku_combination'), ['choice_no' => [1], 'unit_price' => 10, 'name' => 'x'])->assertOk();
+        while (ob_get_level() > $level) {
+            ob_end_clean();
+        }
+
+        // a nonsense attribute list is refused, not crashed on
+        $this->post(route('seller.products.store'), $form + ['choice_no' => [['x']]])->assertSessionHasErrors('choice_no.0');
+
+        // the colour switch on, no colour picked: a product without colours
+        $this->post(route('seller.products.store'), $form + ['colors_active' => 1])->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertSame('[]', DB::table('products')->where('user_id', $seller->id)->value('colors'));
+    }
+
+    public function test_ticket_text_from_a_seller_cannot_run_script_in_the_reader(): void
+    {
+        [$seller] = $this->seller();
+        $evil = '<p>Hello <b onclick="alert(1)">bold</b></p><img src=x onerror=alert(2)><script>alert(3)</script><ul><li>one</li></ul>';
+        $ticket = new \App\Models\Ticket;
+        $ticket->forceFill(['code' => 123456, 'user_id' => $seller->id, 'subject' => 'x', 'details' => $evil])->save();
+        (new \App\Models\TicketReply)->forceFill(['ticket_id' => $ticket->id, 'user_id' => $seller->id, 'reply' => $evil])->save();
+
+        foreach ([[$seller, 'seller.support_ticket.show'], [User::where('user_type', 'admin')->firstOrFail(), 'support_ticket.admin_show']] as [$reader, $route]) {
+            $html = $this->actingAs($reader)->get(route($route, encrypt($ticket->id)))->assertOk()->getContent();
+            $this->assertStringContainsString('<p>Hello <b>bold</b></p>', $html);
+            $this->assertStringContainsString('<ul><li>one</li></ul>', $html);
+            foreach (['<img src=x', 'onclick="alert', '<script>alert(3)'] as $danger) {
+                $this->assertStringNotContainsString($danger, $html);
+            }
+        }
+    }
+
+    public function test_the_printer_width_a_seller_saves_is_the_one_their_receipt_uses(): void
+    {
+        // the routes exist everywhere; they only answer where the add-on is installed
+        $this->skipUnlessAddonsAreInstalled();
+        $this->standInForAddonLicenceCheck();
+        [$seller, $shop] = $this->seller();
+        $this->actingAs($seller);
+        $this->post(route('pos_configuration.update'), ['thermal_printer_width' => 'wide'])->assertSessionHasErrors('thermal_printer_width');
+        $this->post(route('pos_configuration.update'), ['thermal_printer_width' => 80])->assertSessionHasNoErrors();
+        $this->assertEquals(80, DB::table('shops')->where('id', $shop)->value('thermal_printer_width'));
+
+        // the receipt is now produced instead of sending the seller back with "Print Size does not set"
+        $order = DB::table('orders')->insertGetId(['seller_id' => $seller->id, 'code' => 'T-RECEIPT', 'date' => time(),
+            'shipping_address' => json_encode(['name' => 'x'])]);
+        $level = ob_get_level();
+        ob_start();
+        $status = $this->get(route('seller.invoice.thermal_printer', $order))->getStatusCode();
+        while (ob_get_level() > $level) {
+            ob_end_clean();
+        }
+        $this->assertNotSame(302, $status);
+    }
+
     public function test_public_shop_pages_and_seller_sign_up_never_end_in_a_server_error(): void
     {
         Mail::fake();
