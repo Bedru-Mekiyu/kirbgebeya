@@ -11,6 +11,7 @@ use Tests\TestCase;
 class CustomerHardeningTest extends TestCase
 {
     use DatabaseTransactions;
+    use \Tests\Feature\Concerns\MakesSellers;
 
     private function customer(): User
     {
@@ -130,6 +131,21 @@ class CustomerHardeningTest extends TestCase
     private function requests(int $item): int
     {
         return DB::table('refund_requests')->where('order_detail_id', $item)->count();
+    }
+
+    public function test_admin_is_warned_before_refunding_without_the_sellers_approval(): void
+    {
+        [$buyer, $item] = $this->boughtItem();
+        [$seller] = $this->seller();
+        DB::table('order_details')->where('id', $item)->update(['seller_id' => $seller->id]);
+        DB::table('products')->where('id', DB::table('order_details')->where('id', $item)->value('product_id'))->update(['added_by' => 'seller']);
+        $this->askForRefund($buyer, $item);
+        $refund = DB::table('refund_requests')->where('order_detail_id', $item)->value('id');
+        $list = fn () => $this->actingAs(User::where('user_type', 'admin')->firstOrFail())->get(route('refund_requests_all'))->assertOk();
+
+        $list()->assertSee("refund_request_money('{$refund}', true)", false);
+        DB::table('refund_requests')->where('id', $refund)->update(['seller_approval' => 1]);
+        $list()->assertSee("refund_request_money('{$refund}', false)", false);
     }
 
     public function test_a_refund_can_be_asked_for_once_on_a_paid_delivered_item(): void

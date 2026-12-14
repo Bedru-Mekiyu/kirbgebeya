@@ -17,7 +17,7 @@
                     <th data-breakpoints="lg">{{translate('Seller Name')}}</th>
                     <th data-breakpoints="lg">{{translate('Product')}}</th>
                     <th data-breakpoints="lg">{{translate('Price')}}</th>
-                    <th data-breakpoints="lg">{{translate('Seller Approval')}}</th>
+                    <th>{{translate('Seller Approval')}}</th>
                     <th>{{translate('Refund Status')}}</th>
                     <th data-breakpoints="lg" width="15%" class="text-right">{{translate('Options')}}</th>
                 </tr>
@@ -79,7 +79,11 @@
                         </td>
                         <td class="text-right">
                             @can('accept_refund_request')
-                                <a class="btn btn-soft-success btn-icon btn-circle btn-sm" onclick="refund_request_money('{{ $refund->id }}')" title="{{ translate('Refund Now') }}">
+                                @php
+                                    // without the seller's approval the refund is not taken from their balance
+                                    $sellerNotCharged = $refund->seller_approval != 1 && optional(optional($refund->orderDetail)->product)->added_by != 'admin';
+                                @endphp
+                                <a class="btn btn-soft-success btn-icon btn-circle btn-sm" onclick="refund_request_money('{{ $refund->id }}', {{ $sellerNotCharged ? 'true' : 'false' }})" title="{{ translate('Refund Now') }}">
                                     <i class="las la-backward"></i>
                                 </a>
                             @endcan
@@ -150,6 +154,9 @@
                         <button type="button" class="close" data-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
+                        <div class="alert alert-warning d-none" id="seller_not_approved" role="alert">
+                            {{translate('The seller has not approved this refund. If you continue, the customer is refunded but the money is not taken from the seller, so the store pays it.')}}
+                        </div>
                         <p class="text-center">{{translate('Do you want to approve this refund request?')}}</p>
                     </div>
                     <div class="modal-footer">
@@ -176,7 +183,8 @@
             });
         }
 
-        function refund_request_money(refund_id){
+        function refund_request_money(refund_id, sellerNotCharged){
+            $('#seller_not_approved').toggleClass('d-none', !sellerNotCharged);
             $('.approve_refund_request').modal('show');
             $('#approve_refund_id').val(refund_id);
         }
