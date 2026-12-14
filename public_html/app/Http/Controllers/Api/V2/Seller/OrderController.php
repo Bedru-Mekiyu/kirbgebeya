@@ -57,6 +57,9 @@ class OrderController extends Controller
             return $denied;
         }
         $request->validate(['status' => 'required|in:' . implode(',', Order::DELIVERY_STATUSES)]);
+        if (!Order::sellersManageOrders()) {
+            return $this->failed(translate('This order is managed by the store admin'));
+        }
         $result = (new OrderService)->handle_delivery_status($request);
         if ($result instanceof \Illuminate\Http\JsonResponse) {
             return $result;

@@ -36,10 +36,20 @@ class Order extends Model
      */
     public function sellerMayChangePayment(): bool
     {
+        if (!self::sellersManageOrders()) {
+            return false;
+        }
+
         $collectedBySeller = $this->payment_type == 'cash_on_delivery'
             || (addon_is_activated('offline_payment') && $this->manual_payment == 1);
 
         return $collectedBySeller && $this->payment_status != 'paid';
+    }
+
+    /** When admin manages sellers' orders, only admin may move them on. */
+    public static function sellersManageOrders(): bool
+    {
+        return (int) get_setting('product_manage_by_admin') !== 1;
     }
 
     public function orderDetails()

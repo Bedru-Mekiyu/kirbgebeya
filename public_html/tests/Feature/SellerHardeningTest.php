@@ -129,6 +129,7 @@ class SellerHardeningTest extends TestCase
 
     public function test_a_seller_cannot_mark_an_unpaid_online_order_paid(): void
     {
+        $this->adminManagesOrders(false);
         [$me, $shop] = $this->seller();
         $order = $this->sale($me, 'chapa');
 
@@ -145,6 +146,7 @@ class SellerHardeningTest extends TestCase
 
     public function test_a_seller_can_still_mark_a_cash_order_paid_once(): void
     {
+        $this->adminManagesOrders(false);
         [$me] = $this->seller();
         $order = $this->sale($me, 'cash_on_delivery');
         $set = fn ($status) => $this->actingAs($me)->post(route('seller.orders.update_payment_status'), ['order_id' => $order, 'status' => $status]);
@@ -155,8 +157,37 @@ class SellerHardeningTest extends TestCase
         $this->assertSame('paid', $this->paymentStatus($order), 'a paid order was switched back');
     }
 
+    public function test_a_seller_cannot_change_an_order_that_admin_manages(): void
+    {
+        [$me] = $this->seller();
+        $order = $this->sale($me, 'cash_on_delivery');
+        $this->adminManagesOrders(true);
+        $status = fn () => (array) DB::table('orders')->where('id', $order)->first(['payment_status', 'delivery_status']);
+        $untouched = ['payment_status' => 'unpaid', 'delivery_status' => 'pending'];
+
+        $this->actingAs($me)->post(route('seller.orders.update_delivery_status'), ['order_id' => $order, 'status' => 'delivered'])->assertForbidden();
+        $this->actingAs($me)->post(route('seller.orders.update_payment_status'), ['order_id' => $order, 'status' => 'paid'])->assertForbidden();
+        $this->assertSame($untouched, $status(), 'website');
+
+        config(['app.system_key' => 'test-system-key']);
+        \Laravel\Sanctum\Sanctum::actingAs($me);
+        $app = $this->withHeaders(['System-Key' => 'test-system-key']);
+        $app->postJson('/api/v2/seller/orders/update-delivery-status', ['order_id' => $order, 'status' => 'delivered']);
+        $app->postJson('/api/v2/seller/orders/update-payment-status', ['order_id' => $order, 'status' => 'paid']);
+        $this->assertSame($untouched, $status(), 'seller app');
+    }
+
+    private function adminManagesOrders(bool $yes): void
+    {
+        DB::table('business_settings')->updateOrInsert(['type' => 'product_manage_by_admin'], ['value' => (int) $yes]);
+        \Illuminate\Support\Facades\Cache::forget('business_settings');
+        \Illuminate\Support\Facades\Cache::forget('business_settings_map');
+        app()->forgetInstance('kirb_settings_map');
+    }
+
     public function test_a_seller_cannot_invent_a_delivery_status(): void
     {
+        $this->adminManagesOrders(false);
         [$me] = $this->seller();
         $order = $this->sale($me, 'cash_on_delivery');
 
