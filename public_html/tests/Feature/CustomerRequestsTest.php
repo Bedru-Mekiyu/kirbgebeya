@@ -69,6 +69,10 @@ class CustomerRequestsTest extends TestCase
         $this->post(route('wallet_recharge.make_payment'), ['amount' => -500, 'payment_option' => 'Bank', 'trx_id' => 'x'])
             ->assertSessionHasErrors('amount');
         $this->assertSame(0, DB::table('wallets')->where('user_id', $customer->id)->count());
+
+        // with no manual payment method set up, the recharge dialog sends no payment option
+        $this->post(route('wallet_recharge.make_payment'), ['amount' => 150, 'trx_id' => 'x'])->assertSessionHasNoErrors();
+        $this->assertEquals(150, DB::table('wallets')->where('user_id', $customer->id)->value('amount'));
     }
 
     private function sweep(bool $signedIn): void
