@@ -196,7 +196,7 @@
                             </label>
                             <div class="col-md-6">
                                 <div class="qunatity-price">
-                                    @foreach ($product->stocks->first()->wholesalePrices as $wholesalePrice)
+                                    @foreach (optional($product->stocks->first())->wholesalePrices ?? [] as $wholesalePrice)
                                         <div class="row gutters-5">
                                             <div class="col-3">
                                                 <div class="form-group">

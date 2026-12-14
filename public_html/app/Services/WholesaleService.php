@@ -202,7 +202,10 @@ class WholesaleService
         $product_stock->qty         = $request->current_stock;
         $product_stock->save();
 
-        $product->frequently_bought_selection_type = $request->frequently_bought_selection_type;
+        // older installs have no such column, and writing to it would fail the whole update
+        if (\Illuminate\Support\Facades\Schema::hasColumn('products', 'frequently_bought_selection_type')) {
+            $product->frequently_bought_selection_type = $request->frequently_bought_selection_type;
+        }
 
         $product->save();
 

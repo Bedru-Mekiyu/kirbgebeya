@@ -115,6 +115,8 @@ class LanguageController extends Controller
     {
         $language = Language::findOrFail($request->id);
         foreach ($request->values ?? [] as $key => $value) {
+            // PHP makes a key such as "1" a number, and MariaDB would then match every key starting with 1
+            $key = (string) $key;
             $translation_def = Translation::where('lang_key', $key)->where('lang', $language->code)->latest()->first();
             if($translation_def == null){
                 $translation_def = new Translation;
