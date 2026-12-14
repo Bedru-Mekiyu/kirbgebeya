@@ -101,3 +101,4 @@ Thumbs.db
 .wget-hsts
 .wp-toolkit-identifier
 Screenshot*.png
+/db-backups/

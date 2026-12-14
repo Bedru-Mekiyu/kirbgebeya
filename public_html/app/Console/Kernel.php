@@ -44,6 +44,10 @@ class Kernel extends ConsoleKernel
                 }
             }
         })->name('sessions-prune-expired')->hourly()->withoutOverlapping();
+
+        // nightly database copy; uploaded files once a week
+        $schedule->command('kirb:backup')->days([1, 2, 3, 4, 5, 6])->at('01:00')->withoutOverlapping();
+        $schedule->command('kirb:backup --uploads')->sundays()->at('01:00')->withoutOverlapping();
     }
 
     /**
