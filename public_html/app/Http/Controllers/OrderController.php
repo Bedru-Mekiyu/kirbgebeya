@@ -384,6 +384,15 @@ class OrderController extends Controller
         }
         $order = Order::findOrFail($id);
         if ($order != null) {
+            foreach ($order->commissionHistory as $commission) {
+                if ($commission->seller_id && $commission->seller_earning > 0) {
+                    $shop = \App\Models\Shop::where('user_id', $commission->seller_id)->first();
+                    if ($shop) {
+                        $shop->admin_to_pay = max(0, $shop->admin_to_pay - $commission->seller_earning);
+                        $shop->save();
+                    }
+                }
+            }
             $order->commissionHistory()->delete();
             foreach ($order->orderDetails as $key => $orderDetail) {
                 try {

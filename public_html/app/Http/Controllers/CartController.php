@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Product;
 use App\Models\Category;
 use App\Models\Cart;
+use App\Models\Coupon;
 use Auth;
 use App\Utility\CartUtility;
 use Session;
@@ -175,6 +176,8 @@ class CartController extends Controller
             $cart->delete();
         }
         $carts = get_user_cart();
+        $this->revalidateAppliedCoupons($carts);
+        $carts = get_user_cart();
 
         return array(
             'cart_count' => count($carts),
@@ -240,6 +243,8 @@ class CartController extends Controller
         }
 
         $carts = get_user_cart();
+        $this->revalidateAppliedCoupons($carts);
+        $carts = get_user_cart();
 
         return array(
             'cart_count' => count($carts),
@@ -247,4 +252,111 @@ class CartController extends Controller
             'nav_cart_view' => view('frontend.'.get_setting('homepage_select').'.partials.cart')->render(),
         );
     }
-}
+
+    /**
+     * Re-validate applied coupons after cart items are removed or quantities change
+     * so minimum spend requirements cannot be bypassed.
+     */
+    protected function revalidateAppliedCoupons($carts): void
+    {
+        if ($carts->isEmpty()) {
+            return;
+        }
+
+        $authUser = auth()->user();
+        foreach ($carts->groupBy('owner_id') as $ownerCarts) {
+            $appliedItem = $ownerCarts->first(fn ($item) => !empty($item->coupon_applied) && !empty($item->coupon_code));
+            if (!$appliedItem) {
+                continue;
+            }
+
+            $coupon = Coupon::where('code', $appliedItem->coupon_code)->first();
+            if (!$coupon) {
+                $this->clearCouponFromCarts($ownerCarts);
+                continue;
+            }
+
+            $couponDetails = json_decode($coupon->details);
+
+            if ($coupon->type === 'cart_base' || $coupon->type === 'welcome_base') {
+                $subtotal = 0;
+                $tax = 0;
+                $shipping = 0;
+                foreach ($ownerCarts as $cartItem) {
+                    $product = $cartItem->product;
+                    if (!$product) {
+                        continue;
+                    }
+                    $subtotal += cart_product_price($cartItem, $product, false, false) * $cartItem->quantity;
+                    $tax += cart_product_tax($cartItem, $product, false) * $cartItem->quantity;
+                    $shipping += $cartItem->shipping_cost;
+                }
+                $sum = $subtotal + $tax + $shipping;
+
+                $minBuy = $coupon->type === 'cart_base'
+                    ? (float) ($couponDetails->min_buy ?? 0)
+                    : (float) ($authUser?->userCoupon?->min_buy ?? 0);
+
+                if ($sum < $minBuy) {
+                    $this->clearCouponFromCarts($ownerCarts);
+                    continue;
+                }
+
+                $couponDiscount = 0;
+                if ($coupon->type === 'cart_base') {
+                    if ($coupon->discount_type === 'percent') {
+                        $couponDiscount = ($sum * $coupon->discount) / 100;
+                        $maxDiscount = (float) ($couponDetails->max_discount ?? $couponDiscount);
+                        if ($couponDiscount > $maxDiscount) {
+                            $couponDiscount = $maxDiscount;
+                        }
+                    } elseif ($coupon->discount_type === 'amount') {
+                        $couponDiscount = $coupon->discount;
+                    }
+                } elseif ($authUser && $authUser->userCoupon) {
+                    $userCoupon = $authUser->userCoupon;
+                    $couponDiscount = $userCoupon->discount_type === 'percent'
+                        ? (($sum * $userCoupon->discount) / 100)
+                        : $userCoupon->discount;
+                }
+
+                $perItemDiscount = $ownerCarts->count() > 0 ? ($couponDiscount / $ownerCarts->count()) : 0;
+                foreach ($ownerCarts as $cartItem) {
+                    $cartItem->update(['discount' => $perItemDiscount]);
+                }
+            } elseif ($coupon->type === 'product_base' && is_array($couponDetails)) {
+                foreach ($ownerCarts as $cartItem) {
+                    $product = $cartItem->product;
+                    if (!$product) {
+                        continue;
+                    }
+                    $itemDiscount = 0;
+                    foreach ($couponDetails as $detail) {
+                        if ($detail->product_id == $cartItem->product_id) {
+                            if ($coupon->discount_type === 'percent') {
+                                $itemDiscount += (cart_product_price($cartItem, $product, false, false) * $coupon->discount / 100) * $cartItem->quantity;
+                            } elseif ($coupon->discount_type === 'amount') {
+                                $itemDiscount += $coupon->discount * $cartItem->quantity;
+                            }
+                        }
+                    }
+                    $cartItem->update([
+                        'discount' => $itemDiscount,
+                        'coupon_applied' => $itemDiscount > 0 ? 1 : 0,
+                        'coupon_code' => $itemDiscount > 0 ? $coupon->code : null,
+                    ]);
+                }
+            }
+        }
+    }
+
+    protected function clearCouponFromCarts($carts): void
+    {
+        foreach ($carts as $cartItem) {
+            $cartItem->update([
+                'discount' => 0,
+                'coupon_code' => null,
+                'coupon_applied' => 0,
+            ]);
+        }
+    }
