@@ -76,27 +76,30 @@
             }
         }
 
-        var iti = intlTelInput(input, {
-            separateDialCode: true,
-            utilsScript: "{{ static_asset('assets/js/intlTelutils.js') }}?1590403638580",
-            onlyCountries: @php echo get_active_countries()->pluck('code') @endphp,
-            customPlaceholder: function(selectedCountryPlaceholder, selectedCountryData) {
-                if (selectedCountryData.iso2 == 'bd') {
-                    return "01xxxxxxxxx";
+        // not every page that includes this has a phone field
+        if (input) {
+            var iti = intlTelInput(input, {
+                separateDialCode: true,
+                utilsScript: "{{ static_asset('assets/js/intlTelutils.js') }}?1590403638580",
+                onlyCountries: @php echo get_active_countries()->pluck('code') @endphp,
+                customPlaceholder: function(selectedCountryPlaceholder, selectedCountryData) {
+                    if (selectedCountryData.iso2 == 'bd') {
+                        return "01xxxxxxxxx";
+                    }
+                    return selectedCountryPlaceholder;
                 }
-                return selectedCountryPlaceholder;
-            }
-        });
+            });
 
-        var country = iti.getSelectedCountryData();
-        $('input[name=country_code]').val(country.dialCode);
-
-        input.addEventListener("countrychange", function(e) {
-            // var currentMask = e.currentTarget.placeholder;
             var country = iti.getSelectedCountryData();
             $('input[name=country_code]').val(country.dialCode);
 
-        });
+            input.addEventListener("countrychange", function(e) {
+                // var currentMask = e.currentTarget.placeholder;
+                var country = iti.getSelectedCountryData();
+                $('input[name=country_code]').val(country.dialCode);
+
+            });
+        }
 
         function toggleEmailPhone(el) {
             if (isPhoneShown) {
