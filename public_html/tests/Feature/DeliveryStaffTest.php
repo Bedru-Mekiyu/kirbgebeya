@@ -21,6 +21,7 @@ class DeliveryStaffTest extends TestCase
         parent::setUp();
         $this->setting('delivery_staff_enabled', 1);
         $this->setting('delivery_staff_fee', 30);
+        $this->setting('product_manage_by_admin', 1);
     }
 
     private function setting(string $type, $value): void
@@ -164,6 +165,8 @@ class DeliveryStaffTest extends TestCase
     {
         $driver = $this->driver();
         $order = $this->order($driver);
+        $owed = fn () => (float) DB::table('shops')->where('user_id', $order->seller_id)->value('admin_to_pay');
+        $before = $owed();
 
         $this->move($driver, $order, 'delivered')->assertRedirect();
         $this->move($driver, $order, 'delivered');
@@ -174,6 +177,10 @@ class DeliveryStaffTest extends TestCase
         $this->assertSame([100.0, 30.0], $this->balances($driver));
         $this->assertSame(1, DB::table('delivery_histories')->where('order_id', $order->id)->count());
         $this->assertSame(1, DB::table('commission_histories')->where('order_id', $order->id)->count());
+        // the store holds the cash, so it now owes the seller their share
+        $share = (float) DB::table('commission_histories')->where('order_id', $order->id)->value('seller_earning');
+        $this->assertGreaterThan(0, $share);
+        $this->assertEqualsWithDelta($before + $share, $owed(), 0.01);
     }
 
     public function test_delivering_an_order_already_paid_online_adds_no_cash(): void
@@ -258,5 +265,16 @@ class DeliveryStaffTest extends TestCase
             ->assertStatus(422);
 
         $this->assertSame('confirmed', $order->fresh()->delivery_status);
+    }
+
+    public function test_a_store_driver_is_not_given_a_sellers_order_while_sellers_deliver_their_own(): void
+    {
+        $this->setting('product_manage_by_admin', 0);
+        $order = $this->order();
+
+        $this->actingAs($this->admin())->post(route('delivery-staff.assign'), ['order_id' => $order->id, 'delivery_boy' => $this->driver()->id])
+            ->assertStatus(422);
+
+        $this->assertNull($order->fresh()->assign_delivery_boy);
     }
 }

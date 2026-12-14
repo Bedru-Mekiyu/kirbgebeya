@@ -91,6 +91,12 @@ class DeliveryStaffController extends Controller
 
         $driver = null;
         if ($request->filled('delivery_boy')) {
+            // otherwise the seller collects the cash, and commission would be worked out on that basis
+            abort_unless(
+                get_setting('product_manage_by_admin') == 1 || optional(User::find($order->seller_id))->user_type === 'admin',
+                422,
+                translate('This seller delivers their own orders')
+            );
             $driver = User::where('user_type', 'delivery_boy')->where('banned', 0)->find($request->delivery_boy);
             abort_unless($driver, 422, translate('Choose an active delivery person'));
         }
