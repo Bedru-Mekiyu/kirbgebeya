@@ -68,6 +68,10 @@ class ForgotPasswordController extends Controller
             }
         }
         else{
+            if (!phone_signup_available()) {
+                flash(translate('We cannot send text messages at the moment. Reset your password by email, or contact support.'))->error();
+                return back();
+            }
             $user = User::where('phone', $phone)->first();
             if ($user != null) {
                 $user->verification_code = rand(100000,999999);

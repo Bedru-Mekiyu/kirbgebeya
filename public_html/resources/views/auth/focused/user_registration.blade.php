@@ -41,7 +41,7 @@
                                         </div>
 
                                         <!-- Email or Phone -->
-                                        @if (addon_is_activated('otp_system'))
+                                        @if (phone_signup_available())
                                             <div class="form-group phone-form-group mb-1">
                                                 <label for="phone" class="fs-12 fw-700 text-soft-dark">{{  translate('Phone') }}</label>
                                                 <input type="tel" id="phone-code" class="form-control rounded-0{{ $errors->has('phone') ? ' is-invalid' : '' }}" value="{{ old('phone') }}" placeholder="" name="phone" autocomplete="off">

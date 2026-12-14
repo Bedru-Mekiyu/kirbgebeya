@@ -1670,6 +1670,14 @@ if (!function_exists('calculateCommissionAffilationClubPoint')) {
 }
 
 // Addon Activation Check
+if (!function_exists('phone_signup_available')) {
+    /** Phone sign-up needs a text code, so it is off while the store cannot send texts (`sms_unavailable`). */
+    function phone_signup_available(): bool
+    {
+        return addon_is_activated('otp_system') && get_setting('sms_unavailable') != 1;
+    }
+}
+
 if (!function_exists('delivery_staff_enabled')) {
     /** The store's own delivery staff, switched on from Admin > Delivery Staff. */
     function delivery_staff_enabled(): bool

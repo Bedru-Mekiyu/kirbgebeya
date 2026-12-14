@@ -142,6 +142,10 @@ class RegisterController extends Controller
                 return back();
             }
         }
+        elseif (!phone_signup_available()) {
+            flash(translate('Please sign up with your email address.'))->error();
+            return back()->withInput();
+        }
         elseif (User::where('phone', '+'.$request->country_code.$request->phone)->first() != null) {
             flash(translate('Phone already exists.'));
             return back();
