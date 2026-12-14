@@ -19,13 +19,13 @@
                 <!--Assign Delivery Boy-->
                 @if ($order->seller_id == $admin_user_id || get_setting('product_manage_by_admin') == 1)
                     
-                    @if (addon_is_activated('delivery_boy'))
+                    @if (delivery_staff_enabled())
                         <div class="col-md-3 ml-auto">
-                            <label for="assign_deliver_boy">{{ translate('Assign Deliver Boy') }}</label>
+                            <label for="assign_deliver_boy">{{ translate('Delivery person') }}</label>
                             @if (($delivery_status == 'pending' || $delivery_status == 'confirmed' || $delivery_status == 'picked_up') && auth()->user()->can('assign_delivery_boy_for_orders'))
                                 <select class="form-control aiz-selectpicker" data-live-search="true"
                                     data-minimum-results-for-search="Infinity" id="assign_deliver_boy">
-                                    <option value="">{{ translate('Select Delivery Boy') }}</option>
+                                    <option value="">{{ translate('Not assigned') }}</option>
                                     @foreach ($delivery_boys as $delivery_boy)
                                         <option value="{{ $delivery_boy->id }}"
                                             @if ($order->assign_delivery_boy == $delivery_boy->id) selected @endif>
@@ -340,12 +340,12 @@
         $('#assign_deliver_boy').on('change', function() {
             var order_id = {{ $order->id }};
             var delivery_boy = $('#assign_deliver_boy').val();
-            $.post('{{ route('orders.delivery-boy-assign') }}', {
+            $.post('{{ route('delivery-staff.assign') }}', {
                 _token: '{{ @csrf_token() }}',
                 order_id: order_id,
                 delivery_boy: delivery_boy
             }, function(data) {
-                AIZ.plugins.notify('success', '{{ translate('Delivery boy has been assigned') }}');
+                AIZ.plugins.notify('success', '{{ translate('Delivery person updated') }}');
             });
         });
         $('#update_delivery_status').on('change', function() {

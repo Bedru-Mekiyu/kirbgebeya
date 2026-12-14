@@ -317,6 +317,10 @@ class DeliveryBoyController extends Controller
      */
     public function change_delivery_status(Request $request) {
         $this->authorizeDeliveryBoy();
+        // a driver never cancels an order; that goes to the store as a cancel request
+        if (!in_array($request->status, ['picked_up', 'on_the_way', 'delivered'], true)) {
+            return response()->json(['result' => false, 'message' => translate('This order cannot move to that status')], 422);
+        }
         $order = Order::findOrFail($request->order_id);
         if ((int) $order->assign_delivery_boy !== (int) auth()->id()) {
             return response()->json(['result' => false, 'message' => translate('Unauthorized action.')], 403);

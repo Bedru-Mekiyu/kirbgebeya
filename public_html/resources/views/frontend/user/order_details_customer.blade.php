@@ -10,6 +10,13 @@
         </div>
     </div>
 
+    @if (delivery_staff_enabled() && $order->delivery_boy && !in_array($order->delivery_status, \App\Models\Order::FINAL_DELIVERY_STATUSES))
+        <div class="alert alert-info rounded-0">
+            {{ translate('Your delivery person') }}: <strong>{{ $order->delivery_boy->name }}</strong>,
+            <a href="tel:{{ $order->delivery_boy->phone }}">{{ $order->delivery_boy->phone }}</a>
+        </div>
+    @endif
+
     <!-- Order Summary -->
     <div class="card rounded-0 shadow-none border mb-4">
         <div class="card-header border-bottom-0">

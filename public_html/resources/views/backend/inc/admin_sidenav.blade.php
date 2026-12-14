@@ -415,6 +415,16 @@
                     </li>
                 @endcanany
 
+                <!-- Delivery staff -->
+                @can('view_all_delivery_boy')
+                    <li class="aiz-side-nav-item">
+                        <a href="{{ route('delivery-staff.index') }}" class="aiz-side-nav-link {{ areActiveRoutes(['delivery-staff.index', 'delivery-staff.show']) }}">
+                            <i class="las la-truck aiz-side-nav-icon"></i>
+                            <span class="aiz-side-nav-text">{{ translate('Delivery Staff') }}</span>
+                        </a>
+                    </li>
+                @endcan
+
                 <!-- Deliver Boy Addon-->
                 @if (addon_is_activated('delivery_boy'))
                     @canany(['view_all_delivery_boy','add_delivery_boy','delivery_boy_payment_history','collected_histories_from_delivery_boy','order_cancle_request_by_delivery_boy','delivery_boy_configuration'])

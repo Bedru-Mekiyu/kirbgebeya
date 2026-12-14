@@ -375,12 +375,24 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
         Route::post('/orders/update_tracking_code', 'update_tracking_code')->name('orders.update_tracking_code');
 
         //Delivery Boy Assign
-        Route::post('/orders/delivery-boy-assign', 'assign_delivery_boy')->name('orders.delivery-boy-assign');
+        Route::post('/orders/delivery-boy-assign', [\App\Http\Controllers\DeliveryStaffController::class, 'assign'])->name('delivery-staff.assign');
 
         // Order bulk export
         Route::get('/order-bulk-export', 'orderBulkExport')->name('order-bulk-export');        
     });
     
+    // Delivery staff
+    Route::controller(\App\Http\Controllers\DeliveryStaffController::class)->prefix('delivery-staff')->name('delivery-staff.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::post('/settings', 'settings')->name('settings');
+        Route::get('/{id}', 'show')->name('show');
+        Route::post('/{id}', 'update')->name('update');
+        Route::post('/{id}/ban', 'ban')->name('ban');
+        Route::post('/{id}/collect', 'collect')->name('collect');
+        Route::post('/{id}/pay', 'pay')->name('pay');
+    });
+
     Route::post('/pay_to_seller', [CommissionController::class, 'pay_to_seller'])->name('commissions.pay_to_seller');
 
     //Reports

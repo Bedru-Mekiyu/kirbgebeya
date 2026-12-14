@@ -9,7 +9,7 @@
         'auction_product_destroy.admin', 'blog-category.destroy', 'blog.destroy', 'brands.destroy', 'cache.clear',
         'carriers.destroy', 'categories.destroy', 'cities.destroy', 'classified_products.destroy', 'colors.destroy',
         'coupon.destroy', 'custom-alerts.destroy', 'customer_packages.destroy', 'customers.ban', 'customers.destroy',
-        'customers.login', 'custom-pages.destroy', 'delivery-boy.ban', 'destroy-attribute-value',
+        'customers.login', 'custom-pages.destroy', 'delivery-boy.ban', 'delivery-staff.ban', 'destroy-attribute-value',
         'digitalproducts.destroy', 'dynamic-popups.destroy', 'flash_deals.destroy', 'languages.destroy',
         'manual_payment_methods.destroy', 'measurement-points.destroy', 'orders.destroy', 'pick_up_points.destroy',
         'product_bids_destroy.admin', 'products.destroy', 'products.duplicate', 'roles.destroy',

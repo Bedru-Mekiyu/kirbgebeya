@@ -477,6 +477,15 @@ Route::controller(PageController::class)->group(function () {
     //mobile app balnk page for webview
     Route::get('/mobile-page/{slug}', 'mobile_custom_page')->name('mobile.custom-pages');
 
+    // Delivery driver pages
+    Route::controller(\App\Http\Controllers\DeliveryPanelController::class)->prefix('delivery')->name('delivery.')
+        ->middleware(['auth', \App\Http\Middleware\EnsureDeliveryDriver::class, 'prevent-back-history'])->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/orders/{id}', 'show')->name('show');
+            Route::post('/orders/{id}/status', 'status')->name('status');
+            Route::post('/orders/{id}/cancel-request', 'cancelRequest')->name('cancel_request');
+        });
+
     //Custom page
     Route::get('/{slug}', 'show_custom_page')->name('custom-pages.show_custom_page');
 });

@@ -1670,6 +1670,14 @@ if (!function_exists('calculateCommissionAffilationClubPoint')) {
 }
 
 // Addon Activation Check
+if (!function_exists('delivery_staff_enabled')) {
+    /** The store's own delivery staff, switched on from Admin > Delivery Staff. */
+    function delivery_staff_enabled(): bool
+    {
+        return get_setting('delivery_staff_enabled') == 1;
+    }
+}
+
 if (!function_exists('addon_is_activated')) {
     function addon_is_activated($identifier, $default = null)
     {

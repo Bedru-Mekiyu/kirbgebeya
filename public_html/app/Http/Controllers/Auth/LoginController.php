@@ -289,6 +289,8 @@ class LoginController extends Controller
             return redirect()->route('admin.dashboard');
         } elseif (auth()->user()->user_type == 'seller') {
             return redirect()->route('seller.dashboard');
+        } elseif (auth()->user()->user_type == 'delivery_boy' && delivery_staff_enabled()) {
+            return redirect()->route('delivery.index');
         } else {
 
             if (session('link') != null) {

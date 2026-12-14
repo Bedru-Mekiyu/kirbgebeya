@@ -112,10 +112,8 @@ class OrderController extends Controller
     public function show($id)
     {
         $order = Order::findOrFail(decrypt($id));
-        $order_shipping_address = json_decode($order->shipping_address);
-        $city = $order_shipping_address->city ?? '';
-        $delivery_boys = $city !== ''
-            ? User::where('city', $city)->where('user_type', 'delivery_boy')->get()
+        $delivery_boys = delivery_staff_enabled()
+            ? User::where('user_type', 'delivery_boy')->where('banned', 0)->orderBy('name')->get()
             : collect();
 
         $order->viewed = 1;
@@ -434,7 +432,8 @@ class OrderController extends Controller
     {
         $order = Order::findOrFail($request->order_id);
         $user = Auth::user();
-        if (!$user || (!in_array($user->user_type, ['admin', 'staff']) && !($user->user_type == 'seller' && (int) $order->seller_id === (int) $user->id))) {
+        if (!$user || (!in_array($user->user_type, ['admin', 'staff']) && !($user->user_type == 'seller' && (int) $order->seller_id === (int) $user->id)
+            && !($user->user_type == 'delivery_boy' && delivery_staff_enabled() && (int) $order->assign_delivery_boy === (int) $user->id))) {
             abort(403, 'Unauthorized action.');
         }
         if (!$order->claimDeliveryStatus($request->status)) {
@@ -607,53 +606,6 @@ class OrderController extends Controller
             } catch (\Exception $e) {
             }
         }
-        return 1;
-    }
-
-    public function assign_delivery_boy(Request $request)
-    {
-        if (addon_is_activated('delivery_boy')) {
-
-            $order = Order::findOrFail($request->order_id);
-            $order->assign_delivery_boy = $request->delivery_boy;
-            $order->delivery_history_date = date("Y-m-d H:i:s");
-            $order->save();
-
-            $delivery_history = \App\Models\DeliveryHistory::where('order_id', $order->id)
-                ->where('delivery_status', $order->delivery_status)
-                ->first();
-
-            if (empty($delivery_history)) {
-                $delivery_history = new \App\Models\DeliveryHistory;
-
-                $delivery_history->order_id = $order->id;
-                $delivery_history->delivery_status = $order->delivery_status;
-                $delivery_history->payment_type = $order->payment_type;
-            }
-            $delivery_history->delivery_boy_id = $request->delivery_boy;
-
-            $delivery_history->save();
-
-            if (config('mail.username') != null && get_setting('delivery_boy_mail_notification') == '1') {
-                $array['view'] = 'emails.invoice';
-                $array['subject'] = translate('You are assigned to delivery an order. Order code') . ' - ' . $order->code;
-                $array['from'] = config('mail.from.address');
-                $array['order'] = $order;
-
-                try {
-                    Mail::to($order->delivery_boy->email)->queue(new InvoiceEmailManager($array));
-                } catch (\Exception $e) {
-                }
-            }
-
-            if (addon_is_activated('otp_system') && optional(SmsTemplate::where('identifier', 'assign_delivery_boy')->first())->status == 1) {
-                try {
-                    SmsUtility::assign_delivery_boy($order->delivery_boy->phone, $order->code);
-                } catch (\Exception $e) {
-                }
-            }
-        }
-
         return 1;
     }
 
