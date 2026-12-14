@@ -53,6 +53,21 @@ class CartCouponAndOrderDeleteTest extends TestCase
         $this->assertNull(\App\Models\Category::find($category->id));
     }
 
+    public function test_restocking_a_cancelled_line_returns_both_stock_figures(): void
+    {
+        [$seller] = $this->seller();
+        [$product] = $this->stocked($seller);
+        $line = \App\Models\Product::findOrFail($product);
+        $this->assertTrue(app(\App\Services\CheckoutService::class)->decrementStockAtomic($line, '', 2));
+        $before = [(int) DB::table('products')->where('id', $product)->value('current_stock'),
+            (int) DB::table('product_stocks')->where('product_id', $product)->value('qty')];
+
+        product_restock((object) ['product_id' => $product, 'variation' => '', 'quantity' => 2, 'delivery_status' => 'pending']);
+
+        $this->assertSame($before[0] + 2, (int) DB::table('products')->where('id', $product)->value('current_stock'));
+        $this->assertSame($before[1] + 2, (int) DB::table('product_stocks')->where('product_id', $product)->value('qty'));
+    }
+
     public function test_a_coupon_is_dropped_when_the_cart_falls_below_its_minimum(): void
     {
         [$seller] = $this->seller();

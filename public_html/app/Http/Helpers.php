@@ -1638,6 +1638,8 @@ if (!function_exists('product_restock')) {
         if ($product_stock != null && (!in_array($orderDetail->delivery_status, ['delivered', 'cancelled']))) {
             $product = $product_stock->product;
             $product->num_of_sale -= $orderDetail->quantity;
+            // checkout lowers this total along with the variant's stock, so give both back
+            $product->current_stock += $orderDetail->quantity;
             $product->save();
             
             $product_stock->qty += $orderDetail->quantity;
