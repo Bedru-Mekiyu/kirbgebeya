@@ -34,7 +34,7 @@
                     </div>
                 </div>
                 <div class="form-group mb-0 text-right">
-                    <button type="submit" class="btn btn-sm btn-primary" onclick="submit_reply('pending')">{{ translate('Send Reply') }}</button>
+                    <button type="submit" class="btn btn-sm btn-primary">{{ translate('Send Reply') }}</button>
                 </div>
             </form>
             <div class="pad-top">
@@ -61,7 +61,7 @@
                                 </div>
                             </div>
                             <div>
-                                @php echo $ticketreply->reply; @endphp
+                                {!! \App\Utility\RichText::show($ticketreply->reply, $ticketreply->user) !!}
                                 <br>
                                 @foreach ((explode(",",$ticketreply->files)) as $key => $file)
                                     @php $file_detail = \App\Models\Upload::where('id', $file)->first(); @endphp
@@ -96,7 +96,7 @@
                             </div>
                         </div>
                         <div>
-                            @php echo $ticket->details; @endphp
+                            {!! \App\Utility\RichText::show($ticket->details, $ticket->user) !!}
                             <br>
                             @foreach ((explode(",",$ticket->files)) as $key => $file)
                                 @php $file_detail = \App\Models\Upload::where('id', $file)->first(); @endphp
