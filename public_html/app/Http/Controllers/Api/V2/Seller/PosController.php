@@ -84,6 +84,7 @@ class PosController extends Controller
 
     public function posConfigurationUpdate (Request $request) {
         $shop = auth()->user()->shop;
+        $request->validate(['thermal_printer_width' => 'nullable|numeric|min:20|max:500']);
         $shop->thermal_printer_width = $request->thermal_printer_width;
         $shop->save();
 

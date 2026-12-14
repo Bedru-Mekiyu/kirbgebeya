@@ -20,6 +20,15 @@ class ProductRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation()
+    {
+        // The colour switch left on with no colour picked means a product without colours.
+        if ($this->has('colors_active') && !$this->filled('colors')) {
+            $this->request->remove('colors_active');
+            $this->getInputSource()->remove('colors_active');
+        }
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -44,6 +53,12 @@ class ProductRequest extends FormRequest
         $rules['starting_bid']  = 'sometimes|required|numeric|min:1';
         $rules['auction_date_range']  = 'sometimes|required';
 
+        // Attribute ids name the fields that follow, so anything else is refused first.
+        $rules['choice_no.*'] = 'integer';
+        foreach (array_filter((array) $this->choice_no, 'is_scalar') as $no) {
+            $rules['choice_options_' . $no] = 'required|array';
+        }
+
         return $rules;
     }
 
@@ -56,6 +71,7 @@ class ProductRequest extends FormRequest
     {
         return [
             'name.required'             => translate('Product name is required'),
+            'choice_options_*.required' => translate('Choose at least one value for each attribute'),
             'category_ids.required'     => translate('Product category is required'),
             'category_id.required'      => translate('Main Category is required'),
             'category_id.in'            => translate('Main Category must be within selected categories'),

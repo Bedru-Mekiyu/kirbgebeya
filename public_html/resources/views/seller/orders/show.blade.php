@@ -280,7 +280,7 @@
             }, function(data) {
                 $('#order_details').modal('hide');
                 AIZ.plugins.notify('success', '{{ translate('Order status has been updated') }}');
-                location.reload().setTimeOut(500);
+                setTimeout(function () { location.reload(); }, 800);
             });
         });
 
@@ -295,7 +295,7 @@
                 $('#order_details').modal('hide');
                 //console.log(data);
                 AIZ.plugins.notify('success', '{{ translate('Payment status has been updated') }}');
-                location.reload().setTimeOut(500);
+                setTimeout(function () { location.reload(); }, 800);
             });
         });
     </script>

@@ -165,6 +165,7 @@ class PosController extends Controller
     }
 
     public function posConfigurationUpdate (Request $request) {
+        $request->validate(['thermal_printer_width' => 'nullable|numeric|min:20|max:500']);
         $shop = auth()->user()->shop;
         $shop->thermal_printer_width = $request->thermal_printer_width;
         $shop->save();
@@ -179,8 +180,9 @@ class PosController extends Controller
         if(auth()->user()->id != $order->seller_id) {
             return back();
         }
-        $print_width = get_setting('print_width_seller_pos');
-        if ($print_width == null) {
+        // The width this seller saved under POS configuration.
+        $print_width = auth()->user()->shop->thermal_printer_width ?: get_setting('print_width_seller_pos');
+        if (!is_numeric($print_width) || $print_width <= 0) {
             flash(translate('Print Size does not set for thermal printer from POS configuration'))->warning();
             return back();
         }

@@ -30,7 +30,7 @@
                                 <label class="col-md-3 col-from-label">{{ translate('Product Name') }} <span class="text-danger">*</span></label>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" name="name"
-                                        placeholder="{{ translate('Product Name') }}" onchange="update_sku()" required>
+                                        placeholder="{{ translate('Product Name') }}" required>
                                 </div>
                             </div>
                             <div class="form-group row" id="brand">

@@ -223,7 +223,7 @@ class AuctionProductController extends Controller
     public function product_edit_admin(Request $request, $id)
     {
         $product = Product::findOrFail($id);
-        $lang = $request->lang;
+        $lang = $request->lang ?: config('app.default_language');
         $tags = json_decode($product->tags);
         $categories = Category::where('parent_id', 0)
             ->where('digital', 0)
@@ -238,7 +238,7 @@ class AuctionProductController extends Controller
         if ((int) $product->user_id !== (int) Auth::id()) {
             abort(403, 'Unauthorized action.');
         }
-        $lang = $request->lang;
+        $lang = $request->lang ?: config('app.default_language');
         $tags = json_decode($product->tags);
         $categories = Category::where('parent_id', 0)
             ->where('digital', 0)

@@ -21,6 +21,9 @@ class ProductService
 
     public function store(array $data)
     {
+        // Optional parts of the form: the mobile app and a trimmed request leave them out.
+        $data += ['tags' => [null], 'date_range' => null, 'meta_title' => null, 'meta_description' => null,
+            'meta_img' => null, 'thumbnail_img' => null, 'description' => null, 'button' => 'publish'];
         $collection = collect($data);
         if (auth()->user()->user_type == 'seller') {
             $collection = $collection->except(self::ADMIN_ONLY)->put('added_by', 'seller');

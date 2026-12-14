@@ -276,10 +276,10 @@ class ProductController extends Controller
 
         $product = Product::findOrFail($id);
         if ($product->digital == 1) {
-            return redirect('admin/digitalproducts/' . $id . '/edit');
+            return redirect()->route('digitalproducts.edit', $id);
         }
 
-        $lang = $request->lang;
+        $lang = $request->lang ?: config('app.default_language');
         $tags = json_decode($product->tags);
         $categories = Category::where('parent_id', 0)
             ->where('digital', 0)
@@ -298,9 +298,9 @@ class ProductController extends Controller
     {
         $product = Product::findOrFail($id);
         if ($product->digital == 1) {
-            return redirect('digitalproducts/' . $id . '/edit');
+            return redirect()->route('digitalproducts.edit', $id);
         }
-        $lang = $request->lang;
+        $lang = $request->lang ?: config('app.default_language');
         $tags = json_decode($product->tags);
         // $categories = Category::all();
         $categories = Category::where('parent_id', 0)

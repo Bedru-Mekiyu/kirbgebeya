@@ -120,7 +120,7 @@ class DigitalProductController  extends Controller
     public function edit(Request $request, $id)
     {
         $categories = Category::where('digital', 1)->get();
-        $lang = $request->lang;
+        $lang = $request->lang ?: config('app.default_language');
         $product = Product::findOrFail($id);
         $this->authorizeSellerOwner($product);
         return view('seller.product.digitalproducts.edit', compact('categories', 'product', 'lang'));

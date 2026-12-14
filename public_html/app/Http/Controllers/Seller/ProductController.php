@@ -137,7 +137,7 @@ class ProductController extends Controller
             return back();
         }
 
-        $lang = $request->lang;
+        $lang = $request->lang ?: config('app.default_language');
         $tags = json_decode($product->tags);
         $categories = Category::where('parent_id', 0)
             ->where('digital', 0)
@@ -217,7 +217,7 @@ class ProductController extends Controller
             foreach ($request->choice_no as $key => $no) {
                 $name = 'choice_options_' . $no;
                 $data = array();
-                foreach ($request[$name] as $key => $item) {
+                foreach ((array) $request[$name] as $key => $item) {
                     array_push($data, $item);
                 }
                 array_push($options, $data);
@@ -248,7 +248,7 @@ class ProductController extends Controller
             foreach ($request->choice_no as $key => $no) {
                 $name = 'choice_options_' . $no;
                 $data = array();
-                foreach ($request[$name] as $key => $item) {
+                foreach ((array) $request[$name] as $key => $item) {
                     array_push($data, $item);
                 }
                 array_push($options, $data);

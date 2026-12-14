@@ -128,7 +128,7 @@ class DigitalProductController extends Controller
      */
     public function edit(Request $request, $id)
     {
-        $lang = $request->lang;
+        $lang = $request->lang ?: config('app.default_language');
         $product = Product::findOrFail($id);
         if (!in_array(Auth::user()->user_type, ['admin', 'staff']) && (int) $product->user_id !== (int) Auth::id()) {
             abort(403, 'Unauthorized action.');

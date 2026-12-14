@@ -283,10 +283,10 @@ class WholesaleProductController extends Controller
 
         $product = Product::findOrFail($id);
         if($product->digital == 1) {
-            return redirect('digitalproducts/' . $id . '/edit');
+            return redirect()->route('digitalproducts.edit', $id);
         }
 
-        $lang = $request->lang;
+        $lang = $request->lang ?: config('app.default_language');
         $tags = json_decode($product->tags);
         $categories = Category::where('parent_id', 0)
             ->where('digital', 0)
@@ -303,10 +303,10 @@ class WholesaleProductController extends Controller
             abort(403, 'Unauthorized action.');
         }
         if($product->digital == 1) {
-            return redirect('digitalproducts/' . $id . '/edit');
+            return redirect()->route('seller.digitalproducts.edit', $id);
         }
 
-        $lang = $request->lang;
+        $lang = $request->lang ?: config('app.default_language');
         $tags = json_decode($product->tags);
         $categories = Category::where('parent_id', 0)
             ->where('digital', 0)
