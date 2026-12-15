@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\CombinedOrder;
 use App\Models\Order;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -17,11 +19,13 @@ class StaleOrderCleanupTest extends TestCase
 
     private int $stock;
     private int $product;
+    private int $owner;
 
     protected function setUp(): void
     {
         parent::setUp();
         [$seller] = $this->seller();
+        $this->owner = $seller->id;
         [$this->product, $this->stock] = $this->stocked($seller);
         DB::table('product_stocks')->where('id', $this->stock)->update(['qty' => 3]);
     }
@@ -31,7 +35,7 @@ class StaleOrderCleanupTest extends TestCase
         $id = DB::table('orders')->insertGetId($order + ['user_id' => null, 'guest_id' => null, 'code' => 'ST-' . uniqid(), 'grand_total' => 100, 'date' => time(),
             'payment_type' => 'chapa', 'payment_status' => 'unpaid', 'delivery_status' => 'pending', 'shipping_address' => '{}',
             'created_at' => now()->subHours($hoursOld), 'updated_at' => now()->subHours($hoursOld)]);
-        DB::table('order_details')->insert(['order_id' => $id, 'product_id' => $this->product, 'price' => 100, 'quantity' => 2,
+        DB::table('order_details')->insert(['order_id' => $id, 'product_id' => $this->product, 'seller_id' => $this->owner, 'price' => 100, 'quantity' => 2,
             'payment_status' => 'unpaid', 'delivery_status' => 'pending', 'created_at' => now(), 'updated_at' => now()]);
 
         return $id;
@@ -76,5 +80,60 @@ class StaleOrderCleanupTest extends TestCase
             $this->assertStringNotContainsString('cancelled', $this->status($id), $name . ' was cancelled');
         }
         $this->assertEquals(3, DB::table('product_stocks')->where('id', $this->stock)->value('qty'));
+    }
+
+    /** A Chapa order that has a payment reference, as the checkout stores it. */
+    private function chapaOrderWithReference(): array
+    {
+        $combined = new CombinedOrder();
+        $combined->user_id = $this->owner;
+        $combined->grand_total = 100;
+        $combined->save();
+        $ref = 'kirbgebeya-' . $combined->id . '-' . \Illuminate\Support\Str::uuid();
+        $id = $this->order(['combined_order_id' => $combined->id, 'tx_ref' => $ref, 'payment_details' => json_encode(['tx_ref' => $ref, 'tx_refs' => [$ref]])]);
+
+        return [$id, $ref];
+    }
+
+    private function chapaSays(string $ref, string $status)
+    {
+        return Http::response(['status' => 'success', 'message' => 'ok', 'data' => ['status' => $status, 'currency' => 'ETB', 'amount' => 100, 'tx_ref' => $ref]]);
+    }
+
+    public function test_a_chapa_order_that_was_paid_but_never_confirmed_is_confirmed_not_cancelled(): void
+    {
+        config(['services.chapa.secret' => 'test-key']);
+        [$id, $ref] = $this->chapaOrderWithReference();
+        Http::fake(['api.chapa.co/v1/transaction/verify/*' => $this->chapaSays($ref, 'success')]);
+
+        $this->artisan('kirb:cancel-stale-orders')->assertExitCode(0);
+
+        $this->assertSame('paid', Order::findOrFail($id)->payment_status);
+        $this->assertStringNotContainsString('cancelled', $this->status($id));
+        $this->assertEquals(3, DB::table('product_stocks')->where('id', $this->stock)->value('qty'));
+    }
+
+    public function test_a_chapa_order_is_kept_when_chapa_cannot_be_asked(): void
+    {
+        config(['services.chapa.secret' => 'test-key']);
+        [$id] = $this->chapaOrderWithReference();
+        Http::fake(['api.chapa.co/v1/transaction/verify/*' => Http::response('down', 503)]);
+
+        $this->artisan('kirb:cancel-stale-orders')->assertExitCode(0);
+
+        $this->assertStringNotContainsString('cancelled', $this->status($id));
+        $this->assertEquals(3, DB::table('product_stocks')->where('id', $this->stock)->value('qty'));
+    }
+
+    public function test_a_chapa_order_chapa_says_was_not_paid_is_cancelled(): void
+    {
+        config(['services.chapa.secret' => 'test-key']);
+        [$id, $ref] = $this->chapaOrderWithReference();
+        Http::fake(['api.chapa.co/v1/transaction/verify/*' => $this->chapaSays($ref, 'failed')]);
+
+        $this->artisan('kirb:cancel-stale-orders')->assertExitCode(0);
+
+        $this->assertSame('cancelled/cancelled', $this->status($id));
+        $this->assertEquals(5, DB::table('product_stocks')->where('id', $this->stock)->value('qty'));
     }
 }
