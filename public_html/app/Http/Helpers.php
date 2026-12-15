@@ -1598,7 +1598,8 @@ if (!function_exists('seller_purchase_payment_done')) {
         $seller->seller_package_id = $seller_package_id;
         $seller_package = SellerPackage::findOrFail($seller_package_id);
         $seller->product_upload_limit = $seller_package->product_upload_limit;
-        $seller->package_invalid_at = date('Y-m-d', strtotime($seller->package_invalid_at . ' +' . $seller_package->duration . 'days'));
+        $start = $seller->package_invalid_at && strtotime($seller->package_invalid_at) > time() ? $seller->package_invalid_at : date('Y-m-d');
+        $seller->package_invalid_at = date('Y-m-d', strtotime($start . ' +' . $seller_package->duration . 'days'));
         $seller->save();
 
         $seller_package = new SellerPackagePayment();

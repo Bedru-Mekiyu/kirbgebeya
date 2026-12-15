@@ -27,6 +27,9 @@ class SellerPackageController extends Controller
         if ($seller_package->amount != 0) {
             return $this->failed(translate('This package is not free.'));
         }
+        if (SellerPackagePayment::hasUsedFreePackage(auth()->user()->id)) {
+            return $this->failed(translate('You have already used your free package. Please choose a paid package.'));
+        }
         seller_purchase_payment_done(auth()->user()->id, $seller_package->id, 0, 'Free Package', null);
 
         return $this->success(translate('Package purchasing successful'));

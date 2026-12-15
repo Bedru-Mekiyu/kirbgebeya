@@ -177,6 +177,11 @@ class SellerPackageController extends Controller
         $seller_package = SellerPackage::findOrFail(Session::get('payment_data')['seller_package_id']);
 
         if ($seller_package->amount == 0) {
+            // A free package is a one-time starter offer; after that a seller has to buy one.
+            if (SellerPackagePayment::hasUsedFreePackage(Auth::user()->id)) {
+                flash(translate('You have already used your free package. Please choose a paid package.'))->warning();
+                return back();
+            }
             return $this->purchase_payment_done(Session::get('payment_data'), null);
         } elseif (Auth::user()->shop->seller_package != null && $seller_package->product_upload_limit < Auth::user()->shop->seller_package->product_upload_limit) {
             flash(translate('You have more uploaded products than this package limit. You need to remove excessive products to downgrade.'))->warning();
@@ -196,7 +201,9 @@ class SellerPackageController extends Controller
         $seller->seller_package_id = Session::get('payment_data')['seller_package_id'];
         $seller_package = SellerPackage::findOrFail(Session::get('payment_data')['seller_package_id']);
         $seller->product_upload_limit = $seller_package->product_upload_limit;
-        $seller->package_invalid_at = date('Y-m-d', strtotime($seller->package_invalid_at . ' +' . $seller_package->duration . 'days'));
+        // Days are added to the running package, or counted from today when it has already run out.
+        $start = $seller->package_invalid_at && strtotime($seller->package_invalid_at) > time() ? $seller->package_invalid_at : date('Y-m-d');
+        $seller->package_invalid_at = date('Y-m-d', strtotime($start . ' +' . $seller_package->duration . 'days'));
         $seller->save();
 
         $seller_package_payment = new SellerPackagePayment;
