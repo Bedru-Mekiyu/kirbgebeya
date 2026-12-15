@@ -32,17 +32,26 @@ class SellerPackagePaymentController extends Controller
     {
         $package_payment    = SellerPackagePayment::findOrFail($request->id);
         $package_details    = SellerPackage::findOrFail($package_payment->seller_package_id);
-        $package_payment->approval      = $request->status;
-        if($package_payment->save()){
-            $seller                                 = $package_payment->user->shop;
-            $seller->seller_package_id              = $package_payment->seller_package_id;
-            $seller->product_upload_limit           = $package_details->product_upload_limit;
-            $seller->package_invalid_at             = date('Y-m-d', strtotime( $seller->package_invalid_at. ' +'. $package_details->duration .'days'));
-            if($seller->save()){
-                return 1;
-            }
+        $was_approved       = (int) $package_payment->approval === 1;
+        $approving          = (int) $request->status === 1;
+
+        $package_payment->approval = $approving ? 1 : 0;
+        if (!$package_payment->save()) {
+            return 0;
         }
-        return 0;
+        // The package is given once, when the payment is approved - never for a rejection, and never twice.
+        if (!$approving || $was_approved) {
+            return 1;
+        }
+
+        $seller                       = $package_payment->user->shop;
+        $seller->seller_package_id    = $package_payment->seller_package_id;
+        $seller->product_upload_limit = $package_details->product_upload_limit;
+        // Days are added to the running package, or counted from today when it has already run out.
+        $start = $seller->package_invalid_at && strtotime($seller->package_invalid_at) > time() ? $seller->package_invalid_at : date('Y-m-d');
+        $seller->package_invalid_at   = date('Y-m-d', strtotime($start . ' +' . $package_details->duration . 'days'));
+
+        return $seller->save() ? 1 : 0;
     }
 
     /**

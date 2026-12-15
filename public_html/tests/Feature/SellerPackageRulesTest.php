@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\SellerPackage;
+use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -89,5 +90,47 @@ class SellerPackageRulesTest extends TestCase
         $row = DB::table('shops')->where('id', $shop)->first();
         $this->assertSame($expiry, $row->package_invalid_at);
         $this->assertEquals(10, $row->product_upload_limit);
+    }
+
+    /** A bank-transfer payment waiting for the admin, for a package that costs money. */
+    private function waitingTransfer(object $user, SellerPackage $package): int
+    {
+        return DB::table('seller_package_payments')->insertGetId(['user_id' => $user->id, 'seller_package_id' => $package->id, 'amount' => $package->amount,
+            'payment_method' => 'Bank Payment', 'approval' => 0, 'offline_payment' => 1, 'created_at' => now(), 'updated_at' => now()]);
+    }
+
+    private function adminSays(int $payment, int $status)
+    {
+        return $this->actingAs(User::where('user_type', 'admin')->firstOrFail())
+            ->post(route('offline_seller_package_payment.approved'), ['id' => $payment, 'status' => $status]);
+    }
+
+    public function test_approving_a_bank_transfer_gives_the_package_once_and_counts_from_today(): void
+    {
+        [$seller, $shop] = $this->seller();
+        DB::table('shops')->where('id', $shop)->update(['package_invalid_at' => now()->subDays(40)->toDateString(), 'product_upload_limit' => 1]);
+        $payment = $this->waitingTransfer($seller, $this->package(1000, 100, 60));
+
+        $this->adminSays($payment, 1);
+        $row = DB::table('shops')->where('id', $shop)->first();
+        $this->assertSame(now()->addDays(60)->toDateString(), $row->package_invalid_at);
+        $this->assertEquals(100, $row->product_upload_limit);
+
+        $this->adminSays($payment, 1);
+        $this->assertSame(now()->addDays(60)->toDateString(), DB::table('shops')->where('id', $shop)->value('package_invalid_at'), 'approving twice must not add the days twice');
+    }
+
+    public function test_rejecting_a_bank_transfer_gives_the_seller_nothing(): void
+    {
+        [$seller, $shop] = $this->seller();
+        DB::table('shops')->where('id', $shop)->update(['product_upload_limit' => 1, 'seller_package_id' => null, 'package_invalid_at' => null]);
+        $payment = $this->waitingTransfer($seller, $this->package(1000, 100, 60));
+
+        $this->adminSays($payment, 0);
+
+        $row = DB::table('shops')->where('id', $shop)->first();
+        $this->assertEquals(1, $row->product_upload_limit);
+        $this->assertNull($row->seller_package_id);
+        $this->assertNull($row->package_invalid_at);
     }
 }
