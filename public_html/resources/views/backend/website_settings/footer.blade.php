@@ -90,18 +90,6 @@
                                         {!! get_setting('about_us_description',null,$lang); !!}
                                     </textarea>
     							</div>
-								<!-- Play Store Link -->
-                                <div class="form-group">
-                                    <label>{{ translate('Play Store Link') }}</label>
-                                    <input type="hidden" name="types[]" value="play_store_link">
-                                    <input type="text" class="form-control" placeholder="http://" name="play_store_link" value="{{ get_setting('play_store_link') }}">
-                                </div>
-								<!-- App Store Link -->
-                                <div class="form-group">
-                                    <label>{{ translate('App Store Link') }}</label>
-                                    <input type="hidden" name="types[]" value="app_store_link">
-                                    <input type="text" class="form-control" placeholder="http://" name="app_store_link" value="{{ get_setting('app_store_link') }}">
-                                </div>
 								<!-- Update Button -->
 								<div class="mt-4 text-right">
 									<button type="submit" class="btn btn-success w-230px btn-md rounded-2 fs-14 fw-700 shadow-success">{{ translate('Update') }}</button>
@@ -319,37 +307,6 @@
                     </div>
                   </div>
                 </div>
-
-				<!-- Download App Link -->
-				@if ((get_setting('vendor_system_activation') == 1) || addon_is_activated('delivery_boy'))
-					<div class="card shadow-none bg-light">
-						<div class="card-header">
-							<h6 class="mb-0">{{ translate('Download App Link') }}</h6>
-						</div>
-						<div class="card-body">
-							<!-- Seller App Link -->
-							@if (get_setting('vendor_system_activation') == 1)
-								<div class="form-group">
-									<label>{{ translate('Seller App Link') }}</label>
-									<div class="input-group form-group">
-										<input type="hidden" name="types[]" value="seller_app_link">
-										<input type="text" class="form-control" placeholder="http://" name="seller_app_link" value="{{ get_setting('seller_app_link')}}">
-									</div>
-								</div>
-							@endif
-							<!-- Delivery Boy App Link -->
-							@if (addon_is_activated('delivery_boy'))
-								<div class="form-group">
-									<label>{{ translate('Delivery Boy App Link') }}</label>
-									<div class="input-group form-group">
-										<input type="hidden" name="types[]" value="delivery_boy_app_link">
-										<input type="text" class="form-control" placeholder="http://" name="delivery_boy_app_link" value="{{ get_setting('delivery_boy_app_link')}}">
-									</div>
-								</div>
-							@endif
-						</div>
-					</div>
-				@endif
 
 				<!-- Payment Methods Widget -->
                 <div class="card shadow-none bg-light">

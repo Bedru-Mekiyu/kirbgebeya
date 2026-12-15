@@ -183,22 +183,6 @@
                     </ul>
                 @endif
 
-                <!-- Apps link -->
-                @if((get_setting('play_store_link') != null) || (get_setting('app_store_link') != null))
-                    <h5 class="fs-14 fw-700 text-secondary text-uppercase mt-3">{{ translate('Mobile Apps') }}</h5>
-                    <div class="d-flex mt-3">
-                        <div class="">
-                            <a href="{{ get_setting('play_store_link') }}" target="_blank" class="mr-2 mb-2 overflow-hidden hov-scale-img">
-                                <img class="lazyload has-transition" src="{{ static_asset('assets/img/placeholder-rect.jpg') }}" data-src="{{ static_asset('assets/img/play.png') }}" alt="{{ config('app.name') }}" height="44">
-                            </a>
-                        </div>
-                        <div class="">
-                            <a href="{{ get_setting('app_store_link') }}" target="_blank" class="overflow-hidden hov-scale-img">
-                                <img class="lazyload has-transition" src="{{ static_asset('assets/img/placeholder-rect.jpg') }}" data-src="{{ static_asset('assets/img/app.png') }}" alt="{{ config('app.name') }}" height="44">
-                            </a>
-                        </div>
-                    </div>
-                @endif
 
             </div>
         </div>
@@ -316,7 +300,7 @@
             <div class="col-lg-3 col-md-4 col-sm-6">
                 <div class="text-center text-sm-left mt-4">
                     <!-- Seller -->
-                    @if (get_setting('vendor_system_activation') == 1 && (auth()->guest() || get_setting('seller_app_link')))
+                    @if (get_setting('vendor_system_activation') == 1 && auth()->guest())
                         <h4 class="fs-14 text-secondary text-uppercase fw-700 mb-3">{{ translate('Seller Zone') }}</h4>
                         <ul class="list-unstyled">
                             @guest
@@ -326,13 +310,6 @@
                                     </a>
                                 </li>
                             @endguest
-                            @if(get_setting('seller_app_link'))
-                                <li class="mb-2">
-                                    <a class="fs-13 text-soft-light animate-underline-white" target="_blank" href="{{ get_setting('seller_app_link')}}">
-                                        {{ translate('Download Seller App') }}
-                                    </a>
-                                </li>
-                            @endif
                         </ul>
                     @endif
 
@@ -348,13 +325,6 @@
                                 </li>
                             @endguest
                             
-                            @if(get_setting('delivery_boy_app_link'))
-                                <li class="mb-2">
-                                    <a class="fs-13 text-soft-light animate-underline-white" target="_blank" href="{{ get_setting('delivery_boy_app_link')}}">
-                                        {{ translate('Download Delivery Boy App') }}
-                                    </a>
-                                </li>
-                            @endif
                         </ul>
                     @endif
                 </div>
@@ -475,7 +445,7 @@
         </div>
 
         <!-- Seller -->
-        @if (get_setting('vendor_system_activation') == 1 && (auth()->guest() || get_setting('seller_app_link')))
+        @if (get_setting('vendor_system_activation') == 1 && auth()->guest())
         <div class="aiz-accordion-wrap bg-black">
             <div class="aiz-accordion-heading container bg-black">
                 <button class="aiz-accordion fs-14 text-white bg-transparent">{{ translate('Seller Zone') }}</button>
@@ -490,13 +460,6 @@
                                 </a>
                             </li>
                         @endguest
-                        @if(get_setting('seller_app_link'))
-                            <li class="mb-2 pb-2">
-                                <a class="fs-13 text-soft-light text-sm-secondary animate-underline-white" target="_blank" href="{{ get_setting('seller_app_link')}}">
-                                    {{ translate('Download Seller App') }}
-                                </a>
-                            </li>
-                        @endif
                     </ul>
                 </div>
             </div>
@@ -519,13 +482,6 @@
                                 </a>
                             </li>
                         @endguest
-                        @if(get_setting('delivery_boy_app_link'))
-                            <li class="mb-2 pb-2">
-                                <a class="fs-13 text-soft-light text-sm-secondary animate-underline-white" target="_blank" href="{{ get_setting('delivery_boy_app_link')}}">
-                                    {{ translate('Download Delivery Boy App') }}
-                                </a>
-                            </li>
-                        @endif
                     </ul>
                 </div>
             </div>

@@ -52,7 +52,7 @@ class LanguageController extends Controller
         $language = new Language;
         $language->name = $request->name;
         $language->code = $request->code;
-        $language->app_lang_code = $request->app_lang_code;
+        $language->app_lang_code = $request->app_lang_code ?? $request->code;
         $language->save();   
 
         Cache::forget('app.languages');
@@ -102,7 +102,7 @@ class LanguageController extends Controller
         
         $language->name = $request->name;
         $language->code = $request->code;
-        $language->app_lang_code = $request->app_lang_code; 
+        $language->app_lang_code = $request->app_lang_code ?? $request->code; 
         $language->save();
         
         Cache::forget('app.languages');
