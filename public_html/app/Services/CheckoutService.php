@@ -17,6 +17,20 @@ class CheckoutService
         return date('Ymd-His') . '-' . strtoupper(bin2hex(random_bytes(4)));
     }
 
+    /** Last check of a cart line: whatever wrote it, it must not lower the total of an order. */
+    public function canBeOrdered($cartItem): bool
+    {
+        return (int) $cartItem['quantity'] >= 1 && (float) $cartItem['shipping_cost'] >= 0 && (float) $cartItem['discount'] >= 0
+            && cart_product_price($cartItem, $cartItem->product, false, false) >= 0
+            && cart_product_tax($cartItem, $cartItem->product, false) >= 0;
+    }
+
+    /** An order never costs less than nothing; the shop would owe the buyer money. */
+    public function payableTotal($total): float
+    {
+        return max(0.0, (float) $total);
+    }
+
     /**
      * Atomically verify and decrement stock for a product variant inside an active transaction.
      */

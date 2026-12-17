@@ -160,7 +160,7 @@ class OrderController extends Controller
 
                 foreach ($carts as $cartItem) {
                     $product = $cartItem->product;
-                    if (!$product) {
+                    if (!$product || !$checkoutService->canBeOrdered($cartItem)) {
                         throw new \DomainException('INSUFFICIENT_STOCK:');
                     }
                     $seller_products[$product->user_id][] = $cartItem;
@@ -315,6 +315,7 @@ class OrderController extends Controller
                         }
                     }
 
+                    $order->grand_total = $checkoutService->payableTotal($order->grand_total);
                     $combined_order->grand_total += $order->grand_total;
                     $order->save();
                 }
@@ -444,11 +445,8 @@ class OrderController extends Controller
         $order->delivery_status = $request->status;
         $order->save();
 
-        if ($request->status == 'cancelled' && $order->payment_type == 'wallet') {
-            User::where('id', $order->user_id)->increment('balance', (float) $order->grand_total);
-        }
-
         if ($request->status == 'cancelled') {
+            $order->refundWalletPayment();
             (new CommissionController)->reverseCommission($order);
         }
 

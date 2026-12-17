@@ -121,6 +121,7 @@ class RefundRequestController extends Controller
      */
     public function refund_time_update(Request $request)
     {
+        \App\Utility\SettingPermissions::authorize([$request->type]);
         $business_settings = BusinessSetting::where('type', $request->type)->first();
         if ($business_settings != null) {
             $business_settings->value = $request->value;
@@ -145,6 +146,7 @@ class RefundRequestController extends Controller
      */
     public function refund_sticker_update(Request $request)
     {
+        \App\Utility\SettingPermissions::authorize([$request->type]);
         $business_settings = BusinessSetting::where('type', $request->type)->first();
         if ($business_settings != null) {
             $business_settings->value = $request->logo;

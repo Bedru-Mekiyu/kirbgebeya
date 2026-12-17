@@ -51,7 +51,11 @@ class RoleController extends Controller
      */
     public function store(Request $request)
     {
-        // dd($request->permissions);
+        if (auth()->user()->user_type !== 'admin') {
+            foreach ((array) $request->permissions as $permission) {
+                abort_unless(is_string($permission) && auth()->user()->can($permission), 403);
+            }
+        }
         $role = Role::create(['name' => $request->name]);
         $role->givePermissionTo($request->permissions);
 

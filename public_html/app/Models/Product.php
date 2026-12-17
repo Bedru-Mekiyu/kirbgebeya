@@ -38,7 +38,10 @@ class Product extends Model
     {
         $lang = $lang == false ? App::getLocale() : $lang;
         $product_translations = $this->product_translations->where('lang', $lang)->first();
-        return $product_translations != null ? $product_translations->$field : $this->$field;
+        $text = $product_translations != null ? $product_translations->$field : $this->$field;
+
+        // sellers and customers write it, and pages and the app show it as HTML
+        return $field === 'description' ? \App\Utility\RichText::clean($text) : $text;
     }
 
     public function product_translations()

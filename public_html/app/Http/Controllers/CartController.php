@@ -94,11 +94,11 @@ class CartController extends Controller
             );
         }
 
-        if ($quantity < $product->min_qty) {
+        if ((int) $quantity < max(1, (int) $product->min_qty)) {
             return array(
                 'status' => 0,
                 'cart_count' => count($carts),
-                'modal_view' => view('frontend.'.get_setting('homepage_select').'.partials.minQtyNotSatisfied', ['min_qty' => $product->min_qty])->render(),
+                'modal_view' => view('frontend.'.get_setting('homepage_select').'.partials.minQtyNotSatisfied', ['min_qty' => max(1, (int) $product->min_qty)])->render(),
                 'nav_cart_view' => view('frontend.'.get_setting('homepage_select').'.partials.cart')->render(),
             );
         }
@@ -236,8 +236,8 @@ class CartController extends Controller
                 }
 
                 if ($quantity >= $request->quantity) {
-                    if ($request->quantity >= $product->min_qty) {
-                        $cartItem['quantity'] = $request->quantity;
+                    if ((int) $request->quantity >= max(1, (int) $product->min_qty)) {
+                        $cartItem['quantity'] = (int) $request->quantity;
                     }
                 }
 

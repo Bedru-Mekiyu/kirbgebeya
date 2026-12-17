@@ -131,6 +131,10 @@ return [
     'cipher' => 'AES-256-CBC',
 
     'system_key' => env('SYSTEM_KEY'),
+
+    // Addresses or ranges of the proxies in front of the site, separated by commas. Empty: any.
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
     'default_language' => env('DEFAULT_LANGUAGE', 'en'),
     'force_https' => env('FORCE_HTTPS', 'Off'),
     'demo_mode' => env('DEMO_MODE', 'Off'),

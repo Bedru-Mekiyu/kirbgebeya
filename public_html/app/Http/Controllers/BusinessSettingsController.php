@@ -124,6 +124,7 @@ class BusinessSettingsController extends Controller
      */
     public function payment_method_update(Request $request)
     {
+        \App\Utility\SettingPermissions::authorize($request->types);
         foreach ($request->types as $key => $type) {
             $this->overWriteEnvFile($type, $request[$type]);
         }
@@ -180,6 +181,7 @@ class BusinessSettingsController extends Controller
      */
     public function google_analytics_update(Request $request)
     {
+        \App\Utility\SettingPermissions::authorize($request->types);
         foreach ($request->types as $key => $type) {
             $this->overWriteEnvFile($type, $request[$type]);
         }
@@ -202,6 +204,7 @@ class BusinessSettingsController extends Controller
 
     public function google_recaptcha_update(Request $request)
     {
+        \App\Utility\SettingPermissions::authorize($request->types);
         foreach ($request->types as $key => $type) {
             $this->overWriteEnvFile($type, $request[$type]);
         }
@@ -224,6 +227,7 @@ class BusinessSettingsController extends Controller
 
     public function google_map_update(Request $request)
     {
+        \App\Utility\SettingPermissions::authorize($request->types);
         foreach ($request->types as $key => $type) {
             $this->overWriteEnvFile($type, $request[$type]);
         }
@@ -246,6 +250,7 @@ class BusinessSettingsController extends Controller
 
     public function google_firebase_update(Request $request)
     {
+        \App\Utility\SettingPermissions::authorize($request->types);
         foreach ($request->types as $key => $type) {
             $this->overWriteEnvFile($type, $request[$type]);
         }
@@ -274,6 +279,7 @@ class BusinessSettingsController extends Controller
      */
     public function facebook_chat_update(Request $request)
     {
+        \App\Utility\SettingPermissions::authorize($request->types);
         foreach ($request->types as $key => $type) {
             $this->overWriteEnvFile($type, $request[$type]);
         }
@@ -296,6 +302,7 @@ class BusinessSettingsController extends Controller
 
     public function facebook_comment_update(Request $request)
     {
+        \App\Utility\SettingPermissions::authorize($request->types);
         foreach ($request->types as $key => $type) {
             $this->overWriteEnvFile($type, $request[$type]);
         }
@@ -321,6 +328,7 @@ class BusinessSettingsController extends Controller
 
     public function facebook_pixel_update(Request $request)
     {
+        \App\Utility\SettingPermissions::authorize($request->types);
         foreach ($request->types as $key => $type) {
             $this->overWriteEnvFile($type, $request[$type]);
         }
@@ -348,6 +356,7 @@ class BusinessSettingsController extends Controller
      */
     public function env_key_update(Request $request)
     {
+        \App\Utility\SettingPermissions::authorize($request->types);
         if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
             abort(403, 'Unauthorized action.');
         }
@@ -418,6 +427,7 @@ class BusinessSettingsController extends Controller
 
     public function update(Request $request)
     {
+        \App\Utility\SettingPermissions::authorize($request->types);
         if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
             abort(403, 'Unauthorized action.');
         }
@@ -473,6 +483,7 @@ class BusinessSettingsController extends Controller
 
     public function updateActivationSettings(Request $request)
     {
+        \App\Utility\SettingPermissions::authorize([$request->type]);
         if (!in_array(auth()->user()->user_type, ['admin', 'staff'])) {
             abort(403, 'Unauthorized action.');
         }
@@ -534,6 +545,7 @@ class BusinessSettingsController extends Controller
 
     public function vendor_commission_update(Request $request)
     {
+        \App\Utility\SettingPermissions::authorize($request->types);
         foreach ($request->types as $key => $type) {
             $business_settings = BusinessSetting::where('type', $type)->first();
             if ($business_settings != null) {
@@ -560,6 +572,7 @@ class BusinessSettingsController extends Controller
 
     public function shipping_configuration_update(Request $request)
     {
+        \App\Utility\SettingPermissions::authorize([$request->type]);
         $business_settings = BusinessSetting::where('type', $request->type)->first();
         $business_settings->value = $request[$request->type];
         $business_settings->save();

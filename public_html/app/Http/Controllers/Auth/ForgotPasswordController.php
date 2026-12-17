@@ -8,6 +8,7 @@ use Illuminate\Foundation\Auth\SendsPasswordResetEmails;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Auth\Events\PasswordReset;
 use App\Models\User;
+use App\Services\PasswordResetCode;
 use App\Mail\SecondEmailVerifyMailManager;
 use App\Utility\SmsUtility;
 use Mail;
@@ -50,8 +51,10 @@ class ForgotPasswordController extends Controller
         if (filter_var($request->email, FILTER_VALIDATE_EMAIL)) {
             $user = User::where('email', $request->email)->first();
             if ($user != null) {
-                $user->verification_code = rand(100000,999999);
-                $user->save();
+                if (PasswordResetCode::issue($user) === null) {
+                    flash(translate('Too many codes were requested for this account. Please try again in an hour.'))->error();
+                    return back();
+                }
 
                 $array['view'] = 'emails.verification';
                 $array['from'] = config('mail.from.address');
@@ -74,8 +77,10 @@ class ForgotPasswordController extends Controller
             }
             $user = User::where('phone', $phone)->first();
             if ($user != null) {
-                $user->verification_code = rand(100000,999999);
-                $user->save();
+                if (PasswordResetCode::issue($user) === null) {
+                    flash(translate('Too many codes were requested for this account. Please try again in an hour.'))->error();
+                    return back();
+                }
                 SmsUtility::password_reset($user);
                 return view('otp_systems.frontend.auth.'.get_setting('authentication_layout_select').'.reset_with_phone');
             }

@@ -64,7 +64,7 @@ class AuthController extends Controller
             $user->phone = $request->email_or_phone;
         }
         $user->password = bcrypt($request->password);
-        $user->verification_code = rand(100000, 999999);
+        $user->verification_code = random_int(100000, 999999);
         $user->save();
 
 
@@ -96,7 +96,7 @@ class AuthController extends Controller
     public function resendCode()
     {
         $user = auth()->user();
-        $user->verification_code = rand(100000, 999999);
+        $user->verification_code = random_int(100000, 999999);
         $user->save();
 
         if ($user->email) {

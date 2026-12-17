@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Auth\Events\PasswordReset;
 use Auth;
 use App\Models\User;
+use App\Services\PasswordResetCode;
 use App\Utility\SmsUtility;
 use Hash;
 
@@ -61,7 +62,7 @@ class OTPVerificationController extends Controller
             return redirect()->route('user.login');
         }
         $user = Auth::user();
-        $user->verification_code = rand(100000,999999);
+        $user->verification_code = random_int(100000, 999999);
         $user->save();
         SmsUtility::phone_number_verification($user);
 
@@ -87,35 +88,32 @@ class OTPVerificationController extends Controller
             return view('otp_systems.frontend.auth.'.get_setting('authentication_layout_select').'.reset_with_phone');
         }
 
-        $user = User::where('phone', $phone)
-            ->whereNotNull('verification_code')
-            ->where('verification_code', '!=', '')
-            ->where('verification_code', $code)
-            ->first();
+        // before the code, because every look at the code counts as a try
+        if (strlen($password) < 6) {
+            flash("Password must be at least 6 characters")->warning();
+            return view('otp_systems.frontend.auth.'.get_setting('authentication_layout_select').'.reset_with_phone');
+        }
+        if ($password !== (string) $request->password_confirmation) {
+            flash("Password and confirm password didn't match")->warning();
+            return view('otp_systems.frontend.auth.'.get_setting('authentication_layout_select').'.reset_with_phone');
+        }
 
-        if ($user != null && hash_equals((string) $user->verification_code, $code)) {
-            if (strlen($password) < 6) {
-                flash("Password must be at least 6 characters")->warning();
-                return view('otp_systems.frontend.auth.'.get_setting('authentication_layout_select').'.reset_with_phone');
-            }
-            if ($password === (string) $request->password_confirmation) {
-                $user->password = Hash::make($password);
-                $user->verification_code = null;
-                $user->email_verified_at = date('Y-m-d H:i:s');
-                $user->save();
-                event(new PasswordReset($user));
-                auth()->login($user, true);
+        $user = User::where('phone', $phone)->first();
 
-                if (auth()->user()->user_type == 'admin' || auth()->user()->user_type == 'staff') {
-                    flash("Password has been reset successfully")->success();
-                    return redirect()->route('admin.dashboard');
-                }
+        if ($user != null && PasswordResetCode::accept($user, $code)) {
+            $user->password = Hash::make($password);
+            $user->verification_code = null;
+            $user->email_verified_at = date('Y-m-d H:i:s');
+            $user->save();
+            event(new PasswordReset($user));
+            auth()->login($user, true);
+
+            if (auth()->user()->user_type == 'admin' || auth()->user()->user_type == 'staff') {
                 flash("Password has been reset successfully")->success();
-                return redirect()->route('home');
-            } else {
-                flash("Password and confirm password didn't match")->warning();
-                return view('otp_systems.frontend.auth.'.get_setting('authentication_layout_select').'.reset_with_phone');
+                return redirect()->route('admin.dashboard');
             }
+            flash("Password has been reset successfully")->success();
+            return redirect()->route('home');
         } else {
             flash("Verification code mismatch")->error();
             return view('otp_systems.frontend.auth.'.get_setting('authentication_layout_select').'.reset_with_phone');

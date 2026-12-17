@@ -28,6 +28,17 @@ class Order extends Model
         });
     }
 
+    /**
+     * Gives the money of a cancelled wallet order back, if it was ever taken. Call it only after
+     * claimDeliveryStatus() returned true, so that it runs once.
+     */
+    public function refundWalletPayment(): void
+    {
+        if ($this->payment_type === 'wallet' && $this->payment_status === 'paid') {
+            User::where('id', $this->user_id)->increment('balance', (float) $this->grand_total);
+        }
+    }
+
     public const DELIVERY_STATUSES = ['pending', 'confirmed', 'picked_up', 'on_the_way', 'delivered', 'cancelled'];
 
     /**

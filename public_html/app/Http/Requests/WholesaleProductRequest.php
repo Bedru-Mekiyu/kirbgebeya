@@ -67,12 +67,15 @@ class WholesaleProductRequest extends FormRequest
         $rules['category_ids']        = 'required';
         $rules['category_id']         = ['required', Rule::in($this->category_ids)];
         $rules['unit']                = 'required';
-        $rules['min_qty']             = 'required|numeric';
+        $rules['min_qty']             = 'required|integer|min:1';
         $rules['unit_price']          = 'required|numeric|gt:0';
-        $rules['wholesale_min_qty.*'] = 'required';
-        $rules['wholesale_max_qty.*'] = 'required';
-        $rules['wholesale_price.*']   = 'required';
-        $rules['current_stock']       = 'required|numeric';
+        $rules['wholesale_min_qty.*'] = 'required|integer|min:1';
+        $rules['wholesale_max_qty.*'] = 'required|integer|min:1';
+        $rules['wholesale_price.*']   = 'required|numeric|gt:0';
+        $rules['current_stock']       = 'required|numeric|min:0';
+        $rules['flat_shipping_cost']  = 'nullable|numeric|min:0';
+        $rules['discount']            = 'nullable|numeric|min:0';
+        $rules['tax.*']               = 'nullable|numeric|min:0';
 
         return $rules;
     }
@@ -91,7 +94,11 @@ class WholesaleProductRequest extends FormRequest
             'category_id.in'               => 'Main Category must be within selected categories',
             'unit.required'                => 'Unit field is required',
             'min_qty.required'             => 'Minimum purchase quantity is required',
-            'min_qty.numeric'              => 'Minimum purchase must be numeric',
+            'min_qty.integer'              => 'Minimum purchase must be a whole number',
+            'min_qty.min'                  => 'Minimum purchase must be at least 1',
+            'current_stock.min'            => 'Current stock cannot be below 0',
+            'flat_shipping_cost.min'       => 'Shipping cost cannot be below 0',
+            'wholesale_price.*.gt'         => 'Product price must be greater than 0',
             'unit_price.required'          => 'Unit price is required',
             'unit_price.numeric'           => 'Unit price must be numeric',
             'current_stock.required'       => 'Current stock is required',

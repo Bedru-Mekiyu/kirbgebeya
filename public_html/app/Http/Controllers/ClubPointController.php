@@ -93,6 +93,7 @@ class ClubPointController extends Controller
 
     public function convert_rate_store(Request $request)
     {
+        \App\Utility\SettingPermissions::authorize([$request->type]);
         $club_point_convert_rate = BusinessSetting::where('type', $request->type)->first();
         if ($club_point_convert_rate != null) {
             $club_point_convert_rate->value = $request->value;

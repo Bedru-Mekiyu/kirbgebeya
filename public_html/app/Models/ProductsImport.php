@@ -102,6 +102,13 @@ class ProductsImport implements ToCollection, WithHeadingRow, WithValidation, To
             'unit_price' => function ($attribute, $value, $onFailure) {
                 if (!is_numeric($value)) {
                     $onFailure('Unit price is not numeric');
+                } elseif ($value <= 0) {
+                    $onFailure('Unit price must be greater than 0');
+                }
+            },
+            'current_stock' => function ($attribute, $value, $onFailure) {
+                if (is_numeric($value) && $value < 0) {
+                    $onFailure('Current stock cannot be below 0');
                 }
             }
         ];

@@ -118,6 +118,7 @@ class PaytmController extends Controller
      */
     public function update_credentials(Request $request)
     {
+        \App\Utility\SettingPermissions::authorize($request->types);
         foreach ($request->types as $key => $type) {
                 $this->overWriteEnvFile($type, $request[$type]);
         }

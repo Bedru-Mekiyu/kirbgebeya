@@ -6,6 +6,7 @@ use App\Notifications\AppEmailVerificationNotification;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\PasswordReset;
+use App\Services\PasswordResetCode;
 use App\Notifications\PasswordResetRequest;
 use Illuminate\Support\Str;
 use App\Http\Controllers\OTPVerificationController;
@@ -31,8 +32,9 @@ class PasswordResetController extends Controller
         }
 
         if ($user) {
-            $user->verification_code = rand(100000, 999999);
-            $user->save();
+            if (PasswordResetCode::issue($user) === null) {
+                return $this->failed(translate('Too many codes were requested for this account. Please try again in an hour.'));
+            }
             if ($request->send_code_by == 'phone') {
 
                 $otpController = new OTPVerificationController();
@@ -65,15 +67,9 @@ class PasswordResetController extends Controller
             ], 422);
         }
 
-        $user = User::whereNotNull('verification_code')
-            ->where('verification_code', '!=', '')
-            ->where('verification_code', $code)
-            ->where(function ($q) use ($identifier) {
-                $q->where('email', $identifier)->orWhere('phone', $identifier);
-            })
-            ->first();
+        $user = User::where('email', $identifier)->orWhere('phone', $identifier)->first();
 
-        if ($user != null && hash_equals((string) $user->verification_code, $code)) {
+        if ($user != null && PasswordResetCode::accept($user, $code)) {
             $user->verification_code = null;
             $user->password = Hash::make($password);
             $user->save();
@@ -106,8 +102,9 @@ class PasswordResetController extends Controller
             ], 404);
         }
 
-        $user->verification_code = rand(100000, 999999);
-        $user->save();
+        if (PasswordResetCode::issue($user) === null) {
+            return $this->failed(translate('Too many codes were requested for this account. Please try again in an hour.'));
+        }
 
         if ($request->verify_by == 'email') {
             $user->notify(new AppEmailVerificationNotification());

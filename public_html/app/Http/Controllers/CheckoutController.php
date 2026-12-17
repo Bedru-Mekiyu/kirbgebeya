@@ -466,9 +466,7 @@ class CheckoutController extends Controller
                         if ($coupon->type == 'cart_base' && $sum >= $coupon_details->min_buy) {
                             if ($coupon->discount_type == 'percent') {
                                 $coupon_discount = ($sum * $coupon->discount) / 100;
-                                if ($coupon_discount > $coupon_details->max_discount) {
-                                    $coupon_discount = $coupon_details->max_discount;
-                                }
+                                $coupon_discount = min($coupon_discount, (float) $coupon_details->max_discount, $sum);
                             } elseif ($coupon->discount_type == 'amount') {
                                 $coupon_discount = min((float) $coupon->discount, $sum);
                             }

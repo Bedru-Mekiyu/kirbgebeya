@@ -82,6 +82,7 @@ class CheckoutController
                 } elseif ($coupon->discount_type == 'amount') {
                     $coupon_discount = $coupon->discount;
                 }
+                $coupon_discount = min((float) $coupon_discount, $sum);
             }
         } elseif ($coupon->type == 'product_base') {
             
@@ -92,10 +93,11 @@ class CheckoutController
                 }
                 foreach ($coupon_details as $key => $coupon_detail) {
                     if ($coupon_detail->product_id == $cartItem['product_id']) {
+                        $itemTotal = cart_product_price($cartItem, $product, false, false) * $cartItem['quantity'];
                         if ($coupon->discount_type == 'percent') {
-                            $coupon_discount += cart_product_price($cartItem, $product, false, false) * $coupon->discount / 100;
+                            $coupon_discount += min($itemTotal * $coupon->discount / 100, $itemTotal);
                         } elseif ($coupon->discount_type == 'amount') {
-                            $coupon_discount += $coupon->discount;
+                            $coupon_discount += min($coupon->discount * $cartItem['quantity'], $itemTotal);
                         }
                     }
                 }

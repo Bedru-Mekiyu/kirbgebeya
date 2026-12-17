@@ -14,6 +14,12 @@ class TrustProxies extends Middleware
      */
     protected $proxies = '*';
 
+    /** TRUSTED_PROXIES in .env names the real proxies, so that a visitor cannot invent an address. */
+    protected function proxies()
+    {
+        return config('app.trusted_proxies') ?: $this->proxies;
+    }
+
     /**
      * The headers that should be used to detect proxies.
      *

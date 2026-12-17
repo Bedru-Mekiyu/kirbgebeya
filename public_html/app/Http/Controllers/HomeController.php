@@ -10,6 +10,7 @@ use Cookie;
 use App\Models\Page;
 use App\Models\Shop;
 use App\Models\User;
+use App\Services\PasswordResetCode;
 use App\Models\Brand;
 use App\Models\Order;
 use App\Models\Coupon;
@@ -908,35 +909,32 @@ class HomeController extends Controller
             return view('auth.' . get_setting('authentication_layout_select') . '.reset_password');
         }
 
-        $user = User::where('email', $email)
-            ->whereNotNull('verification_code')
-            ->where('verification_code', '!=', '')
-            ->where('verification_code', $code)
-            ->first();
+        // before the code, because every look at the code counts as a try
+        if (strlen($password) < 6) {
+            flash(translate("Password must be at least 6 characters"))->warning();
+            return view('auth.' . get_setting('authentication_layout_select') . '.reset_password');
+        }
+        if ($password !== (string) $request->password_confirmation) {
+            flash(translate("Password and confirm password didn't match"))->warning();
+            return view('auth.' . get_setting('authentication_layout_select') . '.reset_password');
+        }
 
-        if ($user != null && hash_equals((string) $user->verification_code, $code)) {
-            if (strlen($password) < 6) {
-                flash(translate("Password must be at least 6 characters"))->warning();
-                return view('auth.' . get_setting('authentication_layout_select') . '.reset_password');
+        $user = User::where('email', $email)->first();
+
+        if ($user != null && PasswordResetCode::accept($user, $code)) {
+            $user->password = Hash::make($password);
+            $user->verification_code = null;
+            $user->email_verified_at = date('Y-m-d H:i:s');
+            $user->save();
+            event(new PasswordReset($user));
+            auth()->login($user, true);
+
+            flash(translate('Password updated successfully'))->success();
+
+            if (auth()->user()->user_type == 'admin' || auth()->user()->user_type == 'staff') {
+                return redirect()->route('admin.dashboard');
             }
-            if ($password === (string) $request->password_confirmation) {
-                $user->password = Hash::make($password);
-                $user->verification_code = null;
-                $user->email_verified_at = date('Y-m-d H:i:s');
-                $user->save();
-                event(new PasswordReset($user));
-                auth()->login($user, true);
-
-                flash(translate('Password updated successfully'))->success();
-
-                if (auth()->user()->user_type == 'admin' || auth()->user()->user_type == 'staff') {
-                    return redirect()->route('admin.dashboard');
-                }
-                return redirect()->route('home');
-            } else {
-                flash(translate("Password and confirm password didn't match"))->warning();
-                return view('auth.' . get_setting('authentication_layout_select') . '.reset_password');
-            }
+            return redirect()->route('home');
         } else {
             flash(translate("Verification code mismatch"))->error();
             return view('auth.' . get_setting('authentication_layout_select') . '.reset_password');

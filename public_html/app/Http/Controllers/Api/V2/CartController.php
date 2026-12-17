@@ -190,11 +190,11 @@ class CartController extends Controller
             return response()->json(['result' => false, 'temp_user_id' => $temp_user_id, 'message' => $refusal], 200);
         }
 
-        if ($product->min_qty > $request->quantity) {
+        if (!$this->isWholeNumberFrom($product, $request->quantity)) {
             return response()->json([
                 'result' => false,
                 'temp_user_id' => $temp_user_id,
-                'message' => translate("Minimum") . " {$product->min_qty} " . translate("item(s) should be ordered")
+                'message' => translate("Minimum") . " " . max(1, (int) $product->min_qty) . " " . translate("item(s) should be ordered")
             ], 200);
         }
 
@@ -267,6 +267,13 @@ class CartController extends Controller
             'message' => translate('Product added to cart successfully')
         ]);
     }
+
+    /** A whole number, at least one, and not below what the product asks for. */
+    private function isWholeNumberFrom(Product $product, $quantity): bool
+    {
+        return filter_var($quantity, FILTER_VALIDATE_INT, ['options' => ['min_range' => max(1, (int) $product->min_qty)]]) !== false;
+    }
+
     public function changeQuantity(Request $request)
     {
         $actor = $this->resolveCartActor($request);
@@ -283,6 +290,9 @@ class CartController extends Controller
             $product = $cart->product;
             if ($product->auction_product == 1) {
                 return response()->json(['result' => false, 'message' => translate('Maximum available quantity reached')], 200);
+            }
+            if (!$this->isWholeNumberFrom($product, $request->quantity)) {
+                return response()->json(['result' => false, 'message' => translate("Minimum") . " " . max(1, (int) $product->min_qty) . " " . translate("item(s) should be ordered")], 200);
             }
             $stockQty = optional($product->stocks->where('variant', $cart->variation)->first())->qty ?? 0;
             if ($stockQty >= $request->quantity) {
@@ -331,8 +341,8 @@ class CartController extends Controller
                     return response()->json(['result' => false, 'message' => translate('An auction item can only be bought once.')], 200);
                 }
 
-                if ($product->min_qty > $requestedQty) {
-                    return response()->json(['result' => false, 'message' => translate("Minimum") . " {$product->min_qty} " . translate("item(s) should be ordered for") . " {$product->name}"], 200);
+                if (!$this->isWholeNumberFrom($product, $requestedQty)) {
+                    return response()->json(['result' => false, 'message' => translate("Minimum") . " " . max(1, (int) $product->min_qty) . " " . translate("item(s) should be ordered for") . " {$product->name}"], 200);
                 }
 
                 $stock = optional($product->stocks->where('variant', $cart_item->variation)->first())->qty ?? 0;

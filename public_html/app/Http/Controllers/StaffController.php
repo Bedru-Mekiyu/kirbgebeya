@@ -48,6 +48,7 @@ class StaffController extends Controller
      */
     public function store(Request $request)
     {
+        $role = $this->roleToGive($request->role_id);
         if(User::where('email', $request->email)->first() == null){
             $user = new User;
             $user->name = $request->name;
@@ -59,7 +60,7 @@ class StaffController extends Controller
                 $staff = new Staff;
                 $staff->user_id = $user->id;
                 $staff->role_id = $request->role_id;
-                $user->assignRole(Role::findOrFail($request->role_id)->name);
+                $user->assignRole($role->name);
                 if($staff->save()){
                     flash(translate('Staff has been inserted successfully'))->success();
                     return redirect()->route('staffs.index');
@@ -69,6 +70,20 @@ class StaffController extends Controller
 
         flash(translate('Email already used'))->error();
         return back();
+    }
+
+    /** Nobody hands out Super Admin here, and staff only give a role whose rights they all have themselves. */
+    private function roleToGive($id): Role
+    {
+        $role = Role::findOrFail($id);
+        abort_if((int) $role->id === 1 || $role->name === 'Super Admin', 403);
+        if (auth()->user()->user_type !== 'admin') {
+            foreach (\Spatie\Permission\Models\Role::findOrFail($role->id)->permissions as $permission) {
+                abort_unless(auth()->user()->can($permission->name), 403);
+            }
+        }
+
+        return $role;
     }
 
     /**
@@ -107,6 +122,7 @@ class StaffController extends Controller
         if (auth()->user()->user_type !== 'admin') {
             abort(403, 'Unauthorized action.');
         }
+        $role = $this->roleToGive($request->role_id);
         $staff = Staff::findOrFail($id);
         $user = $staff->user;
         $user->name = $request->name;
@@ -118,7 +134,7 @@ class StaffController extends Controller
         if($user->save()){
             $staff->role_id = $request->role_id;
             if($staff->save()){
-                $user->syncRoles(Role::findOrFail($request->role_id)->name);
+                $user->syncRoles($role->name);
                 flash(translate('Staff has been updated successfully'))->success();
                 return redirect()->route('staffs.index');
             }

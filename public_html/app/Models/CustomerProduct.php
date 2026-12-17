@@ -25,7 +25,10 @@ class CustomerProduct extends Model
     {
         $lang = $lang == false ? App::getLocale() : $lang;
         $customer_product_translations = $this->customer_product_translations->where('lang', $lang)->first();
-        return $customer_product_translations != null ? $customer_product_translations->$field : $this->$field;
+        $text = $customer_product_translations != null ? $customer_product_translations->$field : $this->$field;
+
+        // sellers and customers write it, and pages and the app show it as HTML
+        return $field === 'description' ? \App\Utility\RichText::clean($text) : $text;
     }
 
     public function scopeIsActiveAndApproval($query)

@@ -42,12 +42,11 @@ class AuthVerificationSecurityTest extends TestCase
     public function test_email_password_reset_succeeds_once_with_valid_code_and_clears_code()
     {
         $customer = User::where('email', 'customer@example.com')->firstOrFail();
-        $customer->verification_code = '654321';
-        $customer->save();
+        $code = \App\Services\PasswordResetCode::issue($customer);
 
         $response = $this->post(route('password.update'), [
             'email' => 'customer@example.com',
-            'code' => '654321',
+            'code' => $code,
             'password' => 'newpass123',
             'password_confirmation' => 'newpass123',
         ]);
@@ -63,7 +62,7 @@ class AuthVerificationSecurityTest extends TestCase
         auth()->logout();
         $replay = $this->post(route('password.update'), [
             'email' => 'customer@example.com',
-            'code' => '654321',
+            'code' => $code,
             'password' => 'otherpass123',
             'password_confirmation' => 'otherpass123',
         ]);
@@ -153,6 +152,7 @@ class AuthVerificationSecurityTest extends TestCase
 
         $customer = User::where('email', 'customer@example.com')->firstOrFail();
         $customer->verification_code = 'valid-verify-token-999';
+        $customer->email_verified_at = null;
         $customer->save();
 
         $valid = $this->get('/verification-confirmation/valid-verify-token-999');

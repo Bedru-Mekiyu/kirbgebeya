@@ -83,7 +83,8 @@ class VerificationController extends Controller
 
     public function verification_confirmation($code){
         $code = trim((string) $code);
-        $user = $code !== ''
+        // only the long code of the mailed link; six digits can be guessed
+        $user = strlen($code) > 20
             ? User::whereNotNull('verification_code')
                 ->where('verification_code', '!=', '')
                 ->whereNull('email_verified_at')

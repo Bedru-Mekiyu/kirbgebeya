@@ -25,6 +25,11 @@ class OrderController extends Controller
     {
         $authUserId = (int) auth()->user()->id;
 
+        // Only WalletController takes the money, and it passes $set_paid.
+        if ($request->payment_type == 'wallet' && !$set_paid) {
+            return $this->failed(translate('Please pay with your wallet from the payment page.'));
+        }
+
         if (get_setting('minimum_order_amount_check') == 1) {
             $cartItems = Cart::with(kirb_product_cart_relations('product.'))
                 ->where('user_id', $authUserId)
@@ -70,7 +75,7 @@ class OrderController extends Controller
                 $digitalItems = [];
                 foreach ($cartItems as $cartItem) {
                     $product = $cartItem->product;
-                    if (!$product) {
+                    if (!$product || !$checkoutService->canBeOrdered($cartItem)) {
                         throw new \DomainException('INSUFFICIENT_STOCK:');
                     }
                     $seller_products[$product->user_id][] = $cartItem;
@@ -225,6 +230,7 @@ class OrderController extends Controller
                         }
                     }
 
+                    $order->grand_total = $checkoutService->payableTotal($order->grand_total);
                     $combined_order->grand_total += $order->grand_total;
 
                     if (strpos((string) $request->payment_type, "manual_payment_") !== false) {

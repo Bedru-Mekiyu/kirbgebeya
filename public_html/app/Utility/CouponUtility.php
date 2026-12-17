@@ -74,6 +74,9 @@ class CouponUtility
                         : $userCoupon->discount;
                 }
 
+                // never more than what the seller's part of the cart costs
+                $couponDiscount = min((float) $couponDiscount, max(0, $sum));
+
                 $perItemDiscount = $ownerCarts->count() > 0 ? ($couponDiscount / $ownerCarts->count()) : 0;
                 foreach ($ownerCarts as $cartItem) {
                     $cartItem->update(['discount' => $perItemDiscount, 'coupon_code' => $coupon->code, 'coupon_applied' => 1]);
@@ -94,6 +97,7 @@ class CouponUtility
                             }
                         }
                     }
+                    $itemDiscount = min($itemDiscount, cart_product_price($cartItem, $product, false, false) * $cartItem->quantity);
                     $cartItem->update([
                         'discount' => $itemDiscount,
                         'coupon_applied' => $itemDiscount > 0 ? 1 : 0,
