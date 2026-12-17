@@ -56,26 +56,22 @@ class PasswordResetController extends Controller
     {
         $code = trim((string) $request->verification_code);
         $password = (string) $request->password;
+        $identifier = trim((string) $request->email_or_phone);
 
-        if ($code === '' || strlen($password) < 6) {
+        if ($identifier === '' || $code === '' || strlen($password) < 6) {
             return response()->json([
                 'result' => false,
                 'message' => translate('Invalid verification code or password'),
             ], 422);
         }
 
-        $query = User::whereNotNull('verification_code')
+        $user = User::whereNotNull('verification_code')
             ->where('verification_code', '!=', '')
-            ->where('verification_code', $code);
-
-        if ($request->filled('email_or_phone')) {
-            $identifier = trim((string) $request->email_or_phone);
-            $query->where(function ($q) use ($identifier) {
+            ->where('verification_code', $code)
+            ->where(function ($q) use ($identifier) {
                 $q->where('email', $identifier)->orWhere('phone', $identifier);
-            });
-        }
-
-        $user = $query->first();
+            })
+            ->first();
 
         if ($user != null && hash_equals((string) $user->verification_code, $code)) {
             $user->verification_code = null;
