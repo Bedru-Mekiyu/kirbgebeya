@@ -71,6 +71,28 @@ class CheckoutController extends Controller
         }
         // Minimum order amount check end
         
+        if ($request->payment_option === 'wallet') {
+            if (get_setting('wallet_system') != 1) {
+                flash(translate('Wallet payment is currently disabled.'))->warning();
+                return redirect()->route('checkout.shipping_info');
+            }
+            $walletCarts = Cart::with(kirb_product_cart_relations('product.'))
+                ->where('user_id', $user->id)
+                ->get();
+            $walletTotal = 0;
+            foreach ($walletCarts as $cartItem) {
+                $product = $cartItem->product;
+                if ($product) {
+                    $walletTotal += (cart_product_price($cartItem, $product, false, false) + cart_product_tax($cartItem, $product, false)) * $cartItem['quantity'];
+                }
+                $walletTotal += (float) $cartItem['shipping_cost'] - (float) $cartItem['discount'];
+            }
+            if ((float) $user->balance < max(0, $walletTotal)) {
+                flash(translate('Insufficient wallet balance'))->warning();
+                return redirect()->route('cart');
+            }
+        }
+
         $storeResponse = (new OrderController)->store($request);
         if ($storeResponse instanceof \Illuminate\Http\RedirectResponse) {
             return $storeResponse;
@@ -242,6 +264,7 @@ class CheckoutController extends Controller
                 return redirect()->route('checkout.shipping_info');
             }
 
+            Address::where('id', $request->address_id)->where('user_id', $auth_user->id)->firstOrFail();
             Cart::where('user_id', $auth_user->id)->update(['address_id' => $request->address_id]);
             if (function_exists('forget_user_cart_cache')) {
                 forget_user_cart_cache($auth_user->id);
@@ -447,11 +470,12 @@ class CheckoutController extends Controller
                                     $coupon_discount = $coupon_details->max_discount;
                                 }
                             } elseif ($coupon->discount_type == 'amount') {
-                                $coupon_discount = $coupon->discount;
+                                $coupon_discount = min((float) $coupon->discount, $sum);
                             }
                         }
                         elseif ($coupon->type == 'welcome_base' && $sum >= $userCoupon->min_buy)  {
                             $coupon_discount  = $userCoupon->discount_type == 'percent' ?  (($sum * $userCoupon->discount) / 100) : $userCoupon->discount;
+                            $coupon_discount  = min((float) $coupon_discount, $sum);
                         }
                     }
                     elseif ($coupon->type == 'product_base') {
@@ -465,7 +489,8 @@ class CheckoutController extends Controller
                                     if ($coupon->discount_type == 'percent') {
                                         $coupon_discount += (cart_product_price($cartItem, $product, false, false) * $coupon->discount / 100) * $cartItem['quantity'];
                                     } elseif ($coupon->discount_type == 'amount') {
-                                        $coupon_discount += $coupon->discount * $cartItem['quantity'];
+                                        $itemTotal = cart_product_price($cartItem, $product, false, false) * $cartItem['quantity'];
+                                        $coupon_discount += min((float) $coupon->discount * $cartItem['quantity'], $itemTotal);
                                     }
                                 }
                             }

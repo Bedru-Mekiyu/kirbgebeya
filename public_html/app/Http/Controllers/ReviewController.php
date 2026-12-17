@@ -58,15 +58,34 @@ class ReviewController extends Controller
             'rating' => 'required|integer|min:1|max:5',
             'comment' => 'required|string|max:2000',
         ]);
+        $product = Product::findOrFail($request->product_id);
+        $user = Auth::user();
+
+        if ((int) $product->user_id === (int) $user->id) {
+            flash(translate('You cannot review your own product.'))->error();
+            return back();
+        }
+
+        $hasPurchased = $user->orders()
+            ->whereHas('orderDetails', function ($q) use ($product) {
+                $q->where('product_id', $product->id)
+                    ->where('delivery_status', 'delivered');
+            })
+            ->exists();
+
+        if (!$hasPurchased) {
+            flash(translate('You can only review products you have purchased and received.'))->error();
+            return back();
+        }
+
         $review = new Review;
         $review->product_id = $request->product_id;
-        $review->user_id = Auth::user()->id;
+        $review->user_id = $user->id;
         $review->rating = (int) $request->rating;
         $review->comment = $request->comment;
         $review->photos = is_array($request->photos) ? implode(',', $request->photos) : '';
         $review->viewed = '0';
         $review->save();
-        $product = Product::findOrFail($request->product_id);
         if (Review::where('product_id', $product->id)->where('status', 1)->count() > 0) {
             $product->rating = Review::where('product_id', $product->id)->where('status', 1)->sum('rating') / Review::where('product_id', $product->id)->where('status', 1)->count();
         } else {

@@ -86,6 +86,8 @@ class VerificationController extends Controller
         $user = $code !== ''
             ? User::whereNotNull('verification_code')
                 ->where('verification_code', '!=', '')
+                ->whereNull('email_verified_at')
+                ->whereNotIn('user_type', ['admin', 'staff'])
                 ->where('verification_code', $code)
                 ->first()
             : null;
