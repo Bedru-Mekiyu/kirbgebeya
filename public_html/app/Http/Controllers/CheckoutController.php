@@ -220,6 +220,11 @@ class CheckoutController extends Controller
                 $order->payment_details = $payment;
                 $order->save();
 
+                if ($order->delivery_status === 'cancelled') {
+                    $order->returnPaymentAfterCancel();
+                    continue;
+                }
+
                 calculateCommissionAffilationClubPoint($order);
             }
         }, 3);

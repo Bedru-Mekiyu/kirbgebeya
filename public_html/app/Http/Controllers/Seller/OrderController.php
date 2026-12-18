@@ -89,7 +89,7 @@ class OrderController extends Controller
         $order->save();
 
         if ($request->status == 'cancelled') {
-            $order->refundWalletPayment();
+            $order->returnPaymentAfterCancel();
         }
 
         // If the order is cancelled and the seller commission is calculated, deduct seller earning

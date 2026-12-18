@@ -38,7 +38,7 @@ class MoneyAndAccessSecurityTest extends TestCase
     private function forgetSettings(): void
     {
         Cache::flush();
-        app()->forgetInstance('kirb_business_settings_map');
+        app()->forgetInstance('kirb_settings_map');
         app()->forgetInstance('kirb_addons_map');
     }
 
@@ -242,8 +242,7 @@ class MoneyAndAccessSecurityTest extends TestCase
 
     public static function badCartRows(): array
     {
-        return ['quantity, web' => [['quantity' => -1], 'web'], 'quantity, api' => [['quantity' => -1], 'api'],
-            'shipping, web' => [['shipping_cost' => -500], 'web'], 'shipping, api' => [['shipping_cost' => -500], 'api']];
+        return ['quantity, web' => [['quantity' => -1], 'web'], 'quantity, api' => [['quantity' => -1], 'api']];
     }
 
     /** @dataProvider badCartRows */

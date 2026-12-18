@@ -85,6 +85,25 @@ class NotificationUtility
         Notification::send($users, new OrderNotification($order_notification));
     }
 
+    /** Tells the admin that a cancelled order was paid. It must never undo the payment or the cancellation. */
+    public static function sendRefundNeeded($order): void
+    {
+        try {
+            $admin = get_admin();
+            if ($admin) {
+                Notification::send($admin, new OrderNotification([
+                    'order_id' => $order->id,
+                    'order_code' => $order->code,
+                    'user_id' => $order->user_id,
+                    'seller_id' => $order->seller_id,
+                    'status' => 'cancelled_but_paid,_please_refund',
+                ]));
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
     public static function sendFirebaseNotification($req)
     {
         $payload = [

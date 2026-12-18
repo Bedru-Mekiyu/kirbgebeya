@@ -318,8 +318,9 @@ class SellerController extends Controller
             $shop->verification_status = 0;
             flash(translate('Seller has been banned successfully'))->success();
         }
-        $shop->save();
+        // the user first: saving the shop drops the cached list of sellers whose products are on sale
         $shop->user->save();
+        $shop->save();
         return back();
     }
 }

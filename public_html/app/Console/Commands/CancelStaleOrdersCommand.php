@@ -5,7 +5,6 @@ namespace App\Console\Commands;
 use App\Http\Controllers\Payment\ChapaController;
 use App\Models\Order;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -41,21 +40,10 @@ class CancelStaleOrdersCommand extends Command
                     if ($this->mayHaveBeenPaid($candidate)) {
                         continue;
                     }
-                    DB::transaction(function () use ($candidate, &$cancelled) {
-                        // look again under a lock: a payment may have arrived a moment ago
-                        $order = Order::whereKey($candidate->id)->lockForUpdate()->first();
-                        if (!$order || $order->payment_status !== 'unpaid' || $order->delivery_status !== 'pending') {
-                            return;
-                        }
-                        $order->delivery_status = 'cancelled';
-                        $order->save();
-                        foreach ($order->orderDetails as $detail) {
-                            product_restock($detail);
-                            $detail->delivery_status = 'cancelled';
-                            $detail->save();
-                        }
+                    // looks again under a lock: a payment may have arrived a moment ago
+                    if ($candidate->cancelUnpaid()) {
                         $cancelled++;
-                    });
+                    }
                 }
             });
 

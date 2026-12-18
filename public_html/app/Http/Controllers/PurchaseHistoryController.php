@@ -87,16 +87,7 @@ class PurchaseHistoryController extends Controller
     public function order_cancel($id)
     {
         $order = Order::where('id', $id)->where('user_id', auth()->user()->id)->first();
-        if ($order && ($order->delivery_status == 'pending' && $order->payment_status == 'unpaid')) {
-            $order->delivery_status = 'cancelled';
-            $order->save();
-
-            foreach ($order->orderDetails as $key => $orderDetail) {
-                product_restock($orderDetail);
-                $orderDetail->delivery_status = 'cancelled';
-                $orderDetail->save();
-            }
-
+        if ($order && $order->cancelUnpaid()) {
             flash(translate('Order has been canceled successfully'))->success();
         } else {
             flash(translate('Something went wrong'))->error();
@@ -129,10 +120,7 @@ class PurchaseHistoryController extends Controller
         foreach ($order->orderDetails as $key => $orderDetail) {
             $product = $orderDetail->product;
 
-            if (
-                !$product || $product->published == 0 ||
-                $product->approved == 0 || ($product->wholesale_product && !addon_is_activated("wholesale"))
-            ) {
+            if (!$product || !$product->canBeBought()) {
                 array_push($failed_msgs, translate('An item from this order is not available now.'));
                 continue;
             }

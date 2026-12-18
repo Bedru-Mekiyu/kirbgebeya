@@ -26,7 +26,7 @@ class ProductController extends Controller
     public function index()
     {
         return new ProductMiniCollection(
-            Product::with(['thumbnail', 'stocks', 'taxes', 'product_translations'])->latest()->paginate(10)
+            filter_products(Product::with(['thumbnail', 'stocks', 'taxes', 'product_translations']))->latest()->paginate(10)
         );
     }
 
@@ -36,8 +36,10 @@ class ProductController extends Controller
             return null;
         }
 
-        return Product::where('slug', $identifier)->first()
+        $product = Product::where('slug', $identifier)->first()
             ?? (is_numeric($identifier) ? Product::find((int) $identifier) : null);
+
+        return $product && $product->canBeShown() ? $product : null;
     }
 
     public function show($slug)
@@ -183,8 +185,7 @@ class ProductController extends Controller
         if ($request->name != "" || $request->name != null) {
             $products = $products->where('name', 'like', '%' . $request->name . '%');
         }
-        $products->where('published', 1);
-        return new ProductMiniCollection($products->latest()->paginate(10));
+        return new ProductMiniCollection(filter_products($products)->latest()->paginate(10));
     }
 
     public function category($id, Request $request)

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Utility\NotificationUtility;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
@@ -17,9 +18,14 @@ class Order extends Model
     public function claimDeliveryStatus($status): bool
     {
         return DB::transaction(function () use ($status) {
-            $current = static::whereKey($this->getKey())->lockForUpdate()->value('delivery_status');
-            if (in_array($current, self::FINAL_DELIVERY_STATUSES)) {
-                $this->delivery_status = $current;
+            $current = static::whereKey($this->getKey())->lockForUpdate()->firstOrFail();
+            // a payment may have arrived since this order was read; the refund and payout depend on it
+            foreach (['payment_status', 'commission_calculated'] as $field) {
+                $this->$field = $current->$field;
+                $this->syncOriginalAttribute($field);
+            }
+            if (in_array($current->delivery_status, self::FINAL_DELIVERY_STATUSES)) {
+                $this->delivery_status = $current->delivery_status;
                 return false;
             }
             static::whereKey($this->getKey())->update(['delivery_status' => $status]);
@@ -29,14 +35,53 @@ class Order extends Model
     }
 
     /**
-     * Gives the money of a cancelled wallet order back, if it was ever taken. Call it only after
-     * claimDeliveryStatus() returned true, so that it runs once.
+     * A cancelled order must not keep the customer's money. A wallet payment goes straight back; any
+     * other payment has to be sent back by hand, so an admin is told. Does nothing when nothing was
+     * paid. Call it once: after claimDeliveryStatus() returned true, or when a payment arrives late.
      */
-    public function refundWalletPayment(): void
+    public function returnPaymentAfterCancel(): void
     {
-        if ($this->payment_type === 'wallet' && $this->payment_status === 'paid') {
-            User::where('id', $this->user_id)->increment('balance', (float) $this->grand_total);
+        if ($this->payment_status !== 'paid') {
+            return;
         }
+        if ($this->payment_type === 'wallet') {
+            User::where('id', $this->user_id)->increment('balance', (float) $this->grand_total);
+            return;
+        }
+        NotificationUtility::sendRefundNeeded($this);
+    }
+
+    /** Cancelled, paid outside the wallet, and nobody has sent the money back yet. */
+    public function needsRefund(): bool
+    {
+        return $this->delivery_status === 'cancelled' && $this->payment_status === 'paid'
+            && $this->payment_type !== 'wallet' && $this->refunded_at === null;
+    }
+
+    public function scopeAwaitingRefund($query)
+    {
+        return $query->where('delivery_status', 'cancelled')->where('payment_status', 'paid')
+            ->where('payment_type', '!=', 'wallet')->whereNull('refunded_at');
+    }
+
+    /** The buyer, or the clean-up of unpaid orders, cancels: only while pending and unpaid. */
+    public function cancelUnpaid(): bool
+    {
+        return DB::transaction(function () {
+            $order = static::whereKey($this->getKey())->lockForUpdate()->first();
+            if (!$order || $order->delivery_status !== 'pending' || $order->payment_status !== 'unpaid') {
+                return false;
+            }
+            $order->delivery_status = 'cancelled';
+            $order->save();
+            foreach ($order->orderDetails as $orderDetail) {
+                product_restock($orderDetail);
+                $orderDetail->delivery_status = 'cancelled';
+                $orderDetail->save();
+            }
+
+            return true;
+        });
     }
 
     public const DELIVERY_STATUSES = ['pending', 'confirmed', 'picked_up', 'on_the_way', 'delivered', 'cancelled'];

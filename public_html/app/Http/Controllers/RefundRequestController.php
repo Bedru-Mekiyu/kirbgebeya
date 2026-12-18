@@ -60,7 +60,7 @@ class RefundRequestController extends Controller
             $refund->reason = $request->reason;
             $refund->admin_approval = 0;
             $refund->admin_seen = 0;
-            $refund->refund_amount = $order_detail->price + $order_detail->tax;
+            $refund->refund_amount = $order_detail->refundableAmount();
             $refund->refund_status = 0;
             $refund->save();
 
@@ -233,6 +233,11 @@ class RefundRequestController extends Controller
                 flash(translate('Refund has already been processed.'))->warning();
                 return back();
             }
+            if ((int) $refund->refund_status === 2) {
+                flash(translate('This refund request was rejected.'))->warning();
+                return back();
+            }
+            $refund->refund_amount = $refund->amountToPay();
 
             if ($refund->seller_approval == 1) {
                 $seller = Shop::where('user_id', $refund->seller_id)->lockForUpdate()->first();
@@ -287,6 +292,10 @@ class RefundRequestController extends Controller
 
     public function reject_refund_request(Request $request){
       $refund = RefundRequest::findOrFail($request->refund_id);
+      if ((int) $refund->refund_status === 1) {
+          flash(translate('Refund has already been processed.'))->warning();
+          return back();
+      }
       if (Auth::user()->user_type == 'admin' || Auth::user()->user_type == 'staff') {
           $refund->admin_approval = 2;
           $refund->refund_status  = 2;

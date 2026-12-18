@@ -10,6 +10,7 @@ use App\Models\Addon;
 use App\Models\Brand;
 use App\Models\Color;
 use App\Models\Order;
+use Illuminate\Support\Facades\DB;
 use App\Models\Coupon;
 use App\Models\Seller;
 use App\Models\Upload;
@@ -164,7 +165,9 @@ if (!function_exists('verified_sellers_id')) {
     function verified_sellers_id()
     {
         return Cache::rememberForever('verified_sellers_id', function () {
-            return Shop::where('verification_status', 1)->pluck('user_id')->toArray();
+            return Shop::where('verification_status', 1)
+                ->whereHas('user', fn ($user) => $user->where('banned', 0))
+                ->pluck('user_id')->toArray();
         });
     }
 }
@@ -1534,14 +1537,34 @@ if (!function_exists('checkout_done')) {
         $combined_order = CombinedOrder::find($combined_order_id);
 
         foreach ($combined_order->orders as $key => $order) {
-            $order->payment_status = 'paid';
-            $order->payment_details = $payment;
-            $order->save();
+            $placed = DB::transaction(function () use ($order, $payment) {
+                $order = Order::whereKey($order->id)->lockForUpdate()->first();
+                // gateways repeat their message; only the first one counts
+                if (!$order || $order->payment_status === 'paid') {
+                    return null;
+                }
+                $order->payment_status = 'paid';
+                $order->payment_details = $payment;
+                $order->save();
 
-            try {
-                NotificationUtility::sendOrderPlacedNotification($order);
-                calculateCommissionAffilationClubPoint($order);
-            } catch (\Exception $e) {
+                if ($order->delivery_status === 'cancelled') {
+                    $order->returnPaymentAfterCancel();
+                    return null;
+                }
+                try {
+                    calculateCommissionAffilationClubPoint($order);
+                } catch (\Exception $e) {
+                    report($e);
+                }
+
+                return $order;
+            });
+
+            if ($placed) {
+                try {
+                    NotificationUtility::sendOrderPlacedNotification($placed);
+                } catch (\Exception $e) {
+                }
             }
         }
     }
@@ -1653,6 +1676,11 @@ if (!function_exists('product_restock')) {
 if (!function_exists('calculateCommissionAffilationClubPoint')) {
     function calculateCommissionAffilationClubPoint($order)
     {
+        // the money of a cancelled order goes back to the buyer, so nobody earns on it
+        if ($order->delivery_status === 'cancelled') {
+            return;
+        }
+
         (new CommissionController)->calculateCommission($order);
 
         if (addon_is_activated('affiliate_system')) {

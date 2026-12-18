@@ -169,6 +169,9 @@ class CartController extends Controller
         }
 
         $product = Product::with(kirb_product_cart_relations('', false))->findOrFail($request->id);
+        if (!$product->canBeBought()) {
+            return response()->json(['result' => false, 'temp_user_id' => $temp_user_id, 'message' => translate('This product is not available now.')], 200);
+        }
 
         if ($check_auction_in_cart && $product->auction_product == 0) {
             return response()->json([

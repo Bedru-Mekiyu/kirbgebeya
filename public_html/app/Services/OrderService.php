@@ -56,7 +56,7 @@ class OrderService{
         }
 
         if ($request->status == 'cancelled') {
-            $order->refundWalletPayment();
+            $order->returnPaymentAfterCancel();
         }
 
         foreach ($order->orderDetails as $key => $orderDetail) {

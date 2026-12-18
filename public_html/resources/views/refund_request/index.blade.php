@@ -55,6 +55,9 @@
                         <td>
                             @if ($refund->orderDetail != null)
                                 {{single_price($refund->orderDetail->price)}}
+                                @if ($refund->amountToPay() != $refund->orderDetail->price)
+                                    <div class="small text-muted">{{ translate('Refund') }}: {{ single_price($refund->amountToPay()) }}</div>
+                                @endif
                             @endif
                         </td>
                         <td>

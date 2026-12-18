@@ -104,20 +104,10 @@ class RegisterController extends Controller
         
         $tempUserId = session('temp_user_id');
         if ($tempUserId != null) {
-            if (auth()->user()->user_type == 'customer') {
-                Cart::where('temp_user_id', $tempUserId)
-                ->update(
-                    [
-                        'user_id' => auth()->user()->id,
-                        'temp_user_id' => null
-                    ]
-                );
-            }
-            else {
-                Cart::where('temp_user_id', $tempUserId)->delete();
-            }
+            // nobody is logged in yet, and this form only makes customers
+            Cart::where('temp_user_id', $tempUserId)->update(['user_id' => $user->id, 'temp_user_id' => null]);
             if (function_exists('forget_user_cart_cache')) {
-                forget_user_cart_cache(auth()->id(), $tempUserId);
+                forget_user_cart_cache($user->id, $tempUserId);
             }
             Session::forget('temp_user_id');
         }

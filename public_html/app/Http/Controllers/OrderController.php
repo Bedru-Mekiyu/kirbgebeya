@@ -6,7 +6,6 @@ use App\Http\Controllers\AffiliateController;
 use Illuminate\Http\Request;
 use App\Models\Order;
 use App\Models\Cart;
-use App\Models\Address;
 use App\Models\Product;
 use App\Models\ProductStock;
 use App\Models\OrderDetail;
@@ -24,6 +23,7 @@ use CoreComponentRepository;
 use App\Utility\SmsUtility;
 use App\Models\Seller;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Route;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Services\CheckoutService;
@@ -94,7 +94,9 @@ class OrderController extends Controller
             $orders = $orders->where('code', 'like', '%' . $sort_search . '%');
         }
         if ($request->payment_status != null) {
-            $orders = $orders->where('payment_status', $request->payment_status);
+            $orders = $request->payment_status === 'refund_needed'
+                ? $orders->awaitingRefund()
+                : $orders->where('payment_status', $request->payment_status);
             $payment_status = $request->payment_status;
         }
         if ($request->delivery_status != null) {
@@ -144,7 +146,7 @@ class OrderController extends Controller
 
         try {
             $combinedOrderId = DB::transaction(function () use ($request, $authUser, $checkoutService) {
-                $carts = Cart::with(array_merge(kirb_product_cart_relations('product.'), ['product.user.seller']))
+                $carts = Cart::with(array_merge(kirb_product_cart_relations('product.'), ['product.user.seller', 'product.user.shop']))
                     ->where('user_id', $authUser->id)
                     ->lockForUpdate()
                     ->get();
@@ -155,6 +157,7 @@ class OrderController extends Controller
                 $seller_products = [];
                 $physicalItems = [];
                 $digitalItems = [];
+                $address = $checkoutService->prepare($authUser, $carts);
                 // the discount is what the cart earns now, however it was last edited
                 \App\Utility\CouponUtility::revalidate($carts);
 
@@ -190,26 +193,9 @@ class OrderController extends Controller
                     app()->forgetInstance('kirb_single_product_' . $product->id);
                 }
 
-                $address = Address::with(['country', 'state', 'city'])->where('id', $carts[0]['address_id'])->first();
-
-                $shippingAddress = [];
-                if ($address != null) {
-                    $shippingAddress['name']        = $authUser->name;
-                    $shippingAddress['email']       = $authUser->email;
-                    $shippingAddress['address']     = $address->address;
-                    $shippingAddress['country']     = $address->country ? $address->country->name : ($address->country_id ?? '');
-                    $shippingAddress['state']       = $address->state ? $address->state->name : ($address->state_id ?? '');
-                    $shippingAddress['city']        = $address->city ? $address->city->name : ($address->city_id ?? '');
-                    $shippingAddress['postal_code'] = $address->postal_code;
-                    $shippingAddress['phone']       = $address->phone;
-                    if ($address->latitude || $address->longitude) {
-                        $shippingAddress['lat_lang'] = $address->latitude . ',' . $address->longitude;
-                    }
-                }
-
                 $combined_order = new CombinedOrder;
                 $combined_order->user_id = $authUser->id;
-                $combined_order->shipping_address = json_encode($shippingAddress);
+                $combined_order->shipping_address = json_encode($checkoutService->shippingAddress($authUser, $address));
                 $combined_order->save();
 
                 ksort($seller_products, SORT_NUMERIC);
@@ -217,6 +203,7 @@ class OrderController extends Controller
                 $referrersByCode = [];
                 $affiliateActive = addon_is_activated('affiliate_system');
                 $clubPointActive = addon_is_activated('club_point');
+                $keepsItemDiscount = Schema::hasColumn('order_details', 'coupon_discount');
 
                 foreach ($seller_products as $seller_product) {
                     usort($seller_product, fn ($a, $b) => (int) $a['product_id'] <=> (int) $b['product_id']);
@@ -237,6 +224,7 @@ class OrderController extends Controller
                     $tax = 0;
                     $shipping = 0;
                     $coupon_discount = 0;
+                    $hasCoupon = $seller_product[0]->coupon_code != null;
 
                     foreach ($seller_product as $cartItem) {
                         $product = $cartItem->product;
@@ -261,6 +249,9 @@ class OrderController extends Controller
 
                         $shipping += $order_detail->shipping_cost;
                         $order_detail->quantity = $qty;
+                        if ($keepsItemDiscount) {
+                            $order_detail->coupon_discount = $hasCoupon ? $cartItem['discount'] : 0;
+                        }
 
                         if ($clubPointActive) {
                             $order_detail->earn_point = $product->earn_point;
@@ -298,7 +289,7 @@ class OrderController extends Controller
 
                     $order->grand_total = $subtotal + $tax + $shipping;
 
-                    if ($seller_product[0]->coupon_code != null) {
+                    if ($hasCoupon) {
                         $order->coupon_discount = $coupon_discount;
                         $order->grand_total -= $coupon_discount;
 
@@ -322,6 +313,11 @@ class OrderController extends Controller
 
                 $combined_order->save();
 
+                // the wallet pays right after this: without the money there must be no order holding the stock
+                if ($request->payment_option === 'wallet' && round((float) $authUser->balance, 2) < round((float) $combined_order->grand_total, 2)) {
+                    throw new \DomainException('WALLET_TOO_LOW');
+                }
+
                 return $combined_order->id;
             }, 3);
         } catch (\DomainException $e) {
@@ -334,6 +330,10 @@ class OrderController extends Controller
                 $productName = substr($e->getMessage(), strlen('INSUFFICIENT_STOCK:'));
                 flash(translate('The requested quantity is not available for ') . $productName)->warning();
                 return redirect()->route('cart');
+            }
+            if ($refusal = $checkoutService->refusal($e)) {
+                flash($refusal['message'])->warning();
+                return redirect()->route($refusal['route']);
             }
             throw $e;
         }
@@ -446,7 +446,7 @@ class OrderController extends Controller
         $order->save();
 
         if ($request->status == 'cancelled') {
-            $order->refundWalletPayment();
+            $order->returnPaymentAfterCancel();
             (new CommissionController)->reverseCommission($order);
         }
 
@@ -605,6 +605,17 @@ class OrderController extends Controller
             }
         }
         return 1;
+    }
+
+    /** The admin has sent the money of a cancelled order back, outside the shop. */
+    public function mark_refunded(Request $request)
+    {
+        $done = Order::awaitingRefund()->whereKey($request->order_id)->update(['refunded_at' => now()]);
+        $done
+            ? flash(translate('The order is marked as refunded'))->success()
+            : flash(translate('This order does not need a refund'))->warning();
+
+        return back();
     }
 
     public function orderBulkExport(Request $request)

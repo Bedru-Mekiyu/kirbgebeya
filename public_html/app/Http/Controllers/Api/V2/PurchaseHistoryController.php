@@ -102,10 +102,7 @@ class PurchaseHistoryController extends Controller
         foreach ($order->orderDetails as $key => $orderDetail) {
             $product = $orderDetail->product;
 
-            if (
-                !$product || $product->published == 0 ||
-                $product->approved == 0 || ($product->wholesale_product && !addon_is_activated("wholesale"))
-            ) {
+            if (!$product || !$product->canBeBought()) {
                 array_push($failed_msgs, translate('An item from this order is not available now.'));
                 continue;
             }

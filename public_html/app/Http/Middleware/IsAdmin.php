@@ -181,6 +181,7 @@ class IsAdmin
         'OrderController@update_delivery_status' => 'update_order_delivery_status',
         'OrderController@update_tracking_code' => 'update_order_delivery_status',
         'OrderController@update_payment_status' => 'update_order_payment_status',
+        'OrderController@mark_refunded' => 'update_order_payment_status',
         'OrderController@orderBulkExport' => 'export_order',
         'PageController@index' => 'view_all_website_pages',
         'PageController@show' => 'view_all_website_pages',

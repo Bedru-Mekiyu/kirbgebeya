@@ -7,6 +7,23 @@
             <h1 class="h2 fs-16 mb-0">{{ translate('Order Details') }}</h1>
         </div>
         <div class="card-body">
+            @if ($order->needsRefund())
+                <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between">
+                    <span>
+                        {{ translate('This order is cancelled but the customer has paid. Send the money back, then mark it as refunded.') }}
+                        <strong>{{ single_price($order->grand_total) }}</strong>
+                    </span>
+                    @can('update_order_payment_status')
+                        <form action="{{ route('orders.mark_refunded') }}" method="POST">
+                            @csrf
+                            <input type="hidden" name="order_id" value="{{ $order->id }}">
+                            <button type="submit" class="btn btn-sm btn-warning">{{ translate('Mark as refunded') }}</button>
+                        </form>
+                    @endcan
+                </div>
+            @elseif ($order->refunded_at)
+                <div class="alert alert-info">{{ translate('Refunded on') }} {{ $order->refunded_at }}</div>
+            @endif
             <div class="row gutters-5">
                 <div class="col text-md-left text-center">
                 </div>

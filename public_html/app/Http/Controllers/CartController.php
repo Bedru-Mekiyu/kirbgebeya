@@ -73,6 +73,15 @@ class CartController extends Controller
             );
         }
         
+        if (!$product->canBeBought()) {
+            return array(
+                'status' => 0,
+                'cart_count' => count($carts),
+                'modal_view' => '<div class="modal-body p-4 text-center"><h6 class="fw-600">' . e(translate('This product is not available now.')) . '</h6></div>',
+                'nav_cart_view' => view('frontend.'.get_setting('homepage_select').'.partials.cart')->render(),
+            );
+        }
+
         if($check_auction_in_cart && $product->auction_product == 0) {
             return array(
                 'status' => 0,

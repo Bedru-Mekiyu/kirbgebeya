@@ -50,6 +50,9 @@
                         <option value="unpaid"
                             @isset($payment_status) @if ($payment_status == 'unpaid') selected @endif @endisset>
                             {{ translate('Unpaid') }}</option>
+                        <option value="refund_needed"
+                            @isset($payment_status) @if ($payment_status == 'refund_needed') selected @endif @endisset>
+                            {{ translate('Refund needed') }}</option>
                     </select>
                 </div>
                 <div class="col-lg-2">
@@ -164,6 +167,11 @@
                                         <span class="badge badge-inline badge-success">{{ translate('Paid') }}</span>
                                     @else
                                         <span class="badge badge-inline badge-danger">{{ translate('Unpaid') }}</span>
+                                    @endif
+                                    @if ($order->needsRefund())
+                                        <span class="badge badge-inline badge-warning">{{ translate('Refund needed') }}</span>
+                                    @elseif ($order->refunded_at)
+                                        <span class="badge badge-inline badge-secondary">{{ translate('Refunded') }}</span>
                                     @endif
                                 </td>
                                 @if (addon_is_activated('refund_request'))

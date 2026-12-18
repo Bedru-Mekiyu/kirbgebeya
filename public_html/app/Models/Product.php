@@ -144,6 +144,32 @@ class Product extends Model
         return $query->where('approved', '1')->where('published', 1);
     }
 
+    /** Same rule as the product page: approved, published, and not from a suspended seller. */
+    public function canBeShown(): bool
+    {
+        return $this->approved && $this->isOffered();
+    }
+
+    /**
+     * Whether it may go into a cart and an order: what the shop lists, see filter_products().
+     * The auction pages list without approval, so the winner of an auction may buy without it too.
+     */
+    public function canBeBought(): bool
+    {
+        return ($this->approved || $this->auction_product) && $this->isOffered()
+            && ($this->added_by === 'admin' || (int) optional($this->user->shop)->verification_status === 1);
+    }
+
+    private function isOffered(): bool
+    {
+        if (!$this->published || ($this->wholesale_product && !addon_is_activated('wholesale'))) {
+            return false;
+        }
+
+        return $this->added_by === 'admin'
+            || (get_setting('vendor_system_activation') == 1 && $this->user && !$this->user->banned);
+    }
+
     public function last_viewed_products()
     {
         return $this->hasMany(LastViewedProduct::class);

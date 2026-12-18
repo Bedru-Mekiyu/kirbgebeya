@@ -110,8 +110,10 @@ class CartCouponAndOrderDeleteTest extends TestCase
         DB::table('coupons')->insert(['user_id' => $seller->id, 'type' => 'cart_base', 'code' => $code, 'discount' => 50,
             'discount_type' => 'amount', 'details' => json_encode(['min_buy' => 250, 'max_discount' => 50]),
             'start_date' => strtotime('-1 day'), 'end_date' => strtotime('+1 day')]);
+        $address = DB::table('addresses')->insertGetId(['user_id' => $buyer->id, 'address' => 'Street', 'country_id' => 1, 'state_id' => 1,
+            'city_id' => 1, 'phone' => '1', 'created_at' => now(), 'updated_at' => now()]);
         // one piece left in the cart, still carrying the discount it got when there were three
-        DB::table('carts')->insert(['user_id' => $buyer->id, 'owner_id' => $seller->id, 'product_id' => $product, 'variation' => '',
+        DB::table('carts')->insert(['user_id' => $buyer->id, 'address_id' => $address, 'owner_id' => $seller->id, 'product_id' => $product, 'variation' => '',
             'price' => 100, 'quantity' => 1, 'discount' => 50, 'coupon_code' => $code, 'coupon_applied' => 1,
             'created_at' => now(), 'updated_at' => now()]);
         config(['app.system_key' => 'test-system-key']);

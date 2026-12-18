@@ -35,6 +35,21 @@ class OrderDetail extends Model
             && !$this->refund_request()->exists();
     }
 
+    /**
+     * What the buyer paid for this item, without shipping. Orders from before the coupon was kept
+     * per item (null) share it by price.
+     */
+    public function refundableAmount(): float
+    {
+        $discount = $this->coupon_discount;
+        if ($discount === null) {
+            $total = (float) static::where('order_id', $this->order_id)->sum('price');
+            $discount = $total > 0 ? $this->order->coupon_discount * $this->price / $total : 0;
+        }
+
+        return round(max(0, min($this->price + $this->tax - $discount, (float) $this->order->grand_total)), 2);
+    }
+
     public function refund_request()
     {
         return $this->hasOne(RefundRequest::class);
